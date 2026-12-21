@@ -101,18 +101,22 @@ $('pickupPinCode').addEventListener('change',refreshEstimate);$('destinationPinC
  const mapElement=document.getElementById('customerRouteMap');
  if(!mapElement)return;
  const message=document.getElementById('customerMapMessage');
- let map,directionsService,directionsRenderer,geocoder,pickupMarker,dropMarker,lastRequest=0;
+ let map,directionsService,directionsRenderer,geocoder,placesLibrary=null,pickupMarker,dropMarker,lastRequest=0;
  const value=id=>document.getElementById(id)?.value?.trim()||'';
  const selectedText=id=>{const el=document.getElementById(id);return el&&el.selectedIndex>0?el.options[el.selectedIndex].text.replace(' · ', ', '):'';};
  function locationText(cityId,pinId,addressId){return [value(addressId),value(pinId),selectedText(cityId),'India'].filter(Boolean).join(', ');}
  window.initAsmjCustomerRouteMap=function(){
    if(!window.google||!google.maps){message.textContent='Google Maps could not be loaded. Check the browser API key, billing and allowed website referrers.';return;}
-   map=new google.maps.Map(mapElement,{center:{lat:22.5,lng:82.0},zoom:5,mapTypeControl:false,streetViewControl:false,fullscreenControl:true,gestureHandling:'cooperative'});
-   directionsService=new google.maps.DirectionsService();geocoder=new google.maps.Geocoder();bindCustomerAutocomplete();
-   directionsRenderer=new google.maps.DirectionsRenderer({map,suppressMarkers:true,preserveViewport:false,polylineOptions:{strokeColor:'#137c91',strokeWeight:5,strokeOpacity:.9}});
-   map.addListener('click',event=>searchCustomerPoint(event.latLng,null));
-   message.textContent='Map ready. Search an address or click the map to set pickup and destination.';
-   drawCustomerRoute();
+   try{
+    mapElement.querySelector('.customer-map-placeholder')?.remove();
+    map=new google.maps.Map(mapElement,{center:{lat:22.5,lng:82.0},zoom:5,mapTypeControl:false,streetViewControl:false,fullscreenControl:true,gestureHandling:'cooperative'});
+    directionsService=new google.maps.DirectionsService();geocoder=new google.maps.Geocoder();
+    directionsRenderer=new google.maps.DirectionsRenderer({map,suppressMarkers:true,preserveViewport:false,polylineOptions:{strokeColor:'#137c91',strokeWeight:5,strokeOpacity:.9}});
+    map.addListener('click',event=>searchCustomerPoint(event.latLng,null));
+    message.textContent='Map ready. Search an address or click the map to set pickup and destination.';drawCustomerRoute();
+    if(google.maps.importLibrary){google.maps.importLibrary('places').then(lib=>{placesLibrary=lib;bindCustomerAutocomplete();}).catch(()=>{searchStatus.textContent='Map is ready. Live suggestions are unavailable; use Find buttons or click the map.';});}
+    else{bindCustomerAutocomplete();}
+   }catch(error){console.error('ASMJ customer map initialization failed',error);message.textContent='The map could not be initialized. Check the browser key and Maps JavaScript API configuration.';}
  };
  window.gm_authFailure=function(){message.textContent='Google Maps rejected the browser key. Check Maps JavaScript API enablement, billing and HTTP referrer restrictions.';};
  const searchStatus=document.getElementById('customerMapSearchStatus');
@@ -134,7 +138,8 @@ $('pickupPinCode').addEventListener('change',refreshEstimate);$('destinationPinC
   refreshEstimate();drawCustomerRoute();
  }
  function bindCustomerAutocomplete(){
-  if(!google.maps.places){searchStatus.textContent='Address suggestions are unavailable. Enable Places API (New) for this browser key.';return;}
+  const PlacesSuggestion=placesLibrary?.AutocompleteSuggestion||google.maps.places?.AutocompleteSuggestion;
+  if(!PlacesSuggestion){searchStatus.textContent='Map is ready. Live suggestions are unavailable; use Find buttons or click the map.';return;}
   [['customerPickupMapSearch','PICKUP','customerPickupSuggestions'],['customerDropMapSearch','DROP','customerDropSuggestions']].forEach(([id,mode,boxId])=>{
    const input=document.getElementById(id),box=document.getElementById(boxId);let timer=null,sequence=0;
    const hide=()=>{box.hidden=true;box.replaceChildren();};
@@ -152,8 +157,8 @@ $('pickupPinCode').addEventListener('change',refreshEstimate);$('destinationPinC
     clearTimeout(timer);const q=input.value.trim(),seq=++sequence;if(q.length<3){hide();return;}
     timer=setTimeout(async()=>{
      try{
-      if(!google.maps.places.AutocompleteSuggestion){searchStatus.textContent='Live suggestions require Places API (New). Use Find with a complete address for now.';return;}
-      const response=await google.maps.places.AutocompleteSuggestion.fetchAutocompleteSuggestions({input:q,includedRegionCodes:['in']});
+      if(!PlacesSuggestion){searchStatus.textContent='Live suggestions are unavailable. Use Find with a complete address for now.';return;}
+      const response=await PlacesSuggestion.fetchAutocompleteSuggestions({input:q,includedRegionCodes:['in']});
       if(seq!==sequence)return;box.replaceChildren();
       (response.suggestions||[]).filter(x=>x.placePrediction).slice(0,6).forEach(item=>{const b=document.createElement('button');b.type='button';b.className='place-suggestion';b.textContent=item.placePrediction.text.toString();b.addEventListener('click',()=>choose(item.placePrediction));box.append(b);});
       box.hidden=!box.childElementCount;if(!box.hidden)searchStatus.textContent='Choose a matching address to set '+(mode==='PICKUP'?'pickup':'destination')+'.';
@@ -196,7 +201,7 @@ $('pickupPinCode').addEventListener('change',refreshEstimate);$('destinationPinC
  window.refreshAsmjCustomerRouteMap=drawCustomerRoute;
 })();
 </script>
-<script th:if="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}" th:src="|https://maps.googleapis.com/maps/api/js?key=${googleMapsBrowserKey}&amp;libraries=places&amp;callback=initAsmjCustomerRouteMap&amp;v=weekly|" async defer></script>
+<script th:if="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}" th:src="|https://maps.googleapis.com/maps/api/js?key=${googleMapsBrowserKey}&amp;callback=initAsmjCustomerRouteMap&amp;v=weekly|" async defer onerror="document.getElementById('customerMapMessage').textContent='Google Maps could not load. Check browser key, billing and API restrictions.'"></script>
 <script th:unless="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}">document.getElementById('customerMapMessage').textContent='Map is not configured yet. Add GOOGLE_MAPS_BROWSER_KEY in Render and enable Maps JavaScript API and Directions API.';</script>
 <script>
 document.querySelectorAll('form[action*="/payments/ride/"]').forEach(form=>{const method=form.querySelector('input[name=method]')?.value;const proof=form.querySelector('input[name=proof]');if(proof)proof.required=method==='UPI';});
