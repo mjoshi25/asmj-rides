@@ -81,14 +81,16 @@
    const box=document.getElementById(boxId);let timer=null,sequence=0;
    const hide=()=>{box.hidden=true;box.replaceChildren();};
    async function choose(prediction){
-    hide();pickStatus.textContent='Loading selected address…';
+    box.hidden=true;pickStatus.textContent='Loading selected address…';
     try{
      const place=prediction.toPlace();await place.fetchFields({fields:['formattedAddress','location','addressComponents','displayName']});
      if(!place.location){pickStatus.textContent='Google did not return a map location for that result. Try another suggestion.';return;}
+     const selectedAddress=place.formattedAddress||place.displayName?.text||prediction.text?.toString?.()||input.value;
+     input.value=selectedAddress;
      const components=(place.addressComponents||[]).map(c=>({long_name:c.longText||c.long_name||'',types:c.types||[]}));
-     const result={formatted_address:place.formattedAddress||place.displayName?.text||input.value,address_components:components,name:place.displayName?.text||input.value};
+     const result={formatted_address:selectedAddress,address_components:components,name:place.displayName?.text||selectedAddress};
      setMode(mode);applyHomePlace(mode,result,place.location);
-    }catch(e){pickStatus.textContent='Could not load that place. Check Places API (New), billing and browser-key restrictions.';}
+    }catch(e){console.error('ASMJ pickup/destination place selection failed',e);pickStatus.textContent='Could not load that place. Check Places API (New), billing and browser-key restrictions.';}
    }
    input.addEventListener('input',()=>{
     clearTimeout(timer);const q=input.value.trim(),seq=++sequence;
@@ -98,7 +100,7 @@
       if(google.maps.places.AutocompleteSuggestion){
        const response=await google.maps.places.AutocompleteSuggestion.fetchAutocompleteSuggestions({input:q,includedRegionCodes:['in']});
        if(seq!==sequence)return;box.replaceChildren();
-       (response.suggestions||[]).filter(x=>x.placePrediction).slice(0,6).forEach(item=>{const b=document.createElement('button');b.type='button';b.className='place-suggestion';b.textContent=item.placePrediction.text.toString();b.addEventListener('click',()=>choose(item.placePrediction));box.append(b);});
+       (response.suggestions||[]).filter(x=>x.placePrediction).slice(0,6).forEach(item=>{const b=document.createElement('button');b.type='button';b.className='place-suggestion';b.textContent=item.placePrediction.text.toString();b.addEventListener('pointerdown',event=>{event.preventDefault();choose(item.placePrediction);});b.addEventListener('click',event=>event.preventDefault());box.append(b);});
        box.hidden=!box.childElementCount;
        if(!box.hidden)pickStatus.textContent='Choose an address suggestion to set '+(mode==='PICKUP'?'pickup':'destination')+'.';
       }else if(google.maps.places.Autocomplete){
@@ -107,7 +109,7 @@
      }catch(e){if(seq===sequence)pickStatus.textContent='Address suggestions failed. Check Places API (New), billing and API-key restrictions.';}
     },280);
    });
-   input.addEventListener('blur',()=>setTimeout(hide,180));
+   input.addEventListener('blur',()=>setTimeout(()=>{if(!box.matches(':hover')&&!box.contains(document.activeElement))hide();},500));
   });
  }
  function searchAddress(mode){
