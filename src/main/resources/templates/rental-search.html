@@ -5,7 +5,7 @@
 <title>Find a vehicle · ASMJ Rides</title>
 <meta name="theme-color" content="#10243d">
 <link rel="icon" type="image/svg+xml" href="/images/asmj-ride-mark.svg">
-<link rel="stylesheet" href="/css/app.css?v=asmj-rides-simple-vehicle-search-20261221">
+<link rel="stylesheet" href="/css/app.css?v=places-search-20261221-fix2">
 </head>
 <body class="rental-search-page">
 <header th:replace="~{fragments/navigation :: authenticatedHeader('VEHICLE SEARCH')}"></header>
@@ -20,7 +20,7 @@
   <section class="simple-rental-card">
    <span class="eyebrow">SEARCH AVAILABLE VEHICLES</span>
    <h2>Where and when are you travelling?</h2>
-   <form method="post" action="/rentals/search" id="rentalMarketSearchForm" class="simple-market-form">
+   <form method="post" action="/rentals/search" id="rentalMarketSearchForm" class="simple-market-form places-search-form" data-pickup-input="rentalPickupLocation" data-drop-input="rentalDropLocation" data-pickup-city="rentalPickupCityId" data-drop-city="rentalDropCityId" data-pickup-lat="rentalPickupLat" data-pickup-lng="rentalPickupLng" data-drop-lat="rentalDropLat" data-drop-lng="rentalDropLng" data-pickup-status="rentalPickupStatus" data-drop-status="rentalDropStatus" data-map="rentalRouteMap" data-route-status="rentalRouteStatus" data-distance="rentalDistance" data-duration="rentalDuration" data-city-options="rentalServiceCities" data-date-input="rentalPickupDate" data-time-input="rentalPickupTime" data-pickup-at="rentalPickupAt" data-return-at="rentalReturnAt">
     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
     <input type="hidden" name="pickupCityId" id="rentalPickupCityId">
     <input type="hidden" name="dropCityId" id="rentalDropCityId">
@@ -28,15 +28,20 @@
     <input type="hidden" name="returnAt" id="rentalReturnAt">
     <input type="hidden" name="journey" value="ONE_WAY">
     <input type="hidden" name="mode" value="WITH_DRIVER">
-    <datalist id="rentalServiceCities">
-     <option th:each="c:${cities}" th:value="${c.city+', '+c.state}" th:attr="data-city-id=${c.id}"></option>
-    </datalist>
+    <datalist id="rentalServiceCities"><option th:each="c:${cities}" th:value="${c.city+', '+c.district+', '+c.state}" th:attr="data-city-id=${c.id},data-city=${c.city},data-district=${c.district},data-state=${c.state}"></option></datalist>
     <div class="simple-market-grid">
-     <label><span class="field-label">PICKUP LOCATION</span><input id="rentalPickupLocation" list="rentalServiceCities" autocomplete="off" placeholder="Enter pickup city" required></label>
-     <label><span class="field-label">DROP LOCATION</span><input id="rentalDropLocation" list="rentalServiceCities" autocomplete="off" placeholder="Enter destination city" required></label>
+     <label><span class="field-label">PICKUP LOCATION</span><input id="rentalPickupLocation" name="pickupAddress" autocomplete="off" placeholder="Search pickup place, area or landmark" required><small class="places-status" id="rentalPickupStatus">Choose a Google suggestion.</small></label>
+     <label><span class="field-label">DROP LOCATION</span><input id="rentalDropLocation" name="dropAddress" autocomplete="off" placeholder="Search destination place, area or landmark" required><small class="places-status" id="rentalDropStatus">Choose a Google suggestion.</small>
+   </label><input type="hidden" name="pickupLat" id="rentalPickupLat"><input type="hidden" name="pickupLng" id="rentalPickupLng"><input type="hidden" name="dropLat" id="rentalDropLat"><input type="hidden" name="dropLng" id="rentalDropLng">
      <label><span class="field-label">PICKUP DATE</span><input type="date" id="rentalPickupDate" required></label>
      <label><span class="field-label">PICKUP TIME</span><input type="time" id="rentalPickupTime" required></label>
     </div>
+   <section class="places-route-preview" aria-label="Selected journey route">
+    <div class="places-route-heading"><strong>Live route preview</strong><span id="rentalRouteStatus">Select pickup and destination from Google suggestions.</span></div>
+    <div class="places-route-map" id="rentalRouteMap"></div>
+    <div class="places-route-summary"><span id="rentalDistance">Road distance —</span><span id="rentalDuration">Travel time —</span></div>
+   </section>
+
     <div class="simple-market-submit"><span id="rentalSearchMessage" aria-live="polite">Exact pickup and drop addresses will be requested after vehicle selection.</span><button class="btn search-submit" type="submit">Search available vehicles →</button></div>
     <p class="error" th:if="${param.error != null}">Please check the selected locations and pickup date/time.</p>
    </form>
@@ -46,25 +51,8 @@
   <div class="rental-search-steps"><article><span>01</span><strong>Search your route</strong><p>Choose pickup city, destination city and departure date/time.</p></article><article><span>02</span><strong>Choose a vehicle</strong><p>Compare approved vehicles available for your route and schedule.</p></article><article><span>03</span><strong>Enter exact addresses</strong><p>Provide full pickup and drop addresses, landmarks and PIN codes when requesting the vehicle.</p></article></div>
  </section>
 </main>
-<script>
-(function(){
- const form=document.getElementById('rentalMarketSearchForm'),cities=[...document.querySelectorAll('#rentalServiceCities option')];
- const p=document.getElementById('rentalPickupLocation'),d=document.getElementById('rentalDropLocation');
- const pid=document.getElementById('rentalPickupCityId'),did=document.getElementById('rentalDropCityId');
- const date=document.getElementById('rentalPickupDate'),time=document.getElementById('rentalPickupTime');
- const start=document.getElementById('rentalPickupAt'),end=document.getElementById('rentalReturnAt');
- const msg=document.getElementById('rentalSearchMessage');
- const now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());date.min=now.toISOString().slice(0,10);
- const tomorrow=new Date(now);tomorrow.setDate(tomorrow.getDate()+1);date.value=tomorrow.toISOString().slice(0,10);time.value='09:00';
- function match(input,target){const v=input.value.trim().toLowerCase(),o=cities.find(x=>(x.value||'').trim().toLowerCase()===v);target.value=o?o.dataset.cityId:'';return !!o;}
- form.addEventListener('submit',e=>{
-  if(!match(p,pid)||!match(d,did)){e.preventDefault();msg.textContent='Choose both locations from the supported city suggestions.';return;}
-  if(pid.value===did.value){e.preventDefault();msg.textContent='Pickup and destination must be different cities.';return;}
-  if(!date.value||!time.value){e.preventDefault();msg.textContent='Select pickup date and time.';return;}
-  const s=new Date(date.value+'T'+time.value);if(s.getTime()<Date.now()-60000){e.preventDefault();msg.textContent='Pickup date and time must be in the future.';return;}
-  const r=new Date(s.getTime()+4*3600000),fmt=x=>{const z=n=>String(n).padStart(2,'0');return x.getFullYear()+'-'+z(x.getMonth()+1)+'-'+z(x.getDate())+'T'+z(x.getHours())+':'+z(x.getMinutes());};
-  start.value=fmt(s);end.value=fmt(r);
- });
-})();
-</script>
+
+<script src="/js/places-search.js?v=places-search-20261221" defer></script>
+<script th:if="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}" th:src="|https://maps.googleapis.com/maps/api/js?key=${googleMapsBrowserKey}&amp;libraries=places&amp;callback=initAsmjPlacesSearch&amp;v=weekly|" defer></script>
+<script th:unless="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}">document.querySelectorAll(".places-route-preview").forEach(e=>{e.querySelector(".places-route-heading span").textContent="Google Maps key is not configured in Render.";e.querySelector(".places-route-map").textContent="Configure GOOGLE_MAPS_BROWSER_KEY to enable location suggestions and route preview.";});</script>
 </body></html>

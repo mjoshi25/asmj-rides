@@ -890,3 +890,19 @@ tbody tr:nth-child(even){background:#fbfcfe}tbody tr:hover{background:#f3faf8}td
 .legacy-local-ride[open]>summary{border-bottom:1px solid #e7edf1}
 .legacy-local-ride>.booking{margin:14px}
 @media(max-width:640px){.customer-vehicle-search{padding:15px;border-radius:16px}}
+
+/* Google Places search + live route preview */
+.places-search-form .places-status{display:block;min-height:16px;margin-top:5px;color:#718397;font-size:.72rem;line-height:1.4}
+.places-search-form .places-status.is-success{color:#087b69}
+.places-search-form .places-status.is-error{color:#b5473c}
+.places-route-preview{margin:12px 0;padding:13px;border:1px solid #dce8ed;border-radius:15px;background:#f7fafc}
+.places-route-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}
+.places-route-heading strong{font-size:.88rem;color:#18364f}
+.places-route-heading span{font-size:.74rem;color:#718397;text-align:right}
+.places-route-map{height:220px;min-height:220px;width:100%;overflow:hidden;border-radius:11px;background:#eaf2f2}
+.places-route-summary{display:flex;gap:18px;flex-wrap:wrap;padding:10px 2px 0;color:#456477;font-size:.78rem;font-weight:700}
+.pac-container{z-index:10000!important;border:1px solid #dce6eb;border-radius:11px;box-shadow:0 12px 28px rgba(20,45,65,.16);font-family:inherit;overflow:hidden}
+.pac-item{padding:9px 12px;cursor:pointer;font-size:13px}
+.pac-item:hover{background:#f1f8f7}
+.pac-item-query{color:#18364f;font-weight:700}
+@media(max-width:640px){.places-route-map{height:185px;min-height:185px}.places-route-heading{align-items:flex-start;flex-direction:column;gap:4px}.places-route-heading span{text-align:left}}
