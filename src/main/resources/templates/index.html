@@ -32,8 +32,13 @@
  </div>
 </section>
 <section class="route-preview-section"><div class="route-preview-copy"><span class="eyebrow">PLAN WITH CLARITY</span><h2>Your route at a glance</h2><p id="homeRouteMessage">Choose pickup and destination cities to see the driving route and estimated travel distance.</p><div class="route-metrics"><div><span>ROAD DISTANCE</span><strong id="homeDistance">—</strong></div><div><span>DRIVING TIME</span><strong id="homeDuration">—</strong></div><div><span>ESTIMATED FARE</span><strong id="homeFare">—</strong></div></div><small>Route and fare estimates are indicative. The provider confirms the booking quote before acceptance.</small></div><div class="home-map-picker">
+ <div class="map-address-search" aria-label="Search for pickup and destination addresses">
+  <label><span class="field-label">SEARCH PICKUP ADDRESS</span><div class="map-search-control"><input id="homePickupSearch" type="search" placeholder="Search street, area, landmark or city"><button type="button" class="btn secondary" id="homePickupSearchButton">Find pickup</button></div></label>
+  <label><span class="field-label">SEARCH DESTINATION ADDRESS</span><div class="map-search-control"><input id="homeDropSearch" type="search" placeholder="Search destination street, area or landmark"><button type="button" class="btn secondary" id="homeDropSearchButton">Find destination</button></div></label>
+ </div>
+ <p class="map-search-help">Type an address or landmark and select Find, or use the map below to choose a point manually.</p>
  <div class="map-picker-toolbar" aria-label="Choose a location on the map">
-  <span class="map-picker-label">SELECT ON MAP</span>
+  <span class="map-picker-label">OR SELECT ON MAP</span>
   <button type="button" class="map-pick-button active" id="pickPickupOnMap">＋ Pickup</button>
   <button type="button" class="map-pick-button" id="pickDropOnMap">＋ Destination</button>
   <span id="mapPickStatus" class="map-pick-status" aria-live="polite">Choose Pickup, then click the map</span>
@@ -57,9 +62,28 @@
  const message=document.getElementById('homeRouteMessage'),distance=document.getElementById('homeDistance'),duration=document.getElementById('homeDuration'),fare=document.getElementById('homeFare'),mapEl=document.getElementById('homeRouteMap');
  const pickupButton=document.getElementById('pickPickupOnMap'),dropButton=document.getElementById('pickDropOnMap'),pickStatus=document.getElementById('mapPickStatus');
  const pickupAddress=document.getElementById('homePickupMapAddress'),dropAddress=document.getElementById('homeDropMapAddress'),pickupAddressValue=document.getElementById('homePickupAddressValue'),dropAddressValue=document.getElementById('homeDropAddressValue');
+ const pickupSearch=document.getElementById('homePickupSearch'),dropSearch=document.getElementById('homeDropSearch');
  let map,directionsService,directionsRenderer,geocoder,pickupMarker,dropMarker,selectionMode='PICKUP',requestId=0;
  function setMode(mode){selectionMode=mode;pickupButton.classList.toggle('active',mode==='PICKUP');dropButton.classList.toggle('active',mode==='DROP');pickStatus.textContent=mode==='PICKUP'?'Click the map to set pickup location':'Click the map to set destination';}
  pickupButton.addEventListener('click',()=>setMode('PICKUP'));dropButton.addEventListener('click',()=>setMode('DROP'));
+ function searchAddress(mode){
+  const input=mode==='PICKUP'?pickupSearch:dropSearch,query=input.value.trim();
+  if(!query){pickStatus.textContent='Enter an address, area or landmark to search.';input.focus();return;}
+  if(!geocoder){pickStatus.textContent='Map search is not ready yet. Please wait for Google Maps to load.';return;}
+  setMode(mode);pickStatus.textContent='Searching for '+(mode==='PICKUP'?'pickup':'destination')+'…';
+  geocoder.geocode({address:query,componentRestrictions:{country:'IN'}},(results,status)=>{
+   if(status!=='OK'||!results||!results.length){pickStatus.textContent='Location not found. Try a more specific address or landmark.';return;}
+   const result=results[0],cityOption=findServiceCity(result.address_components);
+   if(!cityOption){pickStatus.textContent='This address is outside the active ASMJ Rides service cities. Search within a supported city.';return;}
+   const point=result.geometry.location,markerOptions={map,position:point,title:mode==='PICKUP'?'Pickup':'Destination'};
+   if(mode==='PICKUP'){pickup.value=cityOption.value;pickupAddress.textContent=result.formatted_address;pickupAddressValue.value=result.formatted_address;if(pickupMarker)pickupMarker.setMap(null);pickupMarker=new google.maps.Marker({...markerOptions,label:'P'});}
+   else{drop.value=cityOption.value;dropAddress.textContent=result.formatted_address;dropAddressValue.value=result.formatted_address;if(dropMarker)dropMarker.setMap(null);dropMarker=new google.maps.Marker({...markerOptions,label:'D'});}
+   map.panTo(point);map.setZoom(15);pickStatus.textContent='Location found. Search the other address or select it on the map.';updateRoute();
+  });
+ }
+ document.getElementById('homePickupSearchButton').addEventListener('click',()=>searchAddress('PICKUP'));
+ document.getElementById('homeDropSearchButton').addEventListener('click',()=>searchAddress('DROP'));
+ [pickupSearch,dropSearch].forEach((input,index)=>input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchAddress(index===0?'PICKUP':'DROP');}}));
  function findServiceCity(components){
   const names=[];for(const c of components||[]){if(['locality','postal_town','administrative_area_level_2'].includes(c.types[0]))names.push(c.long_name);}
   const candidates=names.map(x=>x.toLocaleLowerCase().trim());

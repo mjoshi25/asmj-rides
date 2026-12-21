@@ -738,3 +738,14 @@ tbody tr:nth-child(even){background:#fbfcfe}tbody tr:hover{background:#f3faf8}td
 /* Interactive home map location picker */
 .home-map-picker{min-width:0}.map-picker-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 11px}.map-picker-label{font-size:.65rem;letter-spacing:.12em;font-weight:850;color:#7a8b9c;margin-right:4px}.map-pick-button{border:1px solid #d7e4eb;border-radius:999px;background:#fff;color:#31536a;padding:9px 14px;font:inherit;font-size:.78rem;font-weight:750;cursor:pointer;transition:.18s}.map-pick-button:hover,.map-pick-button.active{background:#126d83;border-color:#126d83;color:#fff;box-shadow:0 5px 14px #126d8328}.map-pick-status{font-size:.75rem;color:#61798b;flex:1 1 190px}.home-route-map{cursor:crosshair}.map-selected-locations{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}.map-selected-locations>div{min-width:0;padding:10px 12px;border:1px solid #e0eaf0;border-radius:11px;background:#fff;display:grid;gap:4px}.map-selected-locations b{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:#24778a}.map-selected-locations span{font-size:.76rem;color:#5e7183;overflow-wrap:anywhere;line-height:1.4}
 @media(max-width:640px){.map-picker-toolbar{gap:7px}.map-picker-label{width:100%}.map-pick-button{flex:1}.map-pick-status{flex-basis:100%}.map-selected-locations{grid-template-columns:1fr}}
+
+/* Searchable pickup/drop-off controls for the interactive route maps */
+.map-address-search,.customer-map-search-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}
+.map-address-search label,.customer-map-search-grid label{display:grid;gap:7px;min-width:0;color:#60758a;font-size:.78rem;font-weight:700}
+.map-search-control,.customer-map-search-control{display:flex;gap:8px;min-width:0}
+.map-search-control input,.customer-map-search-control input{flex:1;min-width:0;min-height:44px;border:1px solid #dce6ee;border-radius:10px;padding:0 12px;background:#fff;color:#20384f;font:inherit}
+.map-search-control .btn,.customer-map-search-control .btn{white-space:nowrap;padding:0 13px;min-height:44px}
+.map-search-help{margin:0 0 12px;color:#77899a;font-size:.76rem}
+.customer-map-search-grid{margin-top:14px}
+.customer-map-search-control{margin-top:2px}
+@media(max-width:640px){.map-address-search,.customer-map-search-grid{grid-template-columns:1fr}.map-search-control,.customer-map-search-control{align-items:stretch}.map-search-control .btn,.customer-map-search-control .btn{padding:0 10px}}
