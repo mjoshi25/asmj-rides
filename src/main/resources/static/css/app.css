@@ -657,3 +657,63 @@ th{background:#f3f6f9;color:#43566e}
 .page-partner .ride-list>.ride form label{min-width:0}
 @media(max-width:850px){main{width:calc(100% - 32px);margin:20px auto 40px}.portal-hero{align-items:flex-start;flex-direction:column}.portal-hero-status{width:100%}.portal-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.page-partner .ride-list{grid-template-columns:1fr}}
 @media(max-width:600px){main{width:calc(100% - 20px);margin:12px auto 28px}.panel{padding:16px 13px;border-radius:15px}.portal-hero{padding:20px 17px;border-radius:14px}.portal-hero h1{font-size:25px!important}.portal-kpis{grid-template-columns:1fr 1fr;gap:8px}.portal-kpi{padding:13px 12px}.portal-kpi strong{font-size:21px}.portal-kpi>span{font-size:10px}.portal-quick-actions{display:grid;grid-template-columns:1fr 1fr}.portal-quick-actions a{justify-content:center;text-align:center;padding:9px 7px}.portal-section{padding:15px!important}.page-partner main.portal-dashboard>section.ride form.agency-profile-form .btn{width:100%!important}.page-partner .ride-list{grid-template-columns:1fr}}
+
+/* ASMJ Rides UI polish – shared visual system for customer, partner, driver and admin pages */
+:root{--ui-ink:#14243b;--ui-muted:#687b91;--ui-line:#e4ebf2;--ui-surface:#fff;--ui-soft:#f5f8fb;--ui-accent:#0b927e;--ui-accent-dark:#087565;--ui-radius:18px;--ui-shadow:0 12px 34px rgba(18,39,66,.075)}
+body{color:var(--ui-ink);background:radial-gradient(ellipse at 4% 0%,rgba(46,112,206,.075),transparent 31%),radial-gradient(ellipse at 100% 18%,rgba(18,169,135,.065),transparent 27%),#f4f7fb}
+main{isolation:isolate}
+.unified-app-header,.home-nav-header{background:linear-gradient(112deg,#0e1d34 0%,#173557 62%,#11665f 125%)!important;box-shadow:0 8px 28px rgba(13,31,53,.17)!important;border-bottom:1px solid rgba(255,255,255,.12)!important}
+.header-brand{display:inline-flex;align-items:center;gap:10px;color:#fff!important;font:850 19px 'Manrope',sans-serif;letter-spacing:-.45px;text-decoration:none!important}
+.header-brand-mark{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.15))}
+.header-brand strong{color:#68e2c0}.header-brand-context{color:#a9c1d3!important}
+.unified-header-actions .header-icon-link,.unified-profile-trigger,.unified-nav-toggle{border:1px solid rgba(255,255,255,.2)!important;background:rgba(255,255,255,.09)!important;transition:background .18s,border-color .18s,transform .18s}
+.unified-header-actions .header-icon-link:hover,.unified-profile-trigger:hover,.unified-nav-toggle:hover{background:rgba(255,255,255,.17)!important;border-color:rgba(255,255,255,.38)!important;transform:translateY(-1px)}
+.unified-site-nav{border:1px solid rgba(219,234,245,.22)!important;box-shadow:0 22px 54px rgba(5,19,36,.3)!important;backdrop-filter:blur(16px)}
+.panel,.auth,.management-section,.management-stat,.finance-section,.finance-card,.fleet-section,.profile-card,.admin-category,.admin-quick-card,.portal-section,.mobility-panel{border:1px solid var(--ui-line)!important;box-shadow:var(--ui-shadow)!important}
+.panel,.portal-section,.mobility-panel{border-radius:22px!important}
+.panel h1,.auth h1,.management-hero h1,.finance-head h1{color:#122945;letter-spacing:-.8px}
+.panel h1:after{width:58px;height:4px;background:linear-gradient(90deg,#12a887,#3f8ee8)}
+.panel h2,.portal-section-title{color:#173553!important;letter-spacing:-.35px}
+.eyebrow,.fleet-eyebrow,.management-kicker,.support-eyebrow{color:#0b927e!important;font-weight:850;letter-spacing:.12em}
+.btn,button.btn,.management-button,.finance-btn,.mobility-btn{border-radius:11px;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+.btn:hover,button.btn:hover,.management-button:hover,.finance-btn:hover,.mobility-btn:hover{transform:translateY(-1px);filter:brightness(1.03)}
+input,select,textarea{border-color:#d8e2ec;border-radius:11px;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:#28aa91;box-shadow:0 0 0 3px rgba(19,168,135,.12)}
+label{color:#435970}
+.ride,.profile-card,.portal-kpi,.finance-card,.management-stat{border-radius:15px!important;transition:transform .17s ease,border-color .17s ease,box-shadow .17s ease}
+.ride:hover,.profile-card:hover,.admin-quick-card:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(18,39,66,.09)!important}
+.stats-grid .ride,.portal-kpi{background:linear-gradient(145deg,#fff,#f8fbfd)!important}
+.stats-grid .ride h2,.portal-kpi strong{color:#153653}
+.portal-hero,.admin-welcome,.fleet-page-heading{border-radius:22px!important;box-shadow:0 18px 42px rgba(14,37,62,.12)}
+.portal-hero{background:linear-gradient(115deg,#10243d,#1c4964 72%,#087d70)!important}
+.admin-category-heading{border-bottom-color:#eaf0f5!important}
+.admin-link-list a{border-radius:10px!important;transition:background .15s,color .15s,padding .15s}
+.admin-link-list a:hover{padding-left:12px;background:#effaf6!important}
+table{border:1px solid #e2eaf1;border-radius:15px;box-shadow:0 8px 24px rgba(18,39,66,.045)}
+thead th,table th{background:#f0f5f8;color:#425970;font-weight:850;letter-spacing:.035em}
+tbody tr:nth-child(even){background:#fbfcfe}tbody tr:hover{background:#f3faf8}td,th{border-bottom-color:#e9eff4}
+.site-footer{margin-top:auto;background:#10243d!important;border-top:1px solid rgba(255,255,255,.08)}
+.site-footer,.site-footer a,.site-footer p{color:#d2deeb}.site-footer a:hover{color:#75e5c6}
+.management-wrap,.finance-wrap{max-width:1480px!important;margin:30px auto 56px!important;padding:0 clamp(12px,2vw,28px)!important}
+.management-hero,.finance-head{padding:clamp(18px,2.5vw,30px);border:1px solid #e1eaf1;border-radius:20px;background:linear-gradient(125deg,#fff,#f6fafc);box-shadow:var(--ui-shadow)}
+.management-stats,.finance-grid{gap:12px!important}
+.management-stat,.finance-card{padding:17px!important;background:linear-gradient(145deg,#fff,#f8fbfd)!important}
+.management-stat strong,.finance-card strong{font:850 1.75rem 'Manrope',sans-serif;color:#143754!important;letter-spacing:-.6px}
+.management-section,.finance-section{padding:clamp(15px,2vw,22px)!important;margin:15px 0!important;border-radius:17px!important}
+.management-section h2,.finance-section h2{display:flex;align-items:center;gap:9px;font:850 1.12rem 'Manrope',sans-serif;color:#173653}
+.management-section h2:before,.finance-section h2:before{content:'';width:4px;height:20px;border-radius:5px;background:linear-gradient(#16b18f,#3489d5)}
+.management-table,.finance-table{border:0!important;box-shadow:none!important;border-radius:0!important}
+.management-table th,.finance-table th{white-space:nowrap;background:#f3f7fa!important}
+.management-table td,.finance-table td{padding:12px 13px!important}
+.management-button,.finance-btn{min-height:38px;padding:9px 13px!important;background:linear-gradient(135deg,#153b5b,#0b8279)!important;color:#fff!important;text-decoration:none!important;font-size:12px;font-weight:800}
+.management-button.secondary,.finance-btn.secondary{background:#edf3f7!important;color:#25445f!important;border:1px solid #dce6ee!important}
+.management-button.danger{background:#fff0ee!important;color:#a52d27!important;border:1px solid #f3d4cf!important}
+.management-badge,.finance-tag{padding:5px 9px;border-radius:999px;background:#edf3f7;color:#3f5870;font-size:11px;font-weight:850}
+.management-filters{align-items:center}.management-filters input,.management-filters select{min-height:43px;border-radius:10px}
+.management-actions{gap:7px!important}.management-actions form{margin:0}
+.management-audit article{padding:12px 14px;border:1px solid #edf1f5;border-radius:12px;background:#fbfcfd}
+.finance-alert{border:1px solid #dce8ef;border-radius:12px;background:#f3f8fb;color:#35536c;font-weight:700}
+.finance-form{gap:12px!important}.finance-form label{display:grid;gap:5px;font-size:12px;font-weight:800;color:#425970}.finance-form label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}
+@media(max-width:900px){.management-wrap,.finance-wrap{margin:18px auto 36px!important}.management-hero,.finance-head{padding:18px;border-radius:16px}}
+@media(max-width:640px){.management-wrap,.finance-wrap{padding:0 10px!important;margin:12px auto 28px!important}.management-hero,.finance-head{padding:16px;border-radius:15px}.management-hero h1,.finance-head h1{font-size:25px;line-height:1.2}.management-section,.finance-section{padding:13px!important;border-radius:14px!important}.management-stat,.finance-card{padding:13px!important}.management-stat strong,.finance-card strong{font-size:1.35rem}.management-table-wrap,.finance-table-wrap{margin-inline:-2px;border-radius:10px}.management-table,.finance-table{min-width:820px}.management-actions{align-items:stretch}.management-actions form{min-width:180px}.management-button,.finance-btn{min-height:40px}.management-filters{display:grid;grid-template-columns:1fr}.management-filters>*{width:100%;min-width:0}.finance-form{display:grid;grid-template-columns:1fr}.finance-form>*{width:100%;min-width:0}.finance-form label:has(input[type=checkbox]){display:flex}.panel table{border-radius:11px}.unified-site-nav{max-width:calc(100vw - 20px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

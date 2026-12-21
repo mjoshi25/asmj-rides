@@ -31,6 +31,11 @@ public class RentalBooking {
     private double quotedAmount;
     private double finalAmount;
     private double securityDeposit;
+    // Commission is snapshotted once by Admin after provider-confirmed payment.
+    private double commissionRate, commissionFixedAmount, commissionAmount;
+    private String commissionStatus = "NOT_ASSESSED", commissionPaymentReference, commissionNote;
+    private Instant commissionAssessedAt, commissionCollectedAt;
+    private String commissionAssessedById, commissionCollectedById;
     private String assignedDriverId, assignedVehicleId, assignedDriverName, assignedVehicleNumber;
     private Double startKm, endKm;
     private Instant journeyStartedAt, journeyCompletedAt;
@@ -66,6 +71,16 @@ public class RentalBooking {
     public double getQuotedAmount(){return quotedAmount;} public void setQuotedAmount(double v){quotedAmount=v;}
     public double getFinalAmount(){return finalAmount;} public void setFinalAmount(double v){finalAmount=v;}
     public double getSecurityDeposit(){return securityDeposit;} public void setSecurityDeposit(double v){securityDeposit=v;}
+    public double getCommissionRate(){return commissionRate;} public void setCommissionRate(double v){commissionRate=v;}
+    public double getCommissionFixedAmount(){return commissionFixedAmount;} public void setCommissionFixedAmount(double v){commissionFixedAmount=v;}
+    public double getCommissionAmount(){return commissionAmount;} public void setCommissionAmount(double v){commissionAmount=v;}
+    public String getCommissionStatus(){return commissionStatus;} public void setCommissionStatus(String v){commissionStatus=v;}
+    public String getCommissionPaymentReference(){return commissionPaymentReference;} public void setCommissionPaymentReference(String v){commissionPaymentReference=v;}
+    public String getCommissionNote(){return commissionNote;} public void setCommissionNote(String v){commissionNote=v;}
+    public Instant getCommissionAssessedAt(){return commissionAssessedAt;} public void setCommissionAssessedAt(Instant v){commissionAssessedAt=v;}
+    public Instant getCommissionCollectedAt(){return commissionCollectedAt;} public void setCommissionCollectedAt(Instant v){commissionCollectedAt=v;}
+    public String getCommissionAssessedById(){return commissionAssessedById;} public void setCommissionAssessedById(String v){commissionAssessedById=v;}
+    public String getCommissionCollectedById(){return commissionCollectedById;} public void setCommissionCollectedById(String v){commissionCollectedById=v;}
     public String getAssignedDriverId(){return assignedDriverId;} public void setAssignedDriverId(String v){assignedDriverId=v;}
     public String getAssignedVehicleId(){return assignedVehicleId;} public void setAssignedVehicleId(String v){assignedVehicleId=v;}
     public String getAssignedDriverName(){return assignedDriverName;} public void setAssignedDriverName(String v){assignedDriverName=v;}

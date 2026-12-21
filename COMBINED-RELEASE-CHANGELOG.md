@@ -87,3 +87,13 @@ A full Maven build, MongoDB integration test and live Render/browser test have n
 - Retained the existing user, vehicle, rental booking and legacy ride collections without destructive migration.
 - Approval of users and vehicles remains gated by configured document verification. Rental completion requires verified payment; cancellation of a payment-verified booking is blocked until a refund workflow exists.
 - Validation performed: source-level Java syntax scan found no parser errors; `pom.xml` XML parsed; new HTML form tags and key management guard checks passed. Maven build, Thymeleaf runtime rendering, MongoDB integration and end-to-end workflows remain unverified because Maven/dependency artifacts and a connected test database were not available in this environment.
+
+## Release 2 – Rental Finance and Commission Ledger (2026-12-21)
+- Added an Admin-only rental finance dashboard with booking search, payment verification visibility, assessed commission outstanding, and commission collected totals.
+- Added configurable percentage plus fixed-per-booking platform commission policy. Policy changes affect future assessments only.
+- Added explicit, one-time commission assessment for rental bookings whose provider-confirmed payment is VERIFIED and booking status is COMPLETED. Assessment snapshots the rate and fixed fee on the booking.
+- Added an Admin collection-record workflow requiring a payment reference; collected amounts and actor/timestamp are stored on the booking.
+- Added audit-log entries for commission policy changes, assessments and collection records.
+- Preserved direct customer-to-provider rental payment flow; this release records the platform commission receivable and its collection rather than collecting customer rental payments centrally.
+- Legacy ride payment records and existing rental booking documents remain compatible; new commission fields are optional and default to NOT_ASSESSED.
+- Validation status: pending automated compile, template parsing and MongoDB/browser tests.
