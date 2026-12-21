@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 @Controller
 public class RideController {
  private static final Logger log=LoggerFactory.getLogger(RideController.class);
+ @Value("${google.maps.browser-key:}") private String googleMapsBrowserKey;
  private final UserAccountRepository users; private final RideBookingRepository rides; private final VehicleRepository vehicles; private final FareRuleRepository fareRules; private final FareCalculator fareCalculator; private final ServiceCityRepository cities; private final PaymentRecordRepository payments; private final RouteDistanceRepository routeDistances; private final RideNotificationService notifications; private final VehicleReservationLockService reservationLocks; private final DocumentRequirementService documentRequirements; private final GoogleRoutesService googleRoutes; private final SecureRandom random=new SecureRandom();
  public RideController(UserAccountRepository u,RideBookingRepository r,VehicleRepository v,FareRuleRepository f,FareCalculator c,ServiceCityRepository cities,PaymentRecordRepository payments,RouteDistanceRepository routeDistances,RideNotificationService notifications,VehicleReservationLockService reservationLocks,DocumentRequirementService documentRequirements,GoogleRoutesService googleRoutes){users=u;rides=r;vehicles=v;fareRules=f;fareCalculator=c;this.cities=cities;this.payments=payments;this.routeDistances=routeDistances;this.notifications=notifications;this.reservationLocks=reservationLocks;this.documentRequirements=documentRequirements;this.googleRoutes=googleRoutes;}
  private boolean fleetOwnerCanDrive(UserAccount u){return u.isFleetOwnerDriverEnabled() && u.isMobileVerified() && "APPROVED".equals(u.getStatus()) && u.getDocuments()!=null && u.getDocuments().stream().anyMatch(d->"DRIVING_LICENCE".equals(d.getCategory()) && "VERIFIED".equals(d.getVerificationStatus()));}
@@ -31,7 +32,7 @@ public class RideController {
   return false;
  }
 
- @GetMapping("/customer") String customer(Authentication a,Model m){UserAccount u=me(a);m.addAttribute("name",u.getName());m.addAttribute("user",u);m.addAttribute("rides",rides.findByCustomerIdOrderByCreatedAtDesc(u.getId()));m.addAttribute("fareRule",fare());m.addAttribute("cities",cities.findByActiveTrueOrderByCityAsc());m.addAttribute("customerDocumentDefinitions",documentRequirements.definitions("CUSTOMER").stream().filter(DocumentRequirementConfig.DocumentDefinition::isActive).toList());return "customer";}
+ @GetMapping("/customer") String customer(Authentication a,Model m){UserAccount u=me(a);m.addAttribute("name",u.getName());m.addAttribute("user",u);m.addAttribute("rides",rides.findByCustomerIdOrderByCreatedAtDesc(u.getId()));m.addAttribute("fareRule",fare());m.addAttribute("cities",cities.findByActiveTrueOrderByCityAsc());m.addAttribute("customerDocumentDefinitions",documentRequirements.definitions("CUSTOMER").stream().filter(DocumentRequirementConfig.DocumentDefinition::isActive).toList());m.addAttribute("googleMapsBrowserKey",googleMapsBrowserKey);return "customer";}
 
  private RouteDistance findRoute(String fromCity,String fromPin,String toCity,String toPin){
   List<RouteDistance> all=routeDistances.findAll().stream().filter(RouteDistance::isActive).toList();

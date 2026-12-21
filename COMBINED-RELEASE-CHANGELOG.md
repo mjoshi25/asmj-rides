@@ -109,3 +109,10 @@ A full Maven build, MongoDB integration test and live Render/browser test have n
 - With-driver rental final fare now reconciles the driver's starting and ending odometer readings against the agreed per-kilometre rate. The pricing snapshot is retained with the booking so later Admin price changes do not rewrite an existing booking's calculation.
 - Updated customer, provider and driver rental pages to display estimate, actual distance and final invoice details.
 - Added `PHASE-ROUTE-BASED-SEARCH-AND-FARE.md` with API key setup, pricing and compatibility notes.
+
+## Customer booking map visibility fix (2026-12-21)
+- Added Google Maps browser-key binding to the authenticated customer booking page.
+- Added an interactive Google driving-route map to `/customer`, refreshed from pickup/drop-off city, PIN and address fields.
+- Added visible diagnostics for missing browser key and Maps authorization/routing failures.
+- Kept the existing ride fare calculation path; Google Routes API road distance feeds the existing ride fare rules.
+- Added `CUSTOMER-BOOKING-MAP-FIX.md` with Render and Google Cloud configuration requirements.
