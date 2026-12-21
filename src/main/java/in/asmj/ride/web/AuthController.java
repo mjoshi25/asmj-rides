@@ -2,6 +2,8 @@ package in.asmj.ride.web;
 
 import in.asmj.ride.model.UserAccount;
 import in.asmj.ride.repo.UserAccountRepository;
+import in.asmj.ride.repo.ServiceCityRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,14 +17,15 @@ import java.time.Instant;
 public class AuthController {
     private final UserAccountRepository repository;
     private final PasswordEncoder passwordEncoder;
+    private final ServiceCityRepository cities;
+    private final String mapsBrowserKey;
 
-    public AuthController(UserAccountRepository repository, PasswordEncoder passwordEncoder) {
-        this.repository = repository;
-        this.passwordEncoder = passwordEncoder;
+    public AuthController(UserAccountRepository repository, PasswordEncoder passwordEncoder, ServiceCityRepository cities, @Value("${google.maps.browser-key:}") String mapsBrowserKey) {
+        this.repository = repository; this.passwordEncoder = passwordEncoder; this.cities = cities; this.mapsBrowserKey = mapsBrowserKey == null ? "" : mapsBrowserKey;
     }
 
     @GetMapping("/")
-    String home() { return "index"; }
+    String home(Model model) { model.addAttribute("serviceCities", cities.findByActiveTrueOrderByCityAsc()); model.addAttribute("googleMapsBrowserKey", mapsBrowserKey); return "index"; }
 
     @GetMapping("/login")
     String login() { return "login"; }

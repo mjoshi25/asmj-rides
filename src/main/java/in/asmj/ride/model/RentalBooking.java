@@ -38,6 +38,9 @@ public class RentalBooking {
     private String commissionAssessedById, commissionCollectedById;
     private String assignedDriverId, assignedVehicleId, assignedDriverName, assignedVehicleNumber;
     private Double startKm, endKm;
+    private Double estimatedDistanceKm, actualDistanceKm;
+    private double agreedPerKmRate, includedKmSnapshot, minimumFareSnapshot, fareBaseComponent;
+    private String routeDistanceSource;
     private Instant journeyStartedAt, journeyCompletedAt;
     private String invoiceNumber, invoiceStatus = "NOT_ISSUED";
     private String paymentMethod, paymentReference, paymentProofUrl, paymentNote, providerPaymentInstructions;
@@ -85,6 +88,13 @@ public class RentalBooking {
     public String getAssignedVehicleId(){return assignedVehicleId;} public void setAssignedVehicleId(String v){assignedVehicleId=v;}
     public String getAssignedDriverName(){return assignedDriverName;} public void setAssignedDriverName(String v){assignedDriverName=v;}
     public String getAssignedVehicleNumber(){return assignedVehicleNumber;} public void setAssignedVehicleNumber(String v){assignedVehicleNumber=v;}
+    public Double getEstimatedDistanceKm(){return estimatedDistanceKm;} public void setEstimatedDistanceKm(Double v){estimatedDistanceKm=v;}
+    public Double getActualDistanceKm(){return actualDistanceKm;} public void setActualDistanceKm(Double v){actualDistanceKm=v;}
+    public double getAgreedPerKmRate(){return agreedPerKmRate;} public void setAgreedPerKmRate(double v){agreedPerKmRate=v;}
+    public double getIncludedKmSnapshot(){return includedKmSnapshot;} public void setIncludedKmSnapshot(double v){includedKmSnapshot=v;}
+    public double getMinimumFareSnapshot(){return minimumFareSnapshot;} public void setMinimumFareSnapshot(double v){minimumFareSnapshot=v;}
+    public double getFareBaseComponent(){return fareBaseComponent;} public void setFareBaseComponent(double v){fareBaseComponent=v;}
+    public String getRouteDistanceSource(){return routeDistanceSource;} public void setRouteDistanceSource(String v){routeDistanceSource=v;}
     public Double getStartKm(){return startKm;} public void setStartKm(Double v){startKm=v;}
     public Double getEndKm(){return endKm;} public void setEndKm(Double v){endKm=v;}
     public Instant getJourneyStartedAt(){return journeyStartedAt;} public void setJourneyStartedAt(Instant v){journeyStartedAt=v;}

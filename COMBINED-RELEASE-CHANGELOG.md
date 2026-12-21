@@ -97,3 +97,15 @@ A full Maven build, MongoDB integration test and live Render/browser test have n
 - Preserved direct customer-to-provider rental payment flow; this release records the platform commission receivable and its collection rather than collecting customer rental payments centrally.
 - Legacy ride payment records and existing rental booking documents remain compatible; new commission fields are optional and default to NOT_ASSESSED.
 - Validation status: pending automated compile, template parsing and MongoDB/browser tests.
+
+## Route-based vehicle search, map preview and odometer fare release
+
+- Replaced the public landing hero with a responsive vehicle-search experience using active service cities, pickup/return date and time, and one-way/round-trip selection.
+- Added public vehicle availability search that respects approved listing status, owner city/PIN coverage, route permissions, operational state and booking overlaps. Booking still requires a signed-in customer.
+- Added Google Routes API server-side estimate endpoint for road distance and travel duration; added Google Maps JavaScript route preview on the landing page.
+- Legacy ride estimates now use Google Routes as a fallback when no Admin-configured route distance exists. Legacy driver final fare continues to use actual odometer distance.
+- Added separate Admin-controlled rental base fare, per-kilometre rate, minimum fare and included kilometres under Admin → Fare & pricing rules.
+- Rental booking stores route distance and indicative fare when Google Routes is configured. Provider acceptance snapshots the accepted fare baseline and pricing values.
+- With-driver rental final fare now reconciles the driver's starting and ending odometer readings against the agreed per-kilometre rate. The pricing snapshot is retained with the booking so later Admin price changes do not rewrite an existing booking's calculation.
+- Updated customer, provider and driver rental pages to display estimate, actual distance and final invoice details.
+- Added `PHASE-ROUTE-BASED-SEARCH-AND-FARE.md` with API key setup, pricing and compatibility notes.

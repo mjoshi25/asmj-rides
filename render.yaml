@@ -27,3 +27,8 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
+
+      - key: GOOGLE_MAPS_BROWSER_KEY
+        sync: false
+      - key: GOOGLE_ROUTES_API_KEY
+        sync: false
