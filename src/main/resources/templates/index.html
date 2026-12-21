@@ -25,12 +25,22 @@
    </div>
    <div class="journey-date-grid"><label><span class="field-label">PICKUP DATE &amp; TIME</span><input type="datetime-local" name="pickupAt" id="homePickupAt" required></label><label><span class="field-label">RETURN DATE &amp; TIME</span><input type="datetime-local" name="returnAt" id="homeReturnAt" required></label></div>
    <input type="hidden" name="journey" id="homeJourney" value="ONE_WAY">
+   <input type="hidden" name="pickupAddress" id="homePickupAddressValue"><input type="hidden" name="dropAddress" id="homeDropAddressValue">
    <div class="search-card-bottom"><label class="journey-type-label"><span class="field-label">JOURNEY TYPE</span><select id="homeJourneySelect"><option value="ONE_WAY">One way</option><option value="ROUND_TRIP">Round trip</option></select></label><button class="btn search-submit" type="submit">Search available vehicles <span>→</span></button></div>
    <p class="search-note">Availability is checked against approved vehicles and their scheduled bookings.</p>
   </form>
  </div>
 </section>
-<section class="route-preview-section"><div class="route-preview-copy"><span class="eyebrow">PLAN WITH CLARITY</span><h2>Your route at a glance</h2><p id="homeRouteMessage">Choose pickup and destination cities to see the driving route and estimated travel distance.</p><div class="route-metrics"><div><span>ROAD DISTANCE</span><strong id="homeDistance">—</strong></div><div><span>DRIVING TIME</span><strong id="homeDuration">—</strong></div><div><span>ESTIMATED FARE</span><strong id="homeFare">—</strong></div></div><small>Route and fare estimates are indicative. The provider confirms the booking quote before acceptance.</small></div><div id="homeRouteMap" class="home-route-map" role="img" aria-label="Map preview of selected pickup and destination cities"><div class="map-placeholder"><span>⌖</span><strong>Your route will appear here</strong><small>Select both cities above</small></div></div></section>
+<section class="route-preview-section"><div class="route-preview-copy"><span class="eyebrow">PLAN WITH CLARITY</span><h2>Your route at a glance</h2><p id="homeRouteMessage">Choose pickup and destination cities to see the driving route and estimated travel distance.</p><div class="route-metrics"><div><span>ROAD DISTANCE</span><strong id="homeDistance">—</strong></div><div><span>DRIVING TIME</span><strong id="homeDuration">—</strong></div><div><span>ESTIMATED FARE</span><strong id="homeFare">—</strong></div></div><small>Route and fare estimates are indicative. The provider confirms the booking quote before acceptance.</small></div><div class="home-map-picker">
+ <div class="map-picker-toolbar" aria-label="Choose a location on the map">
+  <span class="map-picker-label">SELECT ON MAP</span>
+  <button type="button" class="map-pick-button active" id="pickPickupOnMap">＋ Pickup</button>
+  <button type="button" class="map-pick-button" id="pickDropOnMap">＋ Destination</button>
+  <span id="mapPickStatus" class="map-pick-status" aria-live="polite">Choose Pickup, then click the map</span>
+ </div>
+ <div id="homeRouteMap" class="home-route-map" aria-label="Interactive pickup and destination map"><div class="map-placeholder"><span>⌖</span><strong>Your route will appear here</strong><small>Choose Pickup or Destination, then click the map</small></div></div>
+ <div class="map-selected-locations"><div><b>Pickup</b><span id="homePickupMapAddress">Not selected on map</span></div><div><b>Destination</b><span id="homeDropMapAddress">Not selected on map</span></div></div>
+</div></section>
 <section class="home-benefits" id="how-it-works"><div class="section-heading"><span class="eyebrow">THE ASMJ RIDES EXPERIENCE</span><h2>A simpler way to travel</h2><p>From finding a vehicle to completing your trip, everything stays connected.</p></div><div class="benefit-grid"><article><span class="benefit-number">01</span><h3>Search by city</h3><p>Choose your pickup and destination cities, travel dates and journey type.</p></article><article><span class="benefit-number">02</span><h3>Choose your vehicle</h3><p>Explore available vehicles from approved individual owners and fleet partners.</p></article><article><span class="benefit-number">03</span><h3>Travel confidently</h3><p>Your provider confirms the fare and driver. Actual trip distance is recorded at journey completion.</p></article></div></section>
 <section class="partner-banner"><div><span class="eyebrow">GROW WITH ASMJ RIDES</span><h2>Own a vehicle or manage a fleet?</h2><p>Bring your vehicles to a growing rental network and manage bookings in one place.</p></div><a class="btn secondary" href="/register">Become a partner <span>→</span></a></section>
 </main>
@@ -43,17 +53,52 @@
  const defaultPickup=new Date(Date.now()+86400000);defaultPickup.setMinutes(defaultPickup.getMinutes()-defaultPickup.getTimezoneOffset());pAt.value=defaultPickup.toISOString().slice(0,16);
  const defaultReturn=new Date(defaultPickup.getTime()+4*3600000);rAt.value=defaultReturn.toISOString().slice(0,16);
  pAt.addEventListener('change',()=>{rAt.min=pAt.value;if(rAt.value<=pAt.value){const d=new Date(pAt.value);d.setHours(d.getHours()+4);rAt.value=d.toISOString().slice(0,16);}});
- journey.addEventListener('change',()=>journeyHidden.value=journey.value);
+ journey.addEventListener('change',()=>{journeyHidden.value=journey.value;updateRoute();});
  const message=document.getElementById('homeRouteMessage'),distance=document.getElementById('homeDistance'),duration=document.getElementById('homeDuration'),fare=document.getElementById('homeFare'),mapEl=document.getElementById('homeRouteMap');
- let map,directionsService,directionsRenderer,requestId=0;
- window.initAsmjRouteMap=function(){map=new google.maps.Map(mapEl,{center:{lat:22.5,lng:82.0},zoom:4,disableDefaultUI:true,zoomControl:true,gestureHandling:'cooperative',styles:[{featureType:'poi',stylers:[{visibility:'off'}]}]});directionsService=new google.maps.DirectionsService();directionsRenderer=new google.maps.DirectionsRenderer({map:map,suppressMarkers:false,polylineOptions:{strokeColor:'#176b87',strokeWeight:5}});};
- async function updateRoute(){const p=pickup.value,d=drop.value;if(!p||!d){message.textContent='Choose pickup and destination cities to see the driving route and estimated travel distance.';distance.textContent='—';duration.textContent='—';fare.textContent='—';return;}if(p===d){message.textContent='Choose two different cities to calculate an intercity route.';return;}
- const id=++requestId,pt=pickup.options[pickup.selectedIndex].text.replace(' · ', ', '),dt=drop.options[drop.selectedIndex].text.replace(' · ', ', ');message.textContent='Calculating the driving route…';
- try{const q=new URLSearchParams({origin:pt+', India',destination:dt+', India',journey:journey.value});const res=await fetch('/api/routes/estimate?'+q.toString());const data=await res.json();if(id!==requestId)return;if(data.available){distance.textContent=data.distanceKm+' km';duration.textContent=data.durationMinutes+' min';fare.textContent='₹'+Number(data.estimatedFare).toLocaleString('en-IN');message.textContent='Estimated road route from '+pt+' to '+dt+'.';}else{distance.textContent='Unavailable';duration.textContent='—';fare.textContent='—';message.textContent=data.message||'Route estimate is currently unavailable.';}}
- catch(e){distance.textContent='Unavailable';duration.textContent='—';fare.textContent='—';message.textContent='Could not retrieve the route estimate.';}
- if(window.google&&directionsService){directionsService.route({origin:pt+', India',destination:dt+', India',travelMode:google.maps.TravelMode.DRIVING},(result,status)=>{if(id===requestId&&status==='OK')directionsRenderer.setDirections(result);});}
+ const pickupButton=document.getElementById('pickPickupOnMap'),dropButton=document.getElementById('pickDropOnMap'),pickStatus=document.getElementById('mapPickStatus');
+ const pickupAddress=document.getElementById('homePickupMapAddress'),dropAddress=document.getElementById('homeDropMapAddress'),pickupAddressValue=document.getElementById('homePickupAddressValue'),dropAddressValue=document.getElementById('homeDropAddressValue');
+ let map,directionsService,directionsRenderer,geocoder,pickupMarker,dropMarker,selectionMode='PICKUP',requestId=0;
+ function setMode(mode){selectionMode=mode;pickupButton.classList.toggle('active',mode==='PICKUP');dropButton.classList.toggle('active',mode==='DROP');pickStatus.textContent=mode==='PICKUP'?'Click the map to set pickup location':'Click the map to set destination';}
+ pickupButton.addEventListener('click',()=>setMode('PICKUP'));dropButton.addEventListener('click',()=>setMode('DROP'));
+ function findServiceCity(components){
+  const names=[];for(const c of components||[]){if(['locality','postal_town','administrative_area_level_2'].includes(c.types[0]))names.push(c.long_name);}
+  const candidates=names.map(x=>x.toLocaleLowerCase().trim());
+  const options=[...pickup.options].slice(1);
+  return options.find(o=>{const label=o.text.toLocaleLowerCase();return candidates.some(n=>label.startsWith(n+' ·')||label===n)||candidates.some(n=>label.includes(n));});
  }
- pickup.addEventListener('change',updateRoute);drop.addEventListener('change',updateRoute);
+ async function selectMapLocation(latLng){
+  if(!geocoder){pickStatus.textContent='Map location lookup is not ready.';return;}
+  pickStatus.textContent='Finding the nearest service city…';
+  geocoder.geocode({location:latLng},(results,status)=>{
+   if(status!=='OK'||!results||!results.length){pickStatus.textContent='Could not identify this location. Try another point.';return;}
+   const result=results.find(r=>r.types.includes('locality')||r.types.includes('postal_town'))||results[0];
+   const cityOption=findServiceCity(result.address_components);
+   if(!cityOption){pickStatus.textContent='This point is outside the currently supported service cities. Choose a listed service city.';return;}
+   const markerOptions={map,position:latLng,title:selectionMode==='PICKUP'?'Pickup':'Destination'};
+   if(selectionMode==='PICKUP'){
+    pickup.value=cityOption.value;pickupAddress.textContent=result.formatted_address;pickupAddressValue.value=result.formatted_address; if(pickupMarker)pickupMarker.setMap(null);pickupMarker=new google.maps.Marker({...markerOptions,label:'P'});
+    setMode('DROP');
+   }else{
+    drop.value=cityOption.value;dropAddress.textContent=result.formatted_address;dropAddressValue.value=result.formatted_address;if(dropMarker)dropMarker.setMap(null);dropMarker=new google.maps.Marker({...markerOptions,label:'D'});
+    setMode('PICKUP');
+   }
+   updateRoute();
+  });
+ }
+ window.initAsmjRouteMap=function(){
+  map=new google.maps.Map(mapEl,{center:{lat:22.5,lng:82.0},zoom:5,mapTypeControl:false,streetViewControl:false,fullscreenControl:true,zoomControl:true,gestureHandling:'greedy',styles:[{featureType:'poi',stylers:[{visibility:'off'}]}]});
+  directionsService=new google.maps.DirectionsService();geocoder=new google.maps.Geocoder();
+  directionsRenderer=new google.maps.DirectionsRenderer({map,suppressMarkers:true,preserveViewport:false,polylineOptions:{strokeColor:'#176b87',strokeWeight:5,strokeOpacity:.9}});
+  map.addListener('click',event=>selectMapLocation(event.latLng));
+  pickStatus.textContent='Choose Pickup or Destination, then click the map';
+ };
+ async function updateRoute(){const p=pickup.value,d=drop.value;if(!p||!d){message.textContent='Choose pickup and destination cities above or select them directly on the map.';distance.textContent='—';duration.textContent='—';fare.textContent='—';if(directionsRenderer)directionsRenderer.set('directions',null);return;}if(p===d){message.textContent='Choose two different cities to calculate an intercity route.';return;}
+  const id=++requestId,pt=pickup.options[pickup.selectedIndex].text.replace(' · ', ', '),dt=drop.options[drop.selectedIndex].text.replace(' · ', ', ');message.textContent='Calculating the driving route…';
+  try{const originForEstimate=pickupAddressValue.value||pt+', India',destinationForEstimate=dropAddressValue.value||dt+', India';const q=new URLSearchParams({origin:originForEstimate,destination:destinationForEstimate,journey:journey.value});const res=await fetch('/api/routes/estimate?'+q.toString());const data=await res.json();if(id!==requestId)return;if(data.available){distance.textContent=data.distanceKm+' km';duration.textContent=data.durationMinutes+' min';fare.textContent='₹'+Number(data.estimatedFare).toLocaleString('en-IN');message.textContent='Estimated road route from '+pt+' to '+dt+'. Map pins show the selected pickup and destination points.';}else{distance.textContent='Unavailable';duration.textContent='—';fare.textContent='—';message.textContent=data.message||'Route estimate is currently unavailable.';}}
+  catch(e){distance.textContent='Unavailable';duration.textContent='—';fare.textContent='—';message.textContent='Could not retrieve the route estimate.';}
+  if(window.google&&directionsService){directionsService.route({origin:pickupMarker?pickupMarker.getPosition():pt+', India',destination:dropMarker?dropMarker.getPosition():dt+', India',travelMode:google.maps.TravelMode.DRIVING},(result,status)=>{if(id===requestId&&status==='OK')directionsRenderer.setDirections(result);});}
+ }
+ pickup.addEventListener('change',()=>{pickupAddress.textContent='Selected service city: '+pickup.options[pickup.selectedIndex].text;pickupAddressValue.value='';if(pickupMarker){pickupMarker.setMap(null);pickupMarker=null;}updateRoute();});drop.addEventListener('change',()=>{dropAddress.textContent='Selected service city: '+drop.options[drop.selectedIndex].text;dropAddressValue.value='';if(dropMarker){dropMarker.setMap(null);dropMarker=null;}updateRoute();});
  document.querySelector('.home-vehicle-search').addEventListener('submit',function(e){if(!pickup.value||!drop.value||pickup.value===drop.value){e.preventDefault();message.textContent='Please choose two different service cities.';return;}if(new Date(rAt.value)<=new Date(pAt.value)){e.preventDefault();message.textContent='Return date and time must be after pickup.';}});
 })();
 </script>
