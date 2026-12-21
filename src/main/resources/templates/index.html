@@ -33,8 +33,8 @@
 </section>
 <section class="route-preview-section"><div class="route-preview-copy"><span class="eyebrow">PLAN WITH CLARITY</span><h2>Your route at a glance</h2><p id="homeRouteMessage">Choose pickup and destination cities to see the driving route and estimated travel distance.</p><div class="route-metrics"><div><span>ROAD DISTANCE</span><strong id="homeDistance">—</strong></div><div><span>DRIVING TIME</span><strong id="homeDuration">—</strong></div><div><span>ESTIMATED FARE</span><strong id="homeFare">—</strong></div></div><small>Route and fare estimates are indicative. The provider confirms the booking quote before acceptance.</small></div><div class="home-map-picker">
  <div class="map-address-search" aria-label="Search for pickup and destination addresses">
-  <label><span class="field-label">SEARCH PICKUP ADDRESS</span><div class="map-search-control"><input id="homePickupSearch" type="search" placeholder="Search street, area, landmark or city"><button type="button" class="btn secondary" id="homePickupSearchButton">Find pickup</button></div></label>
-  <label><span class="field-label">SEARCH DESTINATION ADDRESS</span><div class="map-search-control"><input id="homeDropSearch" type="search" placeholder="Search destination street, area or landmark"><button type="button" class="btn secondary" id="homeDropSearchButton">Find destination</button></div></label>
+  <label><span class="field-label">SEARCH PICKUP ADDRESS</span><div class="map-search-control"><input id="homePickupSearch" type="search" autocomplete="off" placeholder="Search street, area, landmark or business"><button type="button" class="btn secondary" id="homePickupSearchButton">Find pickup</button></div><div class="place-suggestions" id="homePickupSuggestions" role="listbox" hidden></div></label>
+  <label><span class="field-label">SEARCH DESTINATION ADDRESS</span><div class="map-search-control"><input id="homeDropSearch" type="search" autocomplete="off" placeholder="Search destination street, area or landmark"><button type="button" class="btn secondary" id="homeDropSearchButton">Find destination</button></div><div class="place-suggestions" id="homeDropSuggestions" role="listbox" hidden></div></label>
  </div>
  <p class="map-search-help">Type an address or landmark and select Find, or use the map below to choose a point manually.</p>
  <div class="map-picker-toolbar" aria-label="Choose a location on the map">
@@ -66,19 +66,58 @@
  let map,directionsService,directionsRenderer,geocoder,pickupMarker,dropMarker,selectionMode='PICKUP',requestId=0;
  function setMode(mode){selectionMode=mode;pickupButton.classList.toggle('active',mode==='PICKUP');dropButton.classList.toggle('active',mode==='DROP');pickStatus.textContent=mode==='PICKUP'?'Click the map to set pickup location':'Click the map to set destination';}
  pickupButton.addEventListener('click',()=>setMode('PICKUP'));dropButton.addEventListener('click',()=>setMode('DROP'));
+ function applyHomePlace(mode,result,point){
+  const cityOption=findServiceCity(result.address_components||[]);
+  if(!cityOption){pickStatus.textContent='We found the place, but it is outside the active ASMJ Rides service cities. Search within a supported city.';return;}
+  const address=result.formatted_address||result.name||'Selected location';
+  const markerOptions={map,position:point,title:mode==='PICKUP'?'Pickup':'Destination'};
+  if(mode==='PICKUP'){pickup.value=cityOption.value;pickupAddress.textContent=address;pickupAddressValue.value=address;if(pickupMarker)pickupMarker.setMap(null);pickupMarker=new google.maps.Marker({...markerOptions,label:'P'});}
+  else{drop.value=cityOption.value;dropAddress.textContent=address;dropAddressValue.value=address;if(dropMarker)dropMarker.setMap(null);dropMarker=new google.maps.Marker({...markerOptions,label:'D'});}
+  map.panTo(point);map.setZoom(15);pickStatus.textContent=(mode==='PICKUP'?'Pickup':'Destination')+' selected: '+address+'. Search the other location.';updateRoute();
+ }
+ function bindHomeAutocomplete(){
+  if(!google.maps.places){pickStatus.textContent='Address suggestions are unavailable. Enable Places API (New) for this browser key; Find buttons can still search complete addresses.';return;}
+  [[pickupSearch,'PICKUP','homePickupSuggestions'],[dropSearch,'DROP','homeDropSuggestions']].forEach(([input,mode,boxId])=>{
+   const box=document.getElementById(boxId);let timer=null,sequence=0;
+   const hide=()=>{box.hidden=true;box.replaceChildren();};
+   async function choose(prediction){
+    hide();pickStatus.textContent='Loading selected address…';
+    try{
+     const place=prediction.toPlace();await place.fetchFields({fields:['formattedAddress','location','addressComponents','displayName']});
+     if(!place.location){pickStatus.textContent='Google did not return a map location for that result. Try another suggestion.';return;}
+     const components=(place.addressComponents||[]).map(c=>({long_name:c.longText||c.long_name||'',types:c.types||[]}));
+     const result={formatted_address:place.formattedAddress||place.displayName?.text||input.value,address_components:components,name:place.displayName?.text||input.value};
+     setMode(mode);applyHomePlace(mode,result,place.location);
+    }catch(e){pickStatus.textContent='Could not load that place. Check Places API (New), billing and browser-key restrictions.';}
+   }
+   input.addEventListener('input',()=>{
+    clearTimeout(timer);const q=input.value.trim(),seq=++sequence;
+    if(q.length<3){hide();return;}
+    timer=setTimeout(async()=>{
+     try{
+      if(google.maps.places.AutocompleteSuggestion){
+       const response=await google.maps.places.AutocompleteSuggestion.fetchAutocompleteSuggestions({input:q,includedRegionCodes:['in']});
+       if(seq!==sequence)return;box.replaceChildren();
+       (response.suggestions||[]).filter(x=>x.placePrediction).slice(0,6).forEach(item=>{const b=document.createElement('button');b.type='button';b.className='place-suggestion';b.textContent=item.placePrediction.text.toString();b.addEventListener('click',()=>choose(item.placePrediction));box.append(b);});
+       box.hidden=!box.childElementCount;
+       if(!box.hidden)pickStatus.textContent='Choose an address suggestion to set '+(mode==='PICKUP'?'pickup':'destination')+'.';
+      }else if(google.maps.places.Autocomplete){
+       pickStatus.textContent='Type a more complete address and use Find pickup/destination.';
+      }else{pickStatus.textContent='Places autocomplete is unavailable. Enable Places API (New) for this key.';}
+     }catch(e){if(seq===sequence)pickStatus.textContent='Address suggestions failed. Check Places API (New), billing and API-key restrictions.';}
+    },280);
+   });
+   input.addEventListener('blur',()=>setTimeout(hide,180));
+  });
+ }
  function searchAddress(mode){
   const input=mode==='PICKUP'?pickupSearch:dropSearch,query=input.value.trim();
   if(!query){pickStatus.textContent='Enter an address, area or landmark to search.';input.focus();return;}
   if(!geocoder){pickStatus.textContent='Map search is not ready yet. Please wait for Google Maps to load.';return;}
   setMode(mode);pickStatus.textContent='Searching for '+(mode==='PICKUP'?'pickup':'destination')+'…';
-  geocoder.geocode({address:query,componentRestrictions:{country:'IN'}},(results,status)=>{
-   if(status!=='OK'||!results||!results.length){pickStatus.textContent='Location not found. Try a more specific address or landmark.';return;}
-   const result=results[0],cityOption=findServiceCity(result.address_components);
-   if(!cityOption){pickStatus.textContent='This address is outside the active ASMJ Rides service cities. Search within a supported city.';return;}
-   const point=result.geometry.location,markerOptions={map,position:point,title:mode==='PICKUP'?'Pickup':'Destination'};
-   if(mode==='PICKUP'){pickup.value=cityOption.value;pickupAddress.textContent=result.formatted_address;pickupAddressValue.value=result.formatted_address;if(pickupMarker)pickupMarker.setMap(null);pickupMarker=new google.maps.Marker({...markerOptions,label:'P'});}
-   else{drop.value=cityOption.value;dropAddress.textContent=result.formatted_address;dropAddressValue.value=result.formatted_address;if(dropMarker)dropMarker.setMap(null);dropMarker=new google.maps.Marker({...markerOptions,label:'D'});}
-   map.panTo(point);map.setZoom(15);pickStatus.textContent='Location found. Search the other address or select it on the map.';updateRoute();
+  geocoder.geocode({address:query+', India',componentRestrictions:{country:'IN'}},(results,status)=>{
+   if(status!=='OK'||!results||!results.length){pickStatus.textContent=status==='REQUEST_DENIED'?'Google rejected address lookup. Enable Geocoding API and Places API and check key restrictions.':'No matching address found. Type more details or choose a suggestion from the dropdown.';return;}
+   applyHomePlace(mode,results[0],results[0].geometry.location);
   });
  }
  document.getElementById('homePickupSearchButton').addEventListener('click',()=>searchAddress('PICKUP'));
@@ -111,7 +150,7 @@
  }
  window.initAsmjRouteMap=function(){
   map=new google.maps.Map(mapEl,{center:{lat:22.5,lng:82.0},zoom:5,mapTypeControl:false,streetViewControl:false,fullscreenControl:true,zoomControl:true,gestureHandling:'greedy',styles:[{featureType:'poi',stylers:[{visibility:'off'}]}]});
-  directionsService=new google.maps.DirectionsService();geocoder=new google.maps.Geocoder();
+  directionsService=new google.maps.DirectionsService();geocoder=new google.maps.Geocoder();bindHomeAutocomplete();
   directionsRenderer=new google.maps.DirectionsRenderer({map,suppressMarkers:true,preserveViewport:false,polylineOptions:{strokeColor:'#176b87',strokeWeight:5,strokeOpacity:.9}});
   map.addListener('click',event=>selectMapLocation(event.latLng));
   pickStatus.textContent='Choose Pickup or Destination, then click the map';
@@ -126,6 +165,6 @@
  document.querySelector('.home-vehicle-search').addEventListener('submit',function(e){if(!pickup.value||!drop.value||pickup.value===drop.value){e.preventDefault();message.textContent='Please choose two different service cities.';return;}if(new Date(rAt.value)<=new Date(pAt.value)){e.preventDefault();message.textContent='Return date and time must be after pickup.';}});
 })();
 </script>
-<script th:if="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}" th:src="|https://maps.googleapis.com/maps/api/js?key=${googleMapsBrowserKey}&amp;callback=initAsmjRouteMap&amp;v=weekly|" async defer></script>
+<script th:if="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}" th:src="|https://maps.googleapis.com/maps/api/js?key=${googleMapsBrowserKey}&amp;libraries=places&amp;callback=initAsmjRouteMap&amp;v=weekly|" async defer></script>
 <script src="/js/app-ui.js?v=asmj-rides-route-search-20261221" defer></script>
 </body></html>

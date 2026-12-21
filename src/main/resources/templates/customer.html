@@ -25,8 +25,8 @@
 <section class="customer-route-map-card" aria-label="Driving route map">
  <div class="customer-route-map-heading"><div><span class="eyebrow">YOUR ROUTE</span><h3>Pickup to destination</h3><p id="customerMapMessage" class="muted" aria-live="polite">Select both cities and PIN codes to display the driving route.</p></div><span class="map-pin-icon" aria-hidden="true">⌖</span></div>
  <div class="customer-map-search-grid">
-  <label>Find pickup address or landmark<div class="customer-map-search-control"><input id="customerPickupMapSearch" type="search" placeholder="e.g. MG Road, Bengaluru"><button type="button" class="btn secondary" id="customerPickupMapSearchButton">Find pickup</button></div></label>
-  <label>Find destination address or landmark<div class="customer-map-search-control"><input id="customerDropMapSearch" type="search" placeholder="e.g. Kempegowda Airport"><button type="button" class="btn secondary" id="customerDropMapSearchButton">Find destination</button></div></label>
+  <label>Find pickup address or landmark<div class="customer-map-search-control"><input id="customerPickupMapSearch" type="search" autocomplete="off" placeholder="e.g. MG Road, Bengaluru"><button type="button" class="btn secondary" id="customerPickupMapSearchButton">Find pickup</button></div><div class="place-suggestions" id="customerPickupSuggestions" role="listbox" hidden></div></label>
+  <label>Find destination address or landmark<div class="customer-map-search-control"><input id="customerDropMapSearch" type="search" autocomplete="off" placeholder="e.g. Kempegowda Airport"><button type="button" class="btn secondary" id="customerDropMapSearchButton">Find destination</button></div><div class="place-suggestions" id="customerDropSuggestions" role="listbox" hidden></div></label>
  </div>
  <p class="muted" id="customerMapSearchStatus" aria-live="polite">Search an address or landmark, or select the pickup and destination using the map.</p>
  <div id="customerRouteMap" class="customer-route-map"><div class="customer-map-placeholder"><strong>Route map preview</strong><span>The driving route will appear here after you select pickup and destination.</span></div></div>
@@ -108,7 +108,7 @@ $('pickupPinCode').addEventListener('change',refreshEstimate);$('destinationPinC
  window.initAsmjCustomerRouteMap=function(){
    if(!window.google||!google.maps){message.textContent='Google Maps could not be loaded. Check the browser API key, billing and allowed website referrers.';return;}
    map=new google.maps.Map(mapElement,{center:{lat:22.5,lng:82.0},zoom:5,mapTypeControl:false,streetViewControl:false,fullscreenControl:true,gestureHandling:'cooperative'});
-   directionsService=new google.maps.DirectionsService();geocoder=new google.maps.Geocoder();
+   directionsService=new google.maps.DirectionsService();geocoder=new google.maps.Geocoder();bindCustomerAutocomplete();
    directionsRenderer=new google.maps.DirectionsRenderer({map,suppressMarkers:true,preserveViewport:false,polylineOptions:{strokeColor:'#137c91',strokeWeight:5,strokeOpacity:.9}});
    map.addListener('click',event=>searchCustomerPoint(event.latLng,null));
    message.textContent='Map ready. Search an address or click the map to set pickup and destination.';
@@ -133,6 +133,36 @@ $('pickupPinCode').addEventListener('change',refreshEstimate);$('destinationPinC
   map.panTo(point);map.setZoom(15);searchStatus.textContent=(mode==='PICKUP'?'Pickup':'Destination')+' set to '+result.formatted_address+(postal?' · PIN '+postal:' · Please confirm the PIN code');
   refreshEstimate();drawCustomerRoute();
  }
+ function bindCustomerAutocomplete(){
+  if(!google.maps.places){searchStatus.textContent='Address suggestions are unavailable. Enable Places API (New) for this browser key.';return;}
+  [['customerPickupMapSearch','PICKUP','customerPickupSuggestions'],['customerDropMapSearch','DROP','customerDropSuggestions']].forEach(([id,mode,boxId])=>{
+   const input=document.getElementById(id),box=document.getElementById(boxId);let timer=null,sequence=0;
+   const hide=()=>{box.hidden=true;box.replaceChildren();};
+   async function choose(prediction){
+    hide();searchStatus.textContent='Loading selected address…';
+    try{
+     const place=prediction.toPlace();await place.fetchFields({fields:['formattedAddress','location','addressComponents','displayName']});
+     if(!place.location){searchStatus.textContent='Google did not return a map location. Choose another suggestion.';return;}
+     const components=(place.addressComponents||[]).map(c=>({long_name:c.longText||c.long_name||'',types:c.types||[]}));
+     const result={formatted_address:place.formattedAddress||place.displayName?.text||input.value,address_components:components,name:place.displayName?.text||input.value};
+     await applyCustomerLocation(mode,result,place.location);
+    }catch(e){searchStatus.textContent='Could not load that place. Check Places API (New), billing and browser-key restrictions.';}
+   }
+   input.addEventListener('input',()=>{
+    clearTimeout(timer);const q=input.value.trim(),seq=++sequence;if(q.length<3){hide();return;}
+    timer=setTimeout(async()=>{
+     try{
+      if(!google.maps.places.AutocompleteSuggestion){searchStatus.textContent='Live suggestions require Places API (New). Use Find with a complete address for now.';return;}
+      const response=await google.maps.places.AutocompleteSuggestion.fetchAutocompleteSuggestions({input:q,includedRegionCodes:['in']});
+      if(seq!==sequence)return;box.replaceChildren();
+      (response.suggestions||[]).filter(x=>x.placePrediction).slice(0,6).forEach(item=>{const b=document.createElement('button');b.type='button';b.className='place-suggestion';b.textContent=item.placePrediction.text.toString();b.addEventListener('click',()=>choose(item.placePrediction));box.append(b);});
+      box.hidden=!box.childElementCount;if(!box.hidden)searchStatus.textContent='Choose a matching address to set '+(mode==='PICKUP'?'pickup':'destination')+'.';
+     }catch(e){if(seq===sequence)searchStatus.textContent='Address suggestions failed. Check Places API (New), billing and browser-key restrictions.';}
+    },280);
+   });
+   input.addEventListener('blur',()=>setTimeout(hide,180));
+  });
+ }
  function searchCustomerAddress(mode){
   const input=document.getElementById(mode==='PICKUP'?'customerPickupMapSearch':'customerDropMapSearch'),query=input.value.trim();
   if(!query){searchStatus.textContent='Enter an address, area or landmark first.';input.focus();return;}
@@ -140,7 +170,7 @@ $('pickupPinCode').addEventListener('change',refreshEstimate);$('destinationPinC
   searchStatus.textContent='Searching for '+(mode==='PICKUP'?'pickup':'destination')+'…';
   geocoder.geocode({address:query+', India',componentRestrictions:{country:'IN'}},(results,status)=>{
    if(status==='OK'&&results?.length)applyCustomerLocation(mode,results[0],results[0].geometry.location);
-   else searchStatus.textContent='Location not found. Try a more specific address or landmark.';
+   else searchStatus.textContent=status==='REQUEST_DENIED'?'Google rejected address lookup. Enable Geocoding API and Places API and check key restrictions.':'No matching address found. Choose a suggestion or enter a more complete address.';
   });
  }
  function searchCustomerPoint(point,forcedMode){
@@ -149,7 +179,7 @@ $('pickupPinCode').addEventListener('change',refreshEstimate);$('destinationPinC
  }
  document.getElementById('customerPickupMapSearchButton').addEventListener('click',()=>searchCustomerAddress('PICKUP'));
  document.getElementById('customerDropMapSearchButton').addEventListener('click',()=>searchCustomerAddress('DROP'));
- [['customerPickupMapSearch','PICKUP'],['customerDropMapSearch','DROP']].forEach(([id,mode])=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchCustomerAddress(mode);}}));
+ // Let Google Places handle Enter so customers can select a dropdown suggestion. The Find buttons remain as a full-address fallback.
  function drawCustomerRoute(){
    if(!directionsService)return;
    const origin=locationText('pickupCityId','pickupPinCode','pickup'),destination=locationText('destinationCityId','destinationPinCode','destination');
@@ -166,7 +196,7 @@ $('pickupPinCode').addEventListener('change',refreshEstimate);$('destinationPinC
  window.refreshAsmjCustomerRouteMap=drawCustomerRoute;
 })();
 </script>
-<script th:if="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}" th:src="|https://maps.googleapis.com/maps/api/js?key=${googleMapsBrowserKey}&amp;callback=initAsmjCustomerRouteMap&amp;v=weekly|" async defer></script>
+<script th:if="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}" th:src="|https://maps.googleapis.com/maps/api/js?key=${googleMapsBrowserKey}&amp;libraries=places&amp;callback=initAsmjCustomerRouteMap&amp;v=weekly|" async defer></script>
 <script th:unless="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}">document.getElementById('customerMapMessage').textContent='Map is not configured yet. Add GOOGLE_MAPS_BROWSER_KEY in Render and enable Maps JavaScript API and Directions API.';</script>
 <script>
 document.querySelectorAll('form[action*="/payments/ride/"]').forEach(form=>{const method=form.querySelector('input[name=method]')?.value;const proof=form.querySelector('input[name=proof]');if(proof)proof.required=method==='UPI';});
