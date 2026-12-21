@@ -8,6 +8,7 @@ import in.asmj.ride.service.VehicleReservationLockService;
 import in.asmj.ride.service.GoogleRoutesService;
 import in.asmj.ride.service.RentalFareService;
 import org.springframework.stereotype.Controller;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
@@ -15,6 +16,7 @@ import java.time.*;import java.util.*;
 
 @Controller
 public class RentalMarketplaceController {
+ @Value("${google.maps.browser-key:}") private String googleMapsBrowserKey;
  private final RentalBookingRepository bookings; private final VehicleRepository vehicles; private final UserAccountRepository users; private final RideNotificationService notifications; private final RentalReviewRepository reviews; private final AgentVehicleAuthorizationRepository authorizations; private final AgentVehicleAuthorizationService authorizationService; private final ServiceCityRepository cities; private final VehicleReservationLockService reservationLocks; private final RentalVoucherRepository vouchers; private final GoogleRoutesService googleRoutes; private final RentalFareService rentalFares;
  public RentalMarketplaceController(RentalBookingRepository b,VehicleRepository v,UserAccountRepository u,RideNotificationService n,RentalReviewRepository r,AgentVehicleAuthorizationRepository ar,AgentVehicleAuthorizationService as,ServiceCityRepository c,VehicleReservationLockService locks,RentalVoucherRepository vr,GoogleRoutesService gr,RentalFareService rf){bookings=b;vehicles=v;users=u;notifications=n;reviews=r;authorizations=ar;authorizationService=as;cities=c;reservationLocks=locks;vouchers=vr;googleRoutes=gr;rentalFares=rf;}
  private UserAccount me(Authentication a){return users.findByEmailIgnoreCase(a.getName()).orElseThrow();}
@@ -42,8 +44,8 @@ public class RentalMarketplaceController {
   m.addAttribute("vehicles",found);m.addAttribute("pickupKeys",pickupMap);m.addAttribute("dropKeys",dropMap);m.addAttribute("pickupKey",from.getCity());m.addAttribute("dropKey",to.getCity());m.addAttribute("pickupAt",pickupAt);m.addAttribute("returnAt",returnAt);m.addAttribute("journey",journey);m.addAttribute("mode",mode);m.addAttribute("pickupAddress",safeMapAddress(pickupAddress));m.addAttribute("dropAddress",safeMapAddress(dropAddress));m.addAttribute("availableVouchers",List.of());
   String estimatePickup=from.getId()+"::"+(from.getPinCodes().isEmpty()?"":from.getPinCodes().get(0));String estimateDrop=to.getId()+"::"+(to.getPinCodes().isEmpty()?"":to.getPinCodes().get(0));addRentalEstimate(m,estimatePickup,estimateDrop,journey);return "rental-results";
  }
- @GetMapping("/rentals/search") public String searchPage(Model m){m.addAttribute("cities",cities.findByActiveTrueOrderByCityAsc());return "rental-search";}
- @PostMapping("/rentals/search") public String search(@RequestParam String pickupCityId,@RequestParam String dropCityId,@RequestParam String pickupAt,@RequestParam String returnAt,@RequestParam(defaultValue="ONE_WAY") String journey,@RequestParam(defaultValue="WITH_DRIVER") String mode,Model m){
+ @GetMapping("/rentals/search") public String searchPage(Model m){m.addAttribute("cities",cities.findByActiveTrueOrderByCityAsc());m.addAttribute("googleMapsBrowserKey",googleMapsBrowserKey);return "rental-search";}
+ @PostMapping("/rentals/search") public String search(@RequestParam String pickupCityId,@RequestParam String dropCityId,@RequestParam String pickupAt,@RequestParam String returnAt,@RequestParam(defaultValue="ONE_WAY") String journey,@RequestParam(defaultValue="WITH_DRIVER") String mode,@RequestParam(required=false) String pickupAddress,@RequestParam(required=false) String dropAddress,Model m){
   ServiceCity from=cities.findById(pickupCityId).filter(ServiceCity::isActive).orElse(null),to=cities.findById(dropCityId).filter(ServiceCity::isActive).orElse(null);
   if(from==null||to==null||from.getId().equals(to.getId())||!List.of("ONE_WAY","ROUND_TRIP").contains(journey)||!"WITH_DRIVER".equals(mode))return "redirect:/rentals/search?error=locations";
   LocalDateTime start,end;try{start=LocalDateTime.parse(pickupAt);end=LocalDateTime.parse(returnAt);}catch(Exception ex){return "redirect:/rentals/search?error=dates";}
@@ -57,6 +59,7 @@ public class RentalMarketplaceController {
   }
   m.addAttribute("vehicles",found);m.addAttribute("pickupKeys",pickupMap);m.addAttribute("dropKeys",dropMap);
   m.addAttribute("pickupKey",from.getCity()+", "+from.getState());m.addAttribute("dropKey",to.getCity()+", "+to.getState());
+  m.addAttribute("pickupAddress",safeMapAddress(pickupAddress));m.addAttribute("dropAddress",safeMapAddress(dropAddress));
   m.addAttribute("pickupAt",pickupAt);m.addAttribute("returnAt",returnAt);m.addAttribute("journey",journey);m.addAttribute("mode",mode);
   String estimatePickup=found.isEmpty()?from.getId()+"::"+(from.getPinCodes().isEmpty()?"":from.getPinCodes().get(0)):pickupMap.get(found.get(0).getId());
   String estimateDrop=found.isEmpty()?to.getId()+"::"+(to.getPinCodes().isEmpty()?"":to.getPinCodes().get(0)):dropMap.get(found.get(0).getId());
