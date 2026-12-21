@@ -1,27 +1,17 @@
 <!doctype html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Customer · ASMJ Ride</title><link rel="stylesheet" href="/css/app.css?v=asmj-rides-ui-polish-20261221"><meta name="theme-color" content="#10243d"><link rel="icon" type="image/svg+xml" href="/images/asmj-ride-mark.svg"><link rel="apple-touch-icon" href="/images/asmj-ride-mark.svg"></head><body class="page-customer"><header th:replace="~{fragments/navigation :: authenticatedHeader('CUSTOMER')}"></header><main class="panel"><h1>Book your ride</h1><details class="customer-profile-tools" id="documents"><summary><span class="profile-tools-icon">＋</span><span><strong>Profile &amp; identity documents</strong><small>Update your photo or manage verification documents</small></span><span class="profile-tools-chevron">⌄</span></summary><div class="customer-profile-tools-content"><section class="ride customer-profile-card"><h2>Profile photo</h2><img th:if="${user.profilePhoto}" th:src="@{'/files/profile/'+${user.id}+'/'+${user.profilePhoto.id}}" alt="Profile" style="width:84px;height:84px;object-fit:cover;border-radius:50%"><form method="post" action="/profile/photo" enctype="multipart/form-data"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required><button class="btn secondary">Upload profile photo</button></form></section><section class="ride"><h2>Identity documents</h2><p class="muted">Upload any documents requested by ASMJ Ride. Admin-configured mandatory documents must be verified before customer approval.</p><div th:each="doc:${user.documents}" class="document-row"><strong th:text="${doc.category}"></strong> · <span th:text="${doc.verificationStatus}"></span><span th:if="${doc.expiryDate != null}" th:text="' · Expires '+${doc.expiryDate}"></span> <a th:href="@{'/files/partner-doc/'+${user.id}+'/'+${doc.id}}">View</a></div><form method="post" action="/customer/documents" enctype="multipart/form-data"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><label>Document type <select name="documentType" required><option value="" disabled selected>Select document</option><option th:each="doc:${customerDocumentDefinitions}" th:value="${doc.code}" th:text="${doc.name + (doc.mandatory ? ' · Mandatory' : ' · Optional')}" th:attr="data-expiry-required=${doc.expiryDateRequired}"></option></select></label><label>Expiry date (if applicable) <input type="date" name="expiryDate"></label><label>Document file <input type="file" name="file" accept="image/*,.pdf" required></label><button class="btn secondary">Upload document</button></form></section></div></details><p>Choose an immediate ride or schedule up to 30 days ahead. Select your pickup and destination to preview the driving route, road distance and indicative fare. Use address search or the map to set exact pickup and destination points. Confirm the service PIN codes before searching vehicles.</p><p class="success" th:if="${param.booked != null}">Your ride request has been created.</p><p class="error" th:if="${param.error != null}">Please check your pickup, destination and booking details. Scheduled rides must be at least 30 minutes ahead and within 30 days.</p>
 <p class="error" th:if="${param.error != null and param.error[0]=='vehicleUnavailable'}">The selected vehicle is no longer available. Search again and choose another vehicle.</p>
-<p class="error" th:if="${param.error != null and param.error[0]=='distance'}">An estimated distance is required. Enter an approximate distance or ask ASMJ Ride to configure this route.</p><form method="post" th:action="@{/rides/book}" class="booking" id="rideBookingForm"
+<p class="error" th:if="${param.error != null and param.error[0]=='distance'}">An estimated distance is required. Enter an approximate distance or ask ASMJ Ride to configure this route.</p><div class="customer-rental-entry"><div><span class="eyebrow">VEHICLE RENTAL MARKETPLACE</span><strong>Want to compare available vehicles before booking?</strong><small>Search approved cars and other vehicles by pickup city, destination, dates and rental mode.</small></div><a class="btn secondary" href="/rentals/search">Browse rental vehicles <span>→</span></a></div><form method="post" th:action="@{/rides/book}" class="booking" id="rideBookingForm"
  th:attr="data-base=${fareRule.baseFare},data-per-km=${fareRule.perKm},data-minimum=${fareRule.minimumFare},data-car=${fareRule.carMultiplier},data-auto=${fareRule.autoMultiplier},data-bike=${fareRule.bikeMultiplier},data-other=${fareRule.otherMultiplier}">
 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 <input type="hidden" name="distanceKm" id="distanceKm" value="0">
 <input type="hidden" name="selectedVehicleId" id="selectedVehicleId">
+<div class="booking-step"><span>01</span><div><strong>Pickup and destination</strong><small>Choose service cities, PIN codes and exact addresses.</small></div></div>
 <label>Pickup city</label><select name="pickupCityId" id="pickupCityId" required><option value="">Select pickup city</option><option th:each="c:${cities}" th:value="${c.id}" th:text="${c.city+' · '+c.district}"></option></select>
 <label>Pickup PIN code</label><select name="pickupPinCode" id="pickupPinCode" required><option value="">Select pickup PIN code</option></select>
 <label>Pickup address / landmark</label><input name="pickup" maxlength="250" placeholder="House, street, landmark" required>
 <label>Destination city</label><select name="destinationCityId" id="destinationCityId" required><option value="">Select destination city</option><option th:each="c:${cities}" th:value="${c.id}" th:text="${c.city+' · '+c.district}"></option></select>
 <label>Destination PIN code</label><select name="destinationPinCode" id="destinationPinCode" required><option value="">Select destination PIN code</option></select>
 <label>Destination address / landmark</label><input name="destination" maxlength="250" placeholder="House, street, landmark" required>
-<label>Journey type</label><select name="journeyType" id="journeyType"><option value="ONE_WAY">One-way</option><option value="ROUND_TRIP">Round-trip</option></select>
-<div id="returnWrap" hidden><label>Return pickup date &amp; time</label><input name="returnAt" id="returnAt" type="datetime-local"><p class="muted">We will try to retain your outward driver and vehicle. If unavailable, ASMJ Ride may assign another approved driver and vehicle for the return journey.</p></div>
-<label>Vehicle category</label><select name="category" id="category" required><option value="CAR">Car</option><option value="AUTO">Auto</option><option value="BIKE">Bike</option><option value="OTHER">Other</option></select>
-<div id="manualDistanceWrap" hidden><label>Approximate one-way road distance (km)</label><input id="manualDistanceKm" type="number" min="1" max="3000" step="0.1" placeholder="Enter approximate distance if no route estimate is configured"><small class="muted">No admin-configured route distance was found. You can enter an approximate one-way distance; the final fare may change with actual distance travelled.</small></div>
-<label>Trip timing</label><select name="tripType" id="tripType"><option value="IMMEDIATE">Ride now</option><option value="SCHEDULED">Schedule ride</option></select>
-<div id="scheduleWrap" hidden><label>Pickup date &amp; time</label><input name="scheduledAt" id="scheduledAt" type="datetime-local"></div>
-<label>Payment method</label><select name="paymentMethod" id="paymentMethod"><option value="CASH">Cash</option><option value="UPI">UPI</option></select>
-<section class="route-estimate" id="routeEstimate" aria-live="polite">
- <h3>Your journey estimate</h3><div class="estimate-values"><div class="estimate-value"><small>Estimated total distance</small><strong id="estimateDistance">—</strong></div><div class="estimate-value"><small>Estimated fare</small><strong id="estimateFare">—</strong></div></div>
- <p class="estimate-note" id="estimateMessage">Select pickup and destination city/PIN codes to calculate the estimate.</p>
-</section>
 <section class="customer-route-map-card" aria-label="Driving route map">
  <div class="customer-route-map-heading"><div><span class="eyebrow">YOUR ROUTE</span><h3>Pickup to destination</h3><p id="customerMapMessage" class="muted" aria-live="polite">Select both cities and PIN codes to display the driving route.</p></div><span class="map-pin-icon" aria-hidden="true">⌖</span></div>
  <div class="customer-map-search-grid">
@@ -37,6 +27,18 @@
  <p class="muted" id="customerMapSearchStatus" aria-live="polite">Search an address and choose a suggestion, or select Pickup/Destination above and click the map.</p>
  <div id="customerRouteMap" class="customer-route-map"><div class="customer-map-placeholder"><strong>Route map preview</strong><span>The driving route will appear here after you select pickup and destination.</span></div></div>
 </section>
+<div class="booking-step"><span>02</span><div><strong>Trip details</strong><small>Choose when and how you want to travel.</small></div></div>\n<label>Journey type</label><select name="journeyType" id="journeyType"><option value="ONE_WAY">One-way</option><option value="ROUND_TRIP">Round-trip</option></select>
+<div id="returnWrap" hidden><label>Return pickup date &amp; time</label><input name="returnAt" id="returnAt" type="datetime-local"><p class="muted">We will try to retain your outward driver and vehicle. If unavailable, ASMJ Ride may assign another approved driver and vehicle for the return journey.</p></div>
+<div class="booking-step"><span>03</span><div><strong>Vehicle preferences</strong><small>Choose vehicle type and trip schedule.</small></div></div>\n<label>Vehicle category</label><select name="category" id="category" required><option value="CAR">Car</option><option value="AUTO">Auto</option><option value="BIKE">Bike</option><option value="OTHER">Other</option></select>
+<div id="manualDistanceWrap" hidden><label>Approximate one-way road distance (km)</label><input id="manualDistanceKm" type="number" min="1" max="3000" step="0.1" placeholder="Enter approximate distance if no route estimate is configured"><small class="muted">No admin-configured route distance was found. You can enter an approximate one-way distance; the final fare may change with actual distance travelled.</small></div>
+<label>Trip timing</label><select name="tripType" id="tripType"><option value="IMMEDIATE">Ride now</option><option value="SCHEDULED">Schedule ride</option></select>
+<div id="scheduleWrap" hidden><label>Pickup date &amp; time</label><input name="scheduledAt" id="scheduledAt" type="datetime-local"></div>
+<label>Payment method</label><select name="paymentMethod" id="paymentMethod"><option value="CASH">Cash</option><option value="UPI">UPI</option></select>
+<div class="booking-step"><span>04</span><div><strong>Review and find vehicles</strong><small>Check the route estimate, availability and final booking details.</small></div></div>\n<section class="route-estimate" id="routeEstimate" aria-live="polite">
+ <h3>Your journey estimate</h3><div class="estimate-values"><div class="estimate-value"><small>Estimated total distance</small><strong id="estimateDistance">—</strong></div><div class="estimate-value"><small>Estimated fare</small><strong id="estimateFare">—</strong></div></div>
+ <p class="estimate-note" id="estimateMessage">Select pickup and destination city/PIN codes to calculate the estimate.</p>
+</section>
+
 <section class="vehicle-search" id="availableVehiclesSection">
  <span class="eyebrow">NEXT STEP</span><h3>Find available vehicles for this route</h3><p class="muted">After selecting pickup and destination, confirm both PIN codes and travel timing, then search. Only approved, document-verified vehicles configured for this route and free for your selected time are shown.</p>
  <button class="btn search-submit" type="button" id="searchVehicles">Search available vehicles <span>→</span></button>
@@ -137,21 +139,16 @@ $('pickupPinCode').addEventListener('change',refreshEstimate);$('destinationPinC
  function normalizeCity(value){return String(value||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim();}
  function serviceCityOption(selectId,components,formattedAddress){
   const select=document.getElementById(selectId),names=[];
-  (components||[]).forEach(c=>{
-   const types=Array.isArray(c.types)?c.types:[];
-   if(types.some(t=>['locality','postal_town','administrative_area_level_2','administrative_area_level_3','sublocality_level_1'].includes(t))&&c.long_name)names.push(normalizeCity(c.long_name));
-  });
+  (components||[]).forEach(c=>{const types=Array.isArray(c.types)?c.types:[];if(types.some(t=>['locality','postal_town','administrative_area_level_2','administrative_area_level_3','sublocality_level_1'].includes(t))&&c.long_name)names.push(normalizeCity(c.long_name));});
   const options=[...select.options].slice(1);
-  for(const option of options){
-   const city=normalizeCity(option.text.split('·')[0]);
-   if(names.some(n=>n===city||n.includes(city)||city.includes(n)))return option;
-  }
-  const tokens=normalizeCity(formattedAddress).split(' ').filter(Boolean);
-  for(const option of options){
-   const city=normalizeCity(option.text.split('·')[0]),parts=city.split(' ');
-   if(parts.length&&parts[0].length>2&&tokens.some((token,index)=>token===parts[0]&&normalizeCity(tokens.slice(index,index+parts.length).join(' '))===city))return option;
-  }
+  for(const option of options){const city=normalizeCity(option.text.split('·')[0]);if(city&&names.some(n=>n===city||n.startsWith(city+' ')||city.startsWith(n+' ')))return option;}
+  const address=normalizeCity(formattedAddress);
+  for(const option of options){const city=normalizeCity(option.text.split('·')[0]);if(city.length>2&&(' '+address+' ').includes(' '+city+' '))return option;}
   return null;
+ }
+ function serviceCityFromText(selectId,text){
+  const normalized=normalizeCity(text),options=[...document.getElementById(selectId).options].slice(1);
+  return options.find(o=>{const city=normalizeCity(o.text.split('·')[0]);return city.length>2&&(' '+normalized+' ').includes(' '+city+' ');})||null;
  }
  async function applyCustomerLocation(mode,result,point){
   const cityId=mode==='PICKUP'?'pickupCityId':'destinationCityId',pinId=mode==='PICKUP'?'pickupPinCode':'destinationPinCode',addressId=mode==='PICKUP'?'pickup':'destination';
@@ -192,7 +189,18 @@ $('pickupPinCode').addEventListener('change',refreshEstimate);$('destinationPinC
      const components=(place.addressComponents||[]).map(c=>({long_name:c.longText||c.long_name||'',types:c.types||[]}));
      const result={formatted_address:selectedAddress,address_components:components,name:place.displayName?.text||selectedAddress};
      await applyCustomerLocation(mode,result,place.location);
-    }catch(e){console.error('ASMJ customer place selection failed',e);searchStatus.textContent='Could not load that place. Check Places API (New), billing and browser-key restrictions.';}
+    }catch(e){
+     console.error('ASMJ customer place details failed',e);
+     const label=prediction.text?.toString?.()||input.value;
+     const cityId=mode==='PICKUP'?'pickupCityId':'destinationCityId',pinId=mode==='PICKUP'?'pickupPinCode':'destinationPinCode',addressId=mode==='PICKUP'?'pickup':'destination';
+     const option=serviceCityFromText(cityId,label);
+     if(option){
+      const city=document.getElementById(cityId),pin=document.getElementById(pinId);city.value=option.value;await loadPins(option.value,pinId);
+      document.getElementById(addressId).value=label;input.value=label;
+      searchStatus.textContent='Location selected for '+option.text+'. Confirm the PIN code; exact map coordinates were unavailable, so the city route estimate will be used.';
+      routeChanged();
+     }else searchStatus.textContent='Could not load the exact address. Choose a configured service city and PIN code manually, or try a more specific search.';
+    }
    }
    input.addEventListener('input',()=>{
     clearTimeout(timer);const q=input.value.trim(),seq=++sequence;if(q.length<3){hide();return;}

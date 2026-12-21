@@ -1,1 +1,65 @@
-<!doctype html><html xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Find a rental · ASMJ Ride</title><link rel="stylesheet" href="/css/app.css?v=asmj-rides-ui-polish-20261221"></head><body><header th:replace="~{fragments/navigation :: authenticatedHeader('RENTAL SEARCH')}"></header><main class="panel rental-panel"><p class="eyebrow">VEHICLE RENTAL MARKETPLACE</p><h1>Find a vehicle for your route</h1><p>Search approved vehicles that cover your pickup, destination and travel dates.</p><form method="post" action="/rentals/search" class="rental-form"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><label>Pickup city and PIN<select name="pickupKey" required><option value="">Select pickup location</option><th:block th:each="c:${cities}"><option th:each="pin:${c.pinCodes}" th:value="${c.id+'::'+pin}" th:text="${c.city+' · '+pin}"></option></th:block></select></label><label>Destination city and PIN<select name="dropKey" required><option value="">Select destination</option><th:block th:each="c:${cities}"><option th:each="pin:${c.pinCodes}" th:value="${c.id+'::'+pin}" th:text="${c.city+' · '+pin}"></option></th:block></select></label><label>Pickup date and time<input type="datetime-local" name="pickupAt" required></label><label>Return date and time<input type="datetime-local" name="returnAt" required></label><label>Journey type<select name="journey"><option value="ONE_WAY">One-way</option><option value="ROUND_TRIP">Round trip</option></select></label><label>Rental mode<select name="mode"><option value="WITH_DRIVER">With driver</option><option value="SELF_DRIVE">Self-drive</option></select></label><button class="btn" type="submit">Search available vehicles</button></form><p class="muted">Availability is rechecked when you submit a booking request. A request is not confirmed until the provider accepts it.</p></main></body></html>
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find a rental · ASMJ Rides</title>
+<meta name="theme-color" content="#10243d">
+<link rel="icon" type="image/svg+xml" href="/images/asmj-ride-mark.svg">
+<link rel="stylesheet" href="/css/app.css?v=asmj-rides-vehicle-search-booking-20261221">
+</head>
+<body class="rental-search-page">
+<header th:replace="~{fragments/navigation :: authenticatedHeader('VEHICLE SEARCH')}"></header>
+<main class="rental-search-shell">
+ <section class="rental-search-hero">
+  <div class="rental-search-copy">
+   <span class="hero-kicker"><i></i> ASMJ RIDES VEHICLE MARKETPLACE</span>
+   <h1>Find a vehicle for<br><em>the journey ahead.</em></h1>
+   <p>Search approved vehicles from trusted owners and fleet partners. Choose your route, travel dates and rental preference to see vehicles available for your trip.</p>
+   <div class="rental-search-trust"><span>✓ Verified vehicle partners</span><span>✓ Route-based availability</span><span>✓ Booking request tracking</span></div>
+  </div>
+  <section class="rental-search-card">
+   <div class="rental-search-card-head"><div><span class="eyebrow">PLAN YOUR JOURNEY</span><h2>Where should we pick you up?</h2></div><span class="search-card-icon">⌖</span></div>
+   <form method="post" action="/rentals/search" class="rental-market-form" id="rentalMarketSearchForm">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    <div class="rental-location-pair">
+     <label><span class="field-label">PICKUP CITY &amp; PIN CODE</span><select name="pickupKey" id="rentalPickupKey" required><option value="">Choose pickup location</option><th:block th:each="c:${cities}"><option th:each="pin:${c.pinCodes}" th:value="${c.id+'::'+pin}" th:text="${c.city+' · '+pin}"></option></th:block></select></label>
+     <button type="button" class="rental-swap" id="rentalSwapLocations" aria-label="Swap pickup and destination">⇄</button>
+     <label><span class="field-label">DESTINATION CITY &amp; PIN CODE</span><select name="dropKey" id="rentalDropKey" required><option value="">Choose destination</option><th:block th:each="c:${cities}"><option th:each="pin:${c.pinCodes}" th:value="${c.id+'::'+pin}" th:text="${c.city+' · '+pin}"></option></th:block></select></label>
+    </div>
+    <div class="rental-dates-pair">
+     <label><span class="field-label">PICKUP DATE &amp; TIME</span><input type="datetime-local" name="pickupAt" id="rentalPickupAt" required></label>
+     <label><span class="field-label">RETURN DATE &amp; TIME</span><input type="datetime-local" name="returnAt" id="rentalReturnAt" required></label>
+    </div>
+    <div class="rental-preference-pair">
+     <label><span class="field-label">JOURNEY TYPE</span><select name="journey" id="rentalJourney"><option value="ONE_WAY">One-way</option><option value="ROUND_TRIP">Round trip</option></select></label>
+     <label><span class="field-label">RENTAL MODE</span><select name="mode" id="rentalMode"><option value="WITH_DRIVER">With driver</option><option value="SELF_DRIVE">Self-drive</option></select></label>
+    </div>
+    <div class="rental-search-submit-row"><div><strong>Ready to find your ride?</strong><small>Availability is checked against approved vehicles and existing bookings.</small></div><button class="btn search-submit" type="submit">Search available vehicles <span>→</span></button></div>
+    <p class="error" th:if="${param.error != null}">Please check your locations and dates. The return time must be after pickup.</p>
+   </form>
+  </section>
+ </section>
+ <section class="rental-search-how">
+  <div><span class="eyebrow">SIMPLE BOOKING</span><h2>From search to confirmed booking</h2></div>
+  <div class="rental-search-steps"><article><span>01</span><strong>Choose your route</strong><p>Select pickup and destination service areas with PIN codes.</p></article><article><span>02</span><strong>Compare available vehicles</strong><p>Review vehicles that match your route, dates and rental mode.</p></article><article><span>03</span><strong>Send a booking request</strong><p>The vehicle owner or fleet partner reviews and confirms your request and quote.</p></article></div>
+ </section>
+</main>
+<script>
+(function(){
+ const pickup=document.getElementById('rentalPickupKey'),drop=document.getElementById('rentalDropKey');
+ const swap=document.getElementById('rentalSwapLocations'),journey=document.getElementById('rentalJourney');
+ const start=document.getElementById('rentalPickupAt'),end=document.getElementById('rentalReturnAt');
+ const now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());
+ const min=now.toISOString().slice(0,16);start.min=min;end.min=min;
+ const defaultStart=new Date(Date.now()+86400000);defaultStart.setMinutes(defaultStart.getMinutes()-defaultStart.getTimezoneOffset());
+ start.value=defaultStart.toISOString().slice(0,16);
+ const defaultEnd=new Date(defaultStart.getTime()+4*3600000);end.value=defaultEnd.toISOString().slice(0,16);
+ start.addEventListener('change',()=>{end.min=start.value;if(end.value<=start.value){const d=new Date(start.value);d.setHours(d.getHours()+4);end.value=d.toISOString().slice(0,16);}});
+ swap.addEventListener('click',()=>{const v=pickup.value;pickup.value=drop.value;drop.value=v;});
+ document.getElementById('rentalMarketSearchForm').addEventListener('submit',e=>{
+  if(!pickup.value||!drop.value||pickup.value.split('::')[0]===drop.value.split('::')[0]){e.preventDefault();alert('Choose two different supported pickup and destination locations.');return;}
+  if(!start.value||!end.value||new Date(end.value)<=new Date(start.value)){e.preventDefault();alert('Return date and time must be after pickup.');}
+ });
+})();
+</script>
+</body></html>

@@ -767,3 +767,82 @@ tbody tr:nth-child(even){background:#fbfcfe}tbody tr:hover{background:#f3faf8}td
 .customer-map-mode .btn.active{background:#087f78!important;color:#fff!important;border-color:#087f78!important}
 .customer-map-mode small{flex-basis:100%;font-weight:500}
 @media(max-width:640px){.customer-map-mode .btn{flex:1}}
+
+/* ASMJ Rides - unified vehicle discovery and booking experience */
+.rides-hero{align-items:stretch}
+.search-card-wrap,.rental-search-card{border:1px solid #e0eaf0;border-radius:24px;background:rgba(255,255,255,.97);box-shadow:0 24px 70px rgba(20,48,75,.12)}
+.home-vehicle-search .map-address-search{margin:4px 0 18px;grid-template-columns:1fr 1fr}
+.home-vehicle-search .map-address-search label{min-width:0}
+.home-vehicle-search .place-suggestions{position:absolute;left:0;right:0;top:100%;z-index:1002}
+.home-vehicle-search .map-address-search label{position:relative}
+.home-vehicle-search .map-search-control{display:flex;gap:7px}
+.home-vehicle-search .map-search-control input{min-width:0;width:100%}
+.home-vehicle-search .city-search-grid{margin-top:6px}
+.route-search-action button:disabled{opacity:.48;cursor:not-allowed}
+.customer-rental-entry{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:18px 0;padding:18px 20px;border:1px solid #dce9ed;border-radius:18px;background:linear-gradient(110deg,#f1faf8,#f4f8fd)}
+.customer-rental-entry>div{display:grid;gap:5px}.customer-rental-entry strong{color:#17344d}.customer-rental-entry small{color:#718397}
+.booking-step{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:13px 15px;border-radius:14px;background:#eef7f7;border:1px solid #dcebea}
+.booking-step>span{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:10px;background:#0d8178;color:#fff;font-weight:800;font-size:.78rem}
+.booking-step>div{display:grid;gap:2px}.booking-step strong{color:#173b52}.booking-step small{color:#738697}
+.customer-route-map-card{scroll-margin-top:20px}
+.customer-map-mode .btn{min-height:42px}
+.vehicle-search{background:linear-gradient(145deg,#f5fbfa,#f7f9fd)}
+.vehicle-search>.btn{min-width:240px}
+.vehicle-search-results .vehicle-option{background:#fff;box-shadow:0 6px 16px rgba(19,48,70,.04)}
+.rental-search-shell{max-width:1180px;margin:34px auto 70px;padding:0 22px}
+.rental-search-hero{display:grid;grid-template-columns:minmax(260px,.85fr) minmax(520px,1.15fr);gap:34px;align-items:center;padding:30px;border-radius:28px;background:linear-gradient(125deg,#eef7fb 0%,#f4f8fc 54%,#e8f5f2 100%)}
+.rental-search-copy h1{font-size:clamp(2.1rem,4vw,3.45rem);line-height:1.05;letter-spacing:-.055em;color:#142f49;margin:18px 0}
+.rental-search-copy h1 em{font-style:normal;color:#0c8b80}
+.rental-search-copy>p{max-width:460px;color:#64788b;line-height:1.8}
+.rental-search-trust{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:24px;color:#37596e;font-size:.82rem;font-weight:700}
+.rental-search-card{padding:25px;min-width:0}
+.rental-search-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.rental-search-card-head h2{font-size:1.35rem;color:#17344d;margin:6px 0}
+.rental-market-form{display:grid;gap:16px}
+.rental-location-pair,.rental-dates-pair,.rental-preference-pair{display:grid;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);gap:12px;align-items:end}
+.rental-dates-pair,.rental-preference-pair{grid-template-columns:1fr 1fr}
+.rental-market-form label{display:grid;gap:7px;min-width:0;color:#60758a;font-size:.76rem;font-weight:800;letter-spacing:.045em}
+.rental-market-form input,.rental-market-form select{width:100%;min-width:0;min-height:48px;padding:0 13px;border:1px solid #d8e4eb;border-radius:12px;background:#fff;color:#1b344b;font:inherit;font-size:.92rem;letter-spacing:normal}
+.rental-swap{height:44px;width:42px;border:1px solid #dce7ec;border-radius:12px;background:#f3f8f9;color:#0d8178;font-size:1.2rem;cursor:pointer}
+.rental-search-submit-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:8px}
+.rental-search-submit-row>div{display:grid;gap:4px}.rental-search-submit-row strong{color:#18384f}.rental-search-submit-row small{color:#74879a;line-height:1.4}
+.rental-search-submit-row .btn{min-height:48px;white-space:nowrap}
+.rental-search-how{margin:52px 0 0}.rental-search-how h2{margin:8px 0 20px;color:#18364e}
+.rental-search-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.rental-search-steps article{padding:20px;border:1px solid #e0e9ee;border-radius:17px;background:#fff}
+.rental-search-steps article>span{color:#0b8b80;font-size:.78rem;font-weight:900;letter-spacing:.1em}
+.rental-search-steps strong{display:block;margin:12px 0 6px;color:#1b3850}
+.rental-search-steps p{margin:0;color:#718396;font-size:.88rem;line-height:1.6}
+.rental-results-panel{box-shadow:0 16px 45px rgba(22,48,70,.07);border:1px solid #e1eaf0;border-radius:22px}
+.rental-result-card{transition:transform .18s,box-shadow .18s}.rental-result-card:hover{transform:translateY(-3px);box-shadow:0 16px 35px rgba(20,47,68,.09)}
+.rental-result-card .vehicle-result-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rental-result-card .availability-pill{white-space:nowrap}
+@media(max-width:900px){.rental-search-hero{grid-template-columns:1fr}.rental-search-copy>p{max-width:720px}}
+@media(max-width:640px){
+ .home-vehicle-search .map-address-search{grid-template-columns:1fr}
+ .customer-rental-entry{align-items:flex-start;flex-direction:column}
+ .customer-rental-entry .btn{width:100%;text-align:center}
+ .booking{grid-template-columns:1fr;padding:15px}
+ .booking-step{grid-column:1}
+ .rental-search-shell{padding:0 12px;margin:16px auto 40px}
+ .rental-search-hero{padding:15px;border-radius:20px;gap:18px}
+ .rental-search-card{padding:16px;border-radius:18px}
+ .rental-location-pair{grid-template-columns:1fr}
+ .rental-swap{justify-self:center;transform:rotate(90deg)}
+ .rental-dates-pair,.rental-preference-pair,.rental-search-steps{grid-template-columns:1fr}
+ .rental-search-submit-row{align-items:stretch;flex-direction:column}
+ .rental-search-submit-row .btn{width:100%}
+}
+
+.results-route-address{margin:3px 0;color:#60788a;font-size:.86rem;overflow-wrap:anywhere}
+.results-date-strip{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.results-date-strip span{display:grid;gap:3px;padding:10px 13px;border:1px solid #e1eaf0;border-radius:11px;background:#f8fbfc}
+.results-date-strip b{font-size:.72rem;color:#597084;text-transform:uppercase;letter-spacing:.06em}
+.results-date-strip small{color:#1b3850}
+.booking-request-heading{display:grid;gap:4px;margin-top:12px}.booking-request-heading strong{color:#17364f}.booking-request-heading small{color:#74879a;line-height:1.5}
+
+.home-vehicle-search .route-swap{align-self:center;justify-self:center;width:40px;height:40px;border:1px solid #dce7ec;border-radius:12px;background:#f2f8f8;color:#0b8178;font-size:1.15rem;cursor:pointer}
+.home-vehicle-search .route-swap:hover{background:#e3f3f1}
+.home-vehicle-search .search-card-bottom{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:12px}
+.home-vehicle-search .journey-type-label{min-width:0}
+@media(max-width:640px){.home-vehicle-search .search-card-bottom{grid-template-columns:1fr}.home-vehicle-search .route-swap{transform:rotate(90deg)}}

@@ -18,25 +18,26 @@
  <div class="search-card-wrap"><div class="search-card-heading"><div><span class="eyebrow">PLAN YOUR JOURNEY</span><h2>Where would you like to go?</h2></div><span class="search-card-icon">⌖</span></div>
   <form method="post" action="/vehicles/search" class="home-vehicle-search" id="homeVehicleSearchForm">
    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+ <div class="map-address-search" aria-label="Search for pickup and destination addresses">
+  <label><span class="field-label">SEARCH PICKUP ADDRESS</span><div class="map-search-control"><input id="homePickupSearch" type="search" autocomplete="off" placeholder="Search street, area, landmark or business"><button type="button" class="btn secondary" id="homePickupSearchButton">Find pickup</button></div><div class="place-suggestions" id="homePickupSuggestions" role="listbox" hidden></div></label>
+  <label><span class="field-label">SEARCH DESTINATION ADDRESS</span><div class="map-search-control"><input id="homeDropSearch" type="search" autocomplete="off" placeholder="Search destination street, area or landmark"><button type="button" class="btn secondary" id="homeDropSearchButton">Find destination</button></div><div class="place-suggestions" id="homeDropSuggestions" role="listbox" hidden></div></label>
+ </div>
    <div class="city-search-grid">
     <label><span class="field-label">PICKUP CITY</span><select name="pickupCityId" id="homePickupCity" required><option value="">Choose pickup city</option><option th:each="c:${serviceCities}" th:value="${c.id}" th:text="${c.city+' · '+c.state}"></option></select></label>
-    <div class="route-swap" aria-hidden="true">↕</div>
+    <button type="button" class="route-swap" id="homeSwapCities" aria-label="Swap pickup and destination cities">⇄</button>
     <label><span class="field-label">DESTINATION CITY</span><select name="dropCityId" id="homeDropCity" required><option value="">Choose destination</option><option th:each="c:${serviceCities}" th:value="${c.id}" th:text="${c.city+' · '+c.state}"></option></select></label>
    </div>
    <div class="journey-date-grid"><label><span class="field-label">PICKUP DATE &amp; TIME</span><input type="datetime-local" name="pickupAt" id="homePickupAt" required></label><label><span class="field-label">RETURN DATE &amp; TIME</span><input type="datetime-local" name="returnAt" id="homeReturnAt" required></label></div>
    <input type="hidden" name="journey" id="homeJourney" value="ONE_WAY">
    <input type="hidden" name="pickupAddress" id="homePickupAddressValue"><input type="hidden" name="dropAddress" id="homeDropAddressValue">
-   <div class="search-card-bottom"><label class="journey-type-label"><span class="field-label">JOURNEY TYPE</span><select id="homeJourneySelect"><option value="ONE_WAY">One way</option><option value="ROUND_TRIP">Round trip</option></select></label><button class="btn search-submit" type="submit">Search available vehicles <span>→</span></button></div>
+   <div class="search-card-bottom"><label class="journey-type-label"><span class="field-label">JOURNEY TYPE</span><select id="homeJourneySelect"><option value="ONE_WAY">One way</option><option value="ROUND_TRIP">Round trip</option></select></label><label class="journey-type-label"><span class="field-label">RENTAL MODE</span><select name="mode" id="homeRentalMode"><option value="WITH_DRIVER">With driver</option><option value="SELF_DRIVE">Self-drive</option></select></label><button class="btn search-submit" type="submit">Search available vehicles <span>→</span></button></div>
    <p class="search-note">Availability is checked against approved vehicles and their scheduled bookings.</p>
   </form>
  </div>
 </section>
-<section class="route-preview-section"><div class="route-preview-copy"><span class="eyebrow">PLAN WITH CLARITY</span><h2>Your route at a glance</h2><p id="homeRouteMessage">Choose pickup and destination cities to see the driving route and estimated travel distance.</p><div class="route-metrics"><div><span>ROAD DISTANCE</span><strong id="homeDistance">—</strong></div><div><span>DRIVING TIME</span><strong id="homeDuration">—</strong></div><div><span>ESTIMATED FARE</span><strong id="homeFare">—</strong></div></div><small>Route and fare estimates are indicative. The provider confirms the booking quote before acceptance.</small></div><div class="home-map-picker">
- <div class="map-address-search" aria-label="Search for pickup and destination addresses">
-  <label><span class="field-label">SEARCH PICKUP ADDRESS</span><div class="map-search-control"><input id="homePickupSearch" type="search" autocomplete="off" placeholder="Search street, area, landmark or business"><button type="button" class="btn secondary" id="homePickupSearchButton">Find pickup</button></div><div class="place-suggestions" id="homePickupSuggestions" role="listbox" hidden></div></label>
-  <label><span class="field-label">SEARCH DESTINATION ADDRESS</span><div class="map-search-control"><input id="homeDropSearch" type="search" autocomplete="off" placeholder="Search destination street, area or landmark"><button type="button" class="btn secondary" id="homeDropSearchButton">Find destination</button></div><div class="place-suggestions" id="homeDropSuggestions" role="listbox" hidden></div></label>
- </div>
- <p class="map-search-help">Type an address or landmark and select Find, or use the map below to choose a point manually.</p>
+<section class="route-preview-section"><div class="route-preview-copy"><span class="eyebrow">PLAN WITH CLARITY</span><h2>Your route at a glance</h2><p id="homeRouteMessage">Search pickup and destination addresses above, then review the route and estimated travel distance here.</p><div class="route-metrics"><div><span>ROAD DISTANCE</span><strong id="homeDistance">—</strong></div><div><span>DRIVING TIME</span><strong id="homeDuration">—</strong></div><div><span>ESTIMATED FARE</span><strong id="homeFare">—</strong></div></div><small>Route and fare estimates are indicative. The provider confirms the booking quote before acceptance.</small></div><div class="home-map-picker">
+
+ <p class="map-search-help">Search and select a pickup and destination address. Your configured service cities are matched automatically; you can also fine-tune either point on the map.</p>
  <div class="map-picker-toolbar" aria-label="Choose a location on the map">
   <span class="map-picker-label">OR SELECT ON MAP</span>
   <button type="button" class="map-pick-button active" id="pickPickupOnMap">＋ Pickup</button>
@@ -57,6 +58,7 @@
 <script>
 (function(){
  const pickup=document.getElementById('homePickupCity'),drop=document.getElementById('homeDropCity'),journey=document.getElementById('homeJourneySelect'),journeyHidden=document.getElementById('homeJourney');
+ document.getElementById('homeSwapCities')?.addEventListener('click',()=>{const v=pickup.value;pickup.value=drop.value;drop.value=v;const pa=document.getElementById('homePickupAddressValue'),da=document.getElementById('homeDropAddressValue');const pv=pa.value;pa.value=da.value;da.value=pv;updateRoute();updateHomeSearchAction();});
  const pAt=document.getElementById('homePickupAt'),rAt=document.getElementById('homeReturnAt');
  const now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());const min=now.toISOString().slice(0,16);pAt.min=min;rAt.min=min;
  const defaultPickup=new Date(Date.now()+86400000);defaultPickup.setMinutes(defaultPickup.getMinutes()-defaultPickup.getTimezoneOffset());pAt.value=defaultPickup.toISOString().slice(0,16);
@@ -71,7 +73,7 @@
  function setMode(mode){selectionMode=mode;pickupButton.classList.toggle('active',mode==='PICKUP');dropButton.classList.toggle('active',mode==='DROP');pickStatus.textContent=mode==='PICKUP'?'Click the map to set pickup location':'Click the map to set destination';}
  pickupButton.addEventListener('click',()=>setMode('PICKUP'));dropButton.addEventListener('click',()=>setMode('DROP'));
  function applyHomePlace(mode,result,point){
-  const cityOption=findServiceCity(result.address_components||[]);
+  const cityOption=findServiceCity(result.address_components||[],result.formatted_address)||findServiceCity([],result.formatted_address||result.name);
   if(!cityOption){pickStatus.textContent='We found the place, but it is outside the active ASMJ Rides service cities. Search within a supported city.';return;}
   const address=result.formatted_address||result.name||'Selected location';
   const markerOptions={map,position:point,title:mode==='PICKUP'?'Pickup':'Destination'};
@@ -94,9 +96,14 @@
      const components=(place.addressComponents||[]).map(c=>({long_name:c.longText||c.long_name||'',types:c.types||[]}));
      const result={formatted_address:selectedAddress,address_components:components,name:place.displayName?.text||selectedAddress};
      setMode(mode);applyHomePlace(mode,result,place.location);
-    }catch(e){console.error('ASMJ pickup/destination place selection failed',e);pickStatus.textContent='Could not load that place. Check Places API (New), billing and browser-key restrictions.';}
+    }catch(e){
+     console.error('ASMJ place details failed',e);const label=prediction.text?.toString?.()||input.value;const cityOption=findServiceCity([],label);
+     if(cityOption){const address=label+', India';input.value=label;if(mode==='PICKUP'){pickup.value=cityOption.value;pickupAddress.textContent=address;pickupAddressValue.value=address;}else{drop.value=cityOption.value;dropAddress.textContent=address;dropAddressValue.value=address;}setMode(mode);pickStatus.textContent='Location selected. Exact map pin is unavailable; the configured city route will be used.';updateHomeSearchAction();updateRoute();}
+     else pickStatus.textContent='Could not resolve this address. Choose a supported service city manually or try a more specific address.';
+    }
    }
    input.addEventListener('input',()=>{
+    if(mode==='PICKUP'){pickupAddressValue.value='';pickupAddress.textContent='Choose a pickup suggestion';}else{dropAddressValue.value='';dropAddress.textContent='Choose a destination suggestion';}
     clearTimeout(timer);const q=input.value.trim(),seq=++sequence;
     if(q.length<3){hide();return;}
     timer=setTimeout(async()=>{
@@ -122,7 +129,7 @@
   if(!geocoder){pickStatus.textContent='Map search is not ready yet. Please wait for Google Maps to load.';return;}
   setMode(mode);pickStatus.textContent='Searching for '+(mode==='PICKUP'?'pickup':'destination')+'…';
   geocoder.geocode({address:query+', India',componentRestrictions:{country:'IN'}},(results,status)=>{
-   if(status!=='OK'||!results||!results.length){pickStatus.textContent=status==='REQUEST_DENIED'?'Google rejected address lookup. Enable Geocoding API and Places API and check key restrictions.':'No matching address found. Type more details or choose a suggestion from the dropdown.';return;}
+   if(status!=='OK'||!results||!results.length){const cityOption=findServiceCity([],query);if(cityOption){const address=query+', India';if(mode==='PICKUP'){pickup.value=cityOption.value;pickupAddress.textContent=address;pickupAddressValue.value=address;}else{drop.value=cityOption.value;dropAddress.textContent=address;dropAddressValue.value=address;}pickStatus.textContent='Supported service city selected. Exact coordinates unavailable; estimate will use city route.';updateHomeSearchAction();updateRoute();return;}pickStatus.textContent=status==='REQUEST_DENIED'?'Google rejected address lookup. You can still choose a supported service city manually.':'No matching address found. Type more details or choose a suggestion.';return;}
    applyHomePlace(mode,results[0],results[0].geometry.location);
   });
  }
@@ -137,11 +144,13 @@
   button.disabled=!ready;
  }
  pickup.addEventListener('change',updateHomeSearchAction);drop.addEventListener('change',updateHomeSearchAction);updateHomeSearchAction();
- function findServiceCity(components){
-  const names=[];for(const c of components||[]){if(['locality','postal_town','administrative_area_level_2'].includes(c.types[0]))names.push(c.long_name);}
-  const candidates=names.map(x=>x.toLocaleLowerCase().trim());
+ function normalizePlaceText(value){return String(value||'').toLocaleLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim();}
+ function findServiceCity(components,formattedAddress){
+  const names=[];for(const c of components||[]){const types=Array.isArray(c.types)?c.types:[];if(types.some(t=>['locality','postal_town','administrative_area_level_2','administrative_area_level_3','sublocality_level_1'].includes(t))&&c.long_name)names.push(normalizePlaceText(c.long_name));}
   const options=[...pickup.options].slice(1);
-  return options.find(o=>{const label=o.text.toLocaleLowerCase();return candidates.some(n=>label.startsWith(n+' ·')||label===n)||candidates.some(n=>label.includes(n));});
+  for(const o of options){const city=normalizePlaceText(o.text.split(' · ')[0]);if(city&&names.some(n=>n===city||n.startsWith(city+' ')||city.startsWith(n+' ')))return o;}
+  const address=normalizePlaceText(formattedAddress);for(const o of options){const city=normalizePlaceText(o.text.split(' · ')[0]);if(city.length>2&&(' '+address+' ').includes(' '+city+' '))return o;}
+  return null;
  }
  async function selectMapLocation(latLng){
   if(!geocoder){pickStatus.textContent='Map location lookup is not ready.';return;}
@@ -149,7 +158,7 @@
   geocoder.geocode({location:latLng},(results,status)=>{
    if(status!=='OK'||!results||!results.length){pickStatus.textContent='Could not identify this location. Try another point.';return;}
    const result=results.find(r=>r.types.includes('locality')||r.types.includes('postal_town'))||results[0];
-   const cityOption=findServiceCity(result.address_components);
+   const cityOption=findServiceCity(result.address_components,result.formatted_address);
    if(!cityOption){pickStatus.textContent='This point is outside the currently supported service cities. Choose a listed service city.';return;}
    const markerOptions={map,position:latLng,title:selectionMode==='PICKUP'?'Pickup':'Destination'};
    if(selectionMode==='PICKUP'){
