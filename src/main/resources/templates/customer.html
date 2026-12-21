@@ -1,4 +1,4 @@
-<!doctype html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Customer · ASMJ Ride</title><link rel="stylesheet" href="/css/app.css?v=asmj-rides-ui-polish-20261221"><meta name="theme-color" content="#10243d"><link rel="icon" type="image/svg+xml" href="/images/asmj-ride-mark.svg"><link rel="apple-touch-icon" href="/images/asmj-ride-mark.svg"></head><body class="page-customer"><header th:replace="~{fragments/navigation :: authenticatedHeader('CUSTOMER')}"></header><main class="panel"><h1>Book your ride</h1><details class="customer-profile-tools" id="documents"><summary><span class="profile-tools-icon">＋</span><span><strong>Profile &amp; identity documents</strong><small>Update your photo or manage verification documents</small></span><span class="profile-tools-chevron">⌄</span></summary><div class="customer-profile-tools-content"><section class="ride customer-profile-card"><h2>Profile photo</h2><img th:if="${user.profilePhoto}" th:src="@{'/files/profile/'+${user.id}+'/'+${user.profilePhoto.id}}" alt="Profile" style="width:84px;height:84px;object-fit:cover;border-radius:50%"><form method="post" action="/profile/photo" enctype="multipart/form-data"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required><button class="btn secondary">Upload profile photo</button></form></section><section class="ride"><h2>Identity documents</h2><p class="muted">Upload any documents requested by ASMJ Ride. Admin-configured mandatory documents must be verified before customer approval.</p><div th:each="doc:${user.documents}" class="document-row"><strong th:text="${doc.category}"></strong> · <span th:text="${doc.verificationStatus}"></span><span th:if="${doc.expiryDate != null}" th:text="' · Expires '+${doc.expiryDate}"></span> <a th:href="@{'/files/partner-doc/'+${user.id}+'/'+${doc.id}}">View</a></div><form method="post" action="/customer/documents" enctype="multipart/form-data"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><label>Document type <select name="documentType" required><option value="" disabled selected>Select document</option><option th:each="doc:${customerDocumentDefinitions}" th:value="${doc.code}" th:text="${doc.name + (doc.mandatory ? ' · Mandatory' : ' · Optional')}" th:attr="data-expiry-required=${doc.expiryDateRequired}"></option></select></label><label>Expiry date (if applicable) <input type="date" name="expiryDate"></label><label>Document file <input type="file" name="file" accept="image/*,.pdf" required></label><button class="btn secondary">Upload document</button></form></section></div></details><p>Choose an immediate ride or schedule up to 30 days ahead. Select your pickup and destination to preview the driving route, road distance and indicative fare. The map requires the Google Maps browser key to be configured.</p><p class="success" th:if="${param.booked != null}">Your ride request has been created.</p><p class="error" th:if="${param.error != null}">Please check your pickup, destination and booking details. Scheduled rides must be at least 30 minutes ahead and within 30 days.</p>
+<!doctype html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Customer · ASMJ Ride</title><link rel="stylesheet" href="/css/app.css?v=asmj-rides-ui-polish-20261221"><meta name="theme-color" content="#10243d"><link rel="icon" type="image/svg+xml" href="/images/asmj-ride-mark.svg"><link rel="apple-touch-icon" href="/images/asmj-ride-mark.svg"></head><body class="page-customer"><header th:replace="~{fragments/navigation :: authenticatedHeader('CUSTOMER')}"></header><main class="panel"><h1>Book your ride</h1><details class="customer-profile-tools" id="documents"><summary><span class="profile-tools-icon">＋</span><span><strong>Profile &amp; identity documents</strong><small>Update your photo or manage verification documents</small></span><span class="profile-tools-chevron">⌄</span></summary><div class="customer-profile-tools-content"><section class="ride customer-profile-card"><h2>Profile photo</h2><img th:if="${user.profilePhoto}" th:src="@{'/files/profile/'+${user.id}+'/'+${user.profilePhoto.id}}" alt="Profile" style="width:84px;height:84px;object-fit:cover;border-radius:50%"><form method="post" action="/profile/photo" enctype="multipart/form-data"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required><button class="btn secondary">Upload profile photo</button></form></section><section class="ride"><h2>Identity documents</h2><p class="muted">Upload any documents requested by ASMJ Ride. Admin-configured mandatory documents must be verified before customer approval.</p><div th:each="doc:${user.documents}" class="document-row"><strong th:text="${doc.category}"></strong> · <span th:text="${doc.verificationStatus}"></span><span th:if="${doc.expiryDate != null}" th:text="' · Expires '+${doc.expiryDate}"></span> <a th:href="@{'/files/partner-doc/'+${user.id}+'/'+${doc.id}}">View</a></div><form method="post" action="/customer/documents" enctype="multipart/form-data"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><label>Document type <select name="documentType" required><option value="" disabled selected>Select document</option><option th:each="doc:${customerDocumentDefinitions}" th:value="${doc.code}" th:text="${doc.name + (doc.mandatory ? ' · Mandatory' : ' · Optional')}" th:attr="data-expiry-required=${doc.expiryDateRequired}"></option></select></label><label>Expiry date (if applicable) <input type="date" name="expiryDate"></label><label>Document file <input type="file" name="file" accept="image/*,.pdf" required></label><button class="btn secondary">Upload document</button></form></section></div></details><p>Choose an immediate ride or schedule up to 30 days ahead. Select your pickup and destination to preview the driving route, road distance and indicative fare. Use address search or the map to set exact pickup and destination points. Confirm the service PIN codes before searching vehicles.</p><p class="success" th:if="${param.booked != null}">Your ride request has been created.</p><p class="error" th:if="${param.error != null}">Please check your pickup, destination and booking details. Scheduled rides must be at least 30 minutes ahead and within 30 days.</p>
 <p class="error" th:if="${param.error != null and param.error[0]=='vehicleUnavailable'}">The selected vehicle is no longer available. Search again and choose another vehicle.</p>
 <p class="error" th:if="${param.error != null and param.error[0]=='distance'}">An estimated distance is required. Enter an approximate distance or ask ASMJ Ride to configure this route.</p><form method="post" th:action="@{/rides/book}" class="booking" id="rideBookingForm"
  th:attr="data-base=${fareRule.baseFare},data-per-km=${fareRule.perKm},data-minimum=${fareRule.minimumFare},data-car=${fareRule.carMultiplier},data-auto=${fareRule.autoMultiplier},data-bike=${fareRule.bikeMultiplier},data-other=${fareRule.otherMultiplier}">
@@ -28,12 +28,18 @@
   <label>Find pickup address or landmark<div class="customer-map-search-control"><input id="customerPickupMapSearch" type="search" autocomplete="off" placeholder="e.g. MG Road, Bengaluru"><button type="button" class="btn secondary" id="customerPickupMapSearchButton">Find pickup</button></div><div class="place-suggestions" id="customerPickupSuggestions" role="listbox" hidden></div></label>
   <label>Find destination address or landmark<div class="customer-map-search-control"><input id="customerDropMapSearch" type="search" autocomplete="off" placeholder="e.g. Kempegowda Airport"><button type="button" class="btn secondary" id="customerDropMapSearchButton">Find destination</button></div><div class="place-suggestions" id="customerDropSuggestions" role="listbox" hidden></div></label>
  </div>
- <p class="muted" id="customerMapSearchStatus" aria-live="polite">Search an address or landmark, or select the pickup and destination using the map.</p>
+ <div class="customer-map-mode" role="group" aria-label="Choose which location to set on the map">
+  <span class="muted">OR CLICK MAP TO SET:</span>
+  <button type="button" class="btn secondary active" id="customerMapPickupMode" aria-pressed="true">＋ Pickup</button>
+  <button type="button" class="btn secondary" id="customerMapDropMode" aria-pressed="false">＋ Destination</button>
+  <small id="customerMapModeHint" class="muted">Click the map to choose the pickup point.</small>
+ </div>
+ <p class="muted" id="customerMapSearchStatus" aria-live="polite">Search an address and choose a suggestion, or select Pickup/Destination above and click the map.</p>
  <div id="customerRouteMap" class="customer-route-map"><div class="customer-map-placeholder"><strong>Route map preview</strong><span>The driving route will appear here after you select pickup and destination.</span></div></div>
 </section>
-<section class="vehicle-search">
- <h3>Available vehicles</h3><p class="muted">Only approved, document-verified vehicles configured for this exact pickup/drop-off route and journey type, and free for your selected time, are shown. Selecting a vehicle sends the request to its fleet owner/driver and ASMJ Ride admin.</p>
- <button class="btn secondary" type="button" id="searchVehicles">Find available vehicles</button>
+<section class="vehicle-search" id="availableVehiclesSection">
+ <span class="eyebrow">NEXT STEP</span><h3>Find available vehicles for this route</h3><p class="muted">After selecting pickup and destination, confirm both PIN codes and travel timing, then search. Only approved, document-verified vehicles configured for this route and free for your selected time are shown.</p>
+ <button class="btn search-submit" type="button" id="searchVehicles">Search available vehicles <span>→</span></button>
  <div id="vehicleSearchMessage" class="muted" aria-live="polite"></div><div id="vehicleSearchResults" class="vehicle-search-results"></div>
 </section>
 <label class="estimate-agreement" style="grid-column:1/-1"><input type="checkbox" name="estimateAccepted" id="estimateAccepted" value="true" required disabled> I agree to the displayed estimated distance and fare. I understand that the final distance/fare may change according to the actual route and distance travelled.</label>
@@ -101,7 +107,7 @@ $('pickupPinCode').addEventListener('change',refreshEstimate);$('destinationPinC
  const mapElement=document.getElementById('customerRouteMap');
  if(!mapElement)return;
  const message=document.getElementById('customerMapMessage');
- let map,directionsService,directionsRenderer,geocoder,pickupMarker,dropMarker,lastRequest=0;
+ let map,directionsService,directionsRenderer,geocoder,pickupMarker,dropMarker,lastRequest=0,activeMapMode='PICKUP';
  const value=id=>document.getElementById(id)?.value?.trim()||'';
  const selectedText=id=>{const el=document.getElementById(id);return el&&el.selectedIndex>0?el.options[el.selectedIndex].text.replace(' · ', ', '):'';};
  function locationText(cityId,pinId,addressId){return [value(addressId),value(pinId),selectedText(cityId),'India'].filter(Boolean).join(', ');}
@@ -110,27 +116,65 @@ $('pickupPinCode').addEventListener('change',refreshEstimate);$('destinationPinC
    map=new google.maps.Map(mapElement,{center:{lat:22.5,lng:82.0},zoom:5,mapTypeControl:false,streetViewControl:false,fullscreenControl:true,gestureHandling:'cooperative'});
    directionsService=new google.maps.DirectionsService();geocoder=new google.maps.Geocoder();bindCustomerAutocomplete();
    directionsRenderer=new google.maps.DirectionsRenderer({map,suppressMarkers:true,preserveViewport:false,polylineOptions:{strokeColor:'#137c91',strokeWeight:5,strokeOpacity:.9}});
-   map.addListener('click',event=>searchCustomerPoint(event.latLng,null));
+   map.addListener('click',event=>searchCustomerPoint(event.latLng,activeMapMode));
    message.textContent='Map ready. Search an address or click the map to set pickup and destination.';
    drawCustomerRoute();
  };
+ function setCustomerMapMode(mode){
+  activeMapMode=mode;
+  const pickup=mode==='PICKUP';
+  document.getElementById('customerMapPickupMode')?.classList.toggle('active',pickup);
+  document.getElementById('customerMapDropMode')?.classList.toggle('active',!pickup);
+  document.getElementById('customerMapPickupMode')?.setAttribute('aria-pressed',String(pickup));
+  document.getElementById('customerMapDropMode')?.setAttribute('aria-pressed',String(!pickup));
+  const hint=document.getElementById('customerMapModeHint');
+  if(hint)hint.textContent='Click the map to choose the '+(pickup?'pickup':'destination')+' point.';
+ }
+ document.getElementById('customerMapPickupMode')?.addEventListener('click',()=>setCustomerMapMode('PICKUP'));
+ document.getElementById('customerMapDropMode')?.addEventListener('click',()=>setCustomerMapMode('DROP'));
  window.gm_authFailure=function(){message.textContent='Google Maps rejected the browser key. Check Maps JavaScript API enablement, billing and HTTP referrer restrictions.';};
  const searchStatus=document.getElementById('customerMapSearchStatus');
- function serviceCityOption(selectId,components){
-  const select=document.getElementById(selectId),names=[];(components||[]).forEach(c=>{if(['locality','postal_town','administrative_area_level_2'].includes(c.types[0]))names.push(c.long_name.toLowerCase().trim());});
-  return [...select.options].slice(1).find(o=>{const label=o.text.toLowerCase();return names.some(n=>label.startsWith(n+' ·')||label===n||label.includes(n));});
+ function normalizeCity(value){return String(value||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim();}
+ function serviceCityOption(selectId,components,formattedAddress){
+  const select=document.getElementById(selectId),names=[];
+  (components||[]).forEach(c=>{
+   const types=Array.isArray(c.types)?c.types:[];
+   if(types.some(t=>['locality','postal_town','administrative_area_level_2','administrative_area_level_3','sublocality_level_1'].includes(t))&&c.long_name)names.push(normalizeCity(c.long_name));
+  });
+  const options=[...select.options].slice(1);
+  for(const option of options){
+   const city=normalizeCity(option.text.split('·')[0]);
+   if(names.some(n=>n===city||n.includes(city)||city.includes(n)))return option;
+  }
+  const tokens=normalizeCity(formattedAddress).split(' ').filter(Boolean);
+  for(const option of options){
+   const city=normalizeCity(option.text.split('·')[0]),parts=city.split(' ');
+   if(parts.length&&parts[0].length>2&&tokens.some((token,index)=>token===parts[0]&&normalizeCity(tokens.slice(index,index+parts.length).join(' '))===city))return option;
+  }
+  return null;
  }
  async function applyCustomerLocation(mode,result,point){
   const cityId=mode==='PICKUP'?'pickupCityId':'destinationCityId',pinId=mode==='PICKUP'?'pickupPinCode':'destinationPinCode',addressId=mode==='PICKUP'?'pickup':'destination';
-  const option=serviceCityOption(cityId,result.address_components);
-  if(!option){searchStatus.textContent='This address is outside the configured ASMJ Rides service cities. Search within a supported city.';return;}
-  const city=document.getElementById(cityId),pin=document.getElementById(pinId);city.value=option.value;await loadPins(option.value,pinId);
+  const option=serviceCityOption(cityId,result.address_components,result.formatted_address);
+  const city=document.getElementById(cityId),pin=document.getElementById(pinId);
+  if(!option){
+   document.getElementById(addressId).value=result.formatted_address;
+   const searchId=mode==='PICKUP'?'customerPickupMapSearch':'customerDropMapSearch';
+   const searchInput=document.getElementById(searchId);if(searchInput)searchInput.value=result.formatted_address;
+   searchStatus.textContent='Address selected: '+result.formatted_address+'. Choose the matching supported service city and PIN code from the booking fields.';
+   if(mode==='PICKUP'){if(pickupMarker)pickupMarker.setMap(null);pickupMarker=new google.maps.Marker({map,position:point,title:'Pickup',label:'P'});}
+   else{if(dropMarker)dropMarker.setMap(null);dropMarker=new google.maps.Marker({map,position:point,title:'Destination',label:'D'});}
+   map.panTo(point);map.setZoom(15);drawCustomerRoute();refreshEstimate();return;
+  }
+  city.value=option.value;await loadPins(option.value,pinId);
   const postal=(result.address_components||[]).find(c=>c.types.includes('postal_code'))?.long_name;
   if(postal&&[...pin.options].some(o=>o.value===postal))pin.value=postal;
   document.getElementById(addressId).value=result.formatted_address;
+  const searchId=mode==='PICKUP'?'customerPickupMapSearch':'customerDropMapSearch';
+  const searchInput=document.getElementById(searchId);if(searchInput)searchInput.value=result.formatted_address;
   const markerOptions={map,position:point,title:mode==='PICKUP'?'Pickup':'Destination'};
   if(mode==='PICKUP'){if(pickupMarker)pickupMarker.setMap(null);pickupMarker=new google.maps.Marker({...markerOptions,label:'P'});}else{if(dropMarker)dropMarker.setMap(null);dropMarker=new google.maps.Marker({...markerOptions,label:'D'});}
-  map.panTo(point);map.setZoom(15);searchStatus.textContent=(mode==='PICKUP'?'Pickup':'Destination')+' set to '+result.formatted_address+(postal?' · PIN '+postal:' · Please confirm the PIN code');
+  map.panTo(point);map.setZoom(15);const pinReady=!!pin.value;searchStatus.textContent=(mode==='PICKUP'?'Pickup':'Destination')+' set to '+result.formatted_address+(postal&&pinReady?' · PIN '+postal:pinReady?' · Confirm the selected PIN code':' · Please select the matching PIN code, then search available vehicles');
   refreshEstimate();drawCustomerRoute();
  }
  function bindCustomerAutocomplete(){
@@ -179,8 +223,8 @@ $('pickupPinCode').addEventListener('change',refreshEstimate);$('destinationPinC
   if(!geocoder)return;const mode=forcedMode||( !value('pickupCityId')||!value('pickupPinCode')?'PICKUP':(!value('destinationCityId')||!value('destinationPinCode')?'DROP':'PICKUP'));
   geocoder.geocode({location:point},(results,status)=>{if(status==='OK'&&results?.length)applyCustomerLocation(mode,results[0],point);else searchStatus.textContent='Could not identify this map location. Try another point.';});
  }
- document.getElementById('customerPickupMapSearchButton').addEventListener('click',()=>searchCustomerAddress('PICKUP'));
- document.getElementById('customerDropMapSearchButton').addEventListener('click',()=>searchCustomerAddress('DROP'));
+ document.getElementById('customerPickupMapSearchButton').addEventListener('click',()=>{setCustomerMapMode('PICKUP');searchCustomerAddress('PICKUP');});
+ document.getElementById('customerDropMapSearchButton').addEventListener('click',()=>{setCustomerMapMode('DROP');searchCustomerAddress('DROP');});
  // Let Google Places handle Enter so customers can select a dropdown suggestion. The Find buttons remain as a full-address fallback.
  function drawCustomerRoute(){
    if(!directionsService)return;

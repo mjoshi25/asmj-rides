@@ -755,3 +755,15 @@ tbody tr:nth-child(even){background:#fbfcfe}tbody tr:hover{background:#f3faf8}td
 .place-suggestions[hidden]{display:none!important}
 .place-suggestion{display:block;width:100%;padding:11px 12px;border:0;border-radius:8px;background:#fff;color:#20384f;text-align:left;font:inherit;font-size:.9rem;line-height:1.35;cursor:pointer}
 .place-suggestion:hover,.place-suggestion:focus{background:#eef7f7;outline:0}
+
+/* Route-to-vehicle search actions: keep the next step visible after map selection. */
+.route-search-action{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1rem;padding:1rem 1.1rem;border:1px solid rgba(19,124,145,.2);border-radius:16px;background:linear-gradient(135deg,#fff,#f0f8fa);box-shadow:0 10px 28px rgba(16,36,60,.06)}
+.route-search-action>div{display:grid;gap:.3rem}.route-search-action strong{color:#10243c;font-size:.98rem}.route-search-action small{color:#667789;line-height:1.45}.route-search-action .btn{white-space:nowrap}.route-search-action .btn:disabled{opacity:.55;cursor:not-allowed}
+.vehicle-search{margin-top:1.2rem;padding:1.15rem;border:1px solid #dce7eb;border-radius:16px;background:#f8fbfc}.vehicle-search .eyebrow{display:block;margin-bottom:.35rem}.vehicle-search .search-submit{margin:.35rem 0 .65rem;min-width:230px}
+@media(max-width:680px){.route-search-action{align-items:stretch;flex-direction:column}.route-search-action .btn,.vehicle-search .search-submit{width:100%;min-width:0}}
+
+/* Customer booking: explicit pickup/destination map selection */
+.customer-map-mode{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 12px}
+.customer-map-mode .btn.active{background:#087f78!important;color:#fff!important;border-color:#087f78!important}
+.customer-map-mode small{flex-basis:100%;font-weight:500}
+@media(max-width:640px){.customer-map-mode .btn{flex:1}}
