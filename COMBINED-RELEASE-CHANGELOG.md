@@ -78,3 +78,12 @@ A full Maven build, MongoDB integration test and live Render/browser test have n
 - Added per-vehicle provider payment instructions, snapshotted on booking acceptance.
 - Preserved legacy RideBooking collection and direct-to-provider rental payment model.
 - See `PHASE-16B-16E-RENTAL-WORKFLOW.md` for limitations and validation requirements.
+
+## Release 1 – Centralized Admin Management (2026-12-21)
+- Added `/admin/management` as a centralized platform console for account search/filtering, fleet/owner/agency/driver counts, vehicle inventory, recent rental booking oversight and admin action history.
+- Added account detail pages showing account identity/status/roles, linked owned or managed vehicles, fleet-associated drivers, travel agency profile details, rental booking history and legacy ride records.
+- Added Admin controls for account status, additional role grants/revocations, driver availability, driver-to-fleet association, vehicle-to-driver assignment, vehicle approval/operational status and rental booking status overrides.
+- Added a MongoDB-backed `adminAuditLogs` collection recording the actor, action, target, details and timestamp for changes made through the new console.
+- Retained the existing user, vehicle, rental booking and legacy ride collections without destructive migration.
+- Approval of users and vehicles remains gated by configured document verification. Rental completion requires verified payment; cancellation of a payment-verified booking is blocked until a refund workflow exists.
+- Validation performed: source-level Java syntax scan found no parser errors; `pom.xml` XML parsed; new HTML form tags and key management guard checks passed. Maven build, Thymeleaf runtime rendering, MongoDB integration and end-to-end workflows remain unverified because Maven/dependency artifacts and a connected test database were not available in this environment.

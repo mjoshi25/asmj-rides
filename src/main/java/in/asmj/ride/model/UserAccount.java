@@ -102,6 +102,12 @@ public class UserAccount {
         if (roles == null) roles = new ArrayList<>();
         if (!roles.contains(normalized)) roles.add(normalized);
     }
+    public void revokeRole(String value) {
+        String normalized = normalizeRole(value);
+        if (normalized == null || normalized.equals(normalizeRole(role))) return;
+        if (roles != null) roles.remove(normalized);
+        if (roleStatuses != null) roleStatuses.remove(normalized);
+    }
     private static String normalizeRole(String value) {
         if (value == null || value.isBlank()) return null;
         String normalized = value.trim().toUpperCase(Locale.ROOT);

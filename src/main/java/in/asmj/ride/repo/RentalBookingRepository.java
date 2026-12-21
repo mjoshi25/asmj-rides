@@ -5,6 +5,7 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import java.util.List;
 
 public interface RentalBookingRepository extends MongoRepository<RentalBooking,String> {
+    List<RentalBooking> findAllByOrderByCreatedAtDesc();
     List<RentalBooking> findByCustomerIdOrderByCreatedAtDesc(String customerId);
     List<RentalBooking> findByVehicleIdAndStatusIn(String vehicleId,List<String> statuses);
     List<RentalBooking> findByVehicleOwnerIdOrderByCreatedAtDesc(String ownerId);

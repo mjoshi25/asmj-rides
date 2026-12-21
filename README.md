@@ -96,6 +96,14 @@ mvn spring-boot:run
 - Driver approval requires verified `IDENTITY` and `DRIVING_LICENCE`. Fleet-owner approval requires verified `IDENTITY` and `BUSINESS_REGISTRATION`. Vehicle approval requires at least one vehicle photo and verified `RC` and `INSURANCE`; `PERMIT`, `FITNESS` and `PUC` can also be uploaded and reviewed as applicable.
 - Pending partners can sign in after mobile verification to complete their onboarding uploads. Ride acceptance remains blocked until the partner and vehicle are approved.
 
+## Release 1 — centralized platform management
+
+The `/admin/management` console consolidates account, vehicle and rental oversight. Admins can search/filter accounts by name, email, mobile, role and status; open an account profile; review linked vehicles, fleet-associated drivers, travel agency profile details, rental bookings and legacy ride records; grant/revoke supported additional roles; update account status; control driver availability and fleet association; and assign/unassign approved drivers to vehicles. The console also provides vehicle listing/operational status controls and recent rental booking status oversight.
+
+Management actions made through this console are written to the `adminAuditLogs` MongoDB collection with actor, target, action, details and timestamp. Admin routes remain protected by Spring Security's `/admin/**` authorization and POST forms retain CSRF protection. Approving a user or vehicle continues to require verified mandatory documents. Marking a rental completed requires verified payment; cancelling a booking with verified payment is blocked pending a proper refund workflow.
+
+This is an initial consolidated administration release, not a claim that all marketplace finance, refunds, payouts, GPS dispatch or production monitoring are complete. Existing `users`, `vehicles`, `rentalBookings` and legacy `rideBookings` documents are read in place; no migration or destructive rewrite is performed by this release.
+
 ## Important limitations — not production-ready
 - **Dispatch/scheduling:** no production proximity/radius dispatch, background scheduled ride reminders, automatic future assignment or concurrency/locking guarantee.
 - **GPS/maps:** location works only while the driver's browser page remains open; no background tracking, routing/map matching or independently verified distance calculation.
