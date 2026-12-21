@@ -63,7 +63,7 @@
  const pickupButton=document.getElementById('pickPickupOnMap'),dropButton=document.getElementById('pickDropOnMap'),pickStatus=document.getElementById('mapPickStatus');
  const pickupAddress=document.getElementById('homePickupMapAddress'),dropAddress=document.getElementById('homeDropMapAddress'),pickupAddressValue=document.getElementById('homePickupAddressValue'),dropAddressValue=document.getElementById('homeDropAddressValue');
  const pickupSearch=document.getElementById('homePickupSearch'),dropSearch=document.getElementById('homeDropSearch');
- let map,directionsService,directionsRenderer,geocoder,placesLibrary=null,pickupMarker,dropMarker,selectionMode='PICKUP',requestId=0;
+ let map,directionsService,directionsRenderer,geocoder,pickupMarker,dropMarker,selectionMode='PICKUP',requestId=0;
  function setMode(mode){selectionMode=mode;pickupButton.classList.toggle('active',mode==='PICKUP');dropButton.classList.toggle('active',mode==='DROP');pickStatus.textContent=mode==='PICKUP'?'Click the map to set pickup location':'Click the map to set destination';}
  pickupButton.addEventListener('click',()=>setMode('PICKUP'));dropButton.addEventListener('click',()=>setMode('DROP'));
  function applyHomePlace(mode,result,point){
@@ -76,9 +76,8 @@
   map.panTo(point);map.setZoom(15);pickStatus.textContent=(mode==='PICKUP'?'Pickup':'Destination')+' selected: '+address+'. Search the other location.';updateRoute();
  }
  function bindHomeAutocomplete(){
-  const PlacesSuggestion=placesLibrary?.AutocompleteSuggestion||google.maps.places?.AutocompleteSuggestion;
-  if(!PlacesSuggestion){pickStatus.textContent='Map is ready. Live suggestions are unavailable; use Find pickup/destination with a complete address.';return;}
-  [[pickupSearch,'PICKUP','homePickupSuggestions'],[dropSearch,'DROP','homeDropSuggestions']].forEach(([input,mode,boxId])=>{
+  if(!google.maps.places){pickStatus.textContent='Address suggestions are unavailable. Enable Places API (New) for this browser key; Find buttons can still search complete addresses.';return;}
+  [{input:pickupSearch,mode:'PICKUP',boxId:'homePickupSuggestions'},{input:dropSearch,mode:'DROP',boxId:'homeDropSuggestions'}].forEach(({input,mode,boxId})=>{
    const box=document.getElementById(boxId);let timer=null,sequence=0;
    const hide=()=>{box.hidden=true;box.replaceChildren();};
    async function choose(prediction){
@@ -96,13 +95,15 @@
     if(q.length<3){hide();return;}
     timer=setTimeout(async()=>{
      try{
-      if(PlacesSuggestion){
-       const response=await PlacesSuggestion.fetchAutocompleteSuggestions({input:q,includedRegionCodes:['in']});
+      if(google.maps.places.AutocompleteSuggestion){
+       const response=await google.maps.places.AutocompleteSuggestion.fetchAutocompleteSuggestions({input:q,includedRegionCodes:['in']});
        if(seq!==sequence)return;box.replaceChildren();
        (response.suggestions||[]).filter(x=>x.placePrediction).slice(0,6).forEach(item=>{const b=document.createElement('button');b.type='button';b.className='place-suggestion';b.textContent=item.placePrediction.text.toString();b.addEventListener('click',()=>choose(item.placePrediction));box.append(b);});
        box.hidden=!box.childElementCount;
        if(!box.hidden)pickStatus.textContent='Choose an address suggestion to set '+(mode==='PICKUP'?'pickup':'destination')+'.';
-      }else{pickStatus.textContent='Live suggestions are unavailable. Use Find pickup/destination with a complete address.';}
+      }else if(google.maps.places.Autocomplete){
+       pickStatus.textContent='Type a more complete address and use Find pickup/destination.';
+      }else{pickStatus.textContent='Places autocomplete is unavailable. Enable Places API (New) for this key.';}
      }catch(e){if(seq===sequence)pickStatus.textContent='Address suggestions failed. Check Places API (New), billing and API-key restrictions.';}
     },280);
    });
@@ -148,18 +149,12 @@
   });
  }
  window.initAsmjRouteMap=function(){
-  try{
-   mapEl.querySelector('.map-placeholder')?.remove();
-   map=new google.maps.Map(mapEl,{center:{lat:22.5,lng:82.0},zoom:5,mapTypeControl:false,streetViewControl:false,fullscreenControl:true,zoomControl:true,gestureHandling:'greedy',styles:[{featureType:'poi',stylers:[{visibility:'off'}]}]});
-   directionsService=new google.maps.DirectionsService();geocoder=new google.maps.Geocoder();
-   directionsRenderer=new google.maps.DirectionsRenderer({map,suppressMarkers:true,preserveViewport:false,polylineOptions:{strokeColor:'#176b87',strokeWeight:5,strokeOpacity:.9}});
-   map.addListener('click',event=>selectMapLocation(event.latLng));
-   pickStatus.textContent='Map ready. Choose Pickup or Destination, then click the map.';
-   if(google.maps.importLibrary){google.maps.importLibrary('places').then(lib=>{placesLibrary=lib;bindHomeAutocomplete();}).catch(()=>{pickStatus.textContent='Map is ready. Live suggestions could not load; use Find pickup/destination or select on the map.';});}
-   else{bindHomeAutocomplete();}
-  }catch(error){console.error('ASMJ route map initialization failed',error);pickStatus.textContent='The map could not be initialized. Check the browser key and Maps JavaScript API configuration.';}
+  map=new google.maps.Map(mapEl,{center:{lat:22.5,lng:82.0},zoom:5,mapTypeControl:false,streetViewControl:false,fullscreenControl:true,zoomControl:true,gestureHandling:'greedy',styles:[{featureType:'poi',stylers:[{visibility:'off'}]}]});
+  directionsService=new google.maps.DirectionsService();geocoder=new google.maps.Geocoder();bindHomeAutocomplete();
+  directionsRenderer=new google.maps.DirectionsRenderer({map,suppressMarkers:true,preserveViewport:false,polylineOptions:{strokeColor:'#176b87',strokeWeight:5,strokeOpacity:.9}});
+  map.addListener('click',event=>selectMapLocation(event.latLng));
+  pickStatus.textContent='Choose Pickup or Destination, then click the map';
  };
- window.gm_authFailure=function(){pickStatus.textContent='Google Maps rejected the browser key. Check Maps JavaScript API, billing and website referrer restrictions.';};
  async function updateRoute(){const p=pickup.value,d=drop.value;if(!p||!d){message.textContent='Choose pickup and destination cities above or select them directly on the map.';distance.textContent='—';duration.textContent='—';fare.textContent='—';if(directionsRenderer)directionsRenderer.set('directions',null);return;}if(p===d){message.textContent='Choose two different cities to calculate an intercity route.';return;}
   const id=++requestId,pt=pickup.options[pickup.selectedIndex].text.replace(' · ', ', '),dt=drop.options[drop.selectedIndex].text.replace(' · ', ', ');message.textContent='Calculating the driving route…';
   try{const originForEstimate=pickupAddressValue.value||pt+', India',destinationForEstimate=dropAddressValue.value||dt+', India';const q=new URLSearchParams({origin:originForEstimate,destination:destinationForEstimate,journey:journey.value});const res=await fetch('/api/routes/estimate?'+q.toString());const data=await res.json();if(id!==requestId)return;if(data.available){distance.textContent=data.distanceKm+' km';duration.textContent=data.durationMinutes+' min';fare.textContent='₹'+Number(data.estimatedFare).toLocaleString('en-IN');message.textContent='Estimated road route from '+pt+' to '+dt+'. Map pins show the selected pickup and destination points.';}else{distance.textContent='Unavailable';duration.textContent='—';fare.textContent='—';message.textContent=data.message||'Route estimate is currently unavailable.';}}
@@ -170,7 +165,6 @@
  document.querySelector('.home-vehicle-search').addEventListener('submit',function(e){if(!pickup.value||!drop.value||pickup.value===drop.value){e.preventDefault();message.textContent='Please choose two different service cities.';return;}if(new Date(rAt.value)<=new Date(pAt.value)){e.preventDefault();message.textContent='Return date and time must be after pickup.';}});
 })();
 </script>
-<script th:if="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}" th:src="|https://maps.googleapis.com/maps/api/js?key=${googleMapsBrowserKey}&amp;callback=initAsmjRouteMap&amp;v=weekly|" async defer onerror="document.getElementById('mapPickStatus').textContent='Google Maps could not load. Check the browser key, billing and API restrictions.'"></script>
-<script th:unless="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}">document.getElementById('mapPickStatus').textContent='Map is not configured. Add GOOGLE_MAPS_BROWSER_KEY in Render.';</script>
+<script th:if="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}" th:src="|https://maps.googleapis.com/maps/api/js?key=${googleMapsBrowserKey}&amp;libraries=places&amp;callback=initAsmjRouteMap&amp;v=weekly|" async defer></script>
 <script src="/js/app-ui.js?v=asmj-rides-route-search-20261221" defer></script>
 </body></html>
