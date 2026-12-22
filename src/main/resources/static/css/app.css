@@ -1048,3 +1048,23 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
  .home-modern .simple-search-grid .field-label{font-size:.64rem;letter-spacing:.08em}
  .home-modern .simple-search-grid .current-location-btn{max-width:62%;white-space:nowrap;font-size:10px}
 }
+
+
+/* Final landing search responsive correction: prevent the icon control from
+   expanding into text and keep the journey heading inside the card. */
+.home-modern .search-card-heading{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.home-modern .search-card-heading>div{min-width:0;flex:1 1 auto}
+.home-modern .search-card-heading h2{max-width:100%;overflow-wrap:normal;word-break:normal}
+.home-modern .search-card-heading .current-location-icon-btn{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;padding:0;white-space:nowrap;overflow:hidden;font-size:1.55rem;line-height:1}
+.home-modern .search-card-heading .current-location-icon-btn:disabled{opacity:.75}
+.home-modern .simple-search-grid>.pickup-location-field,.home-modern .simple-search-grid>.drop-location-field{min-width:0}
+.home-modern .simple-search-grid .location-field-heading{min-width:0}
+.home-modern .simple-search-grid input{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:640px){
+ .home-modern .search-card-wrap{padding:20px 16px}
+ .home-modern .search-card-heading h2{font-size:clamp(1.18rem,5vw,1.45rem);line-height:1.25}
+ .home-modern .search-card-heading .current-location-icon-btn{flex-basis:44px;width:44px;height:44px}
+ .home-modern .simple-search-grid{grid-template-columns:minmax(0,1fr)!important}
+ .home-modern .simple-search-grid .location-field-heading{justify-content:space-between;gap:8px}
+ .home-modern .simple-search-grid .current-location-btn{max-width:none;white-space:nowrap}
+}

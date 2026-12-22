@@ -307,16 +307,21 @@
 
       if (currentLocationButtons.length) {
         currentLocationButtons.forEach(currentLocationButton => currentLocationButton.addEventListener("click", () => {
+          // The compact heading control must remain an icon. Do not replace its
+          // content with the long inline-button label after GPS completes.
+          const isIconButton = currentLocationButton.classList.contains("current-location-icon-btn");
+          const idleLabel = isIconButton ? "⌖" : "◎ Use current location";
+          const loadingLabel = isIconButton ? "…" : "Finding your location…";
           if (!navigator.geolocation) {
             setStatus(pickupStatus, "Current location is not supported by this browser. Search for your pickup address instead.", true);
             return;
           }
           currentLocationButton.disabled = true;
-          currentLocationButton.textContent = "Finding your location…";
+          currentLocationButton.textContent = loadingLabel;
           setStatus(pickupStatus, "Waiting for location permission…", false);
           navigator.geolocation.getCurrentPosition(async position => {
             const point = new google.maps.LatLng(position.coords.latitude, position.coords.longitude);
-            currentLocationButton.textContent = "Finding your location…";
+            currentLocationButton.textContent = loadingLabel;
             try {
               // Prefer reverse geocoding. If the existing browser key does not have
               // Geocoding API enabled, fall back to Places API (New), already used
@@ -369,11 +374,11 @@
               setStatus(pickupStatus, error.message || "Could not identify this location. Please search for your pickup address.", true);
             } finally {
               currentLocationButton.disabled = false;
-              currentLocationButton.textContent = "◎ Use current location";
+              currentLocationButton.textContent = idleLabel;
             }
           }, error => {
             currentLocationButton.disabled = false;
-            currentLocationButton.textContent = "◎ Use current location";
+            currentLocationButton.textContent = idleLabel;
             const message = error.code === error.PERMISSION_DENIED
               ? "Location permission was denied. Allow location access in your browser or enter the pickup address manually."
               : error.code === error.TIMEOUT
