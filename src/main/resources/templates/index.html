@@ -9,20 +9,20 @@
 </head>
 <body class="page-home home-modern">
 <header class="home-nav-header"><a class="header-brand" href="/" aria-label="ASMJ Rides home"><img src="/images/asmj-ride-mark.svg" alt="" class="header-brand-mark"><span>ASMJ <strong>Rides</strong></span></a>
-<nav class="site-nav" aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="/support">Help &amp; support</a><span sec:authorize="isAnonymous()"><a href="/login">Sign in</a><a class="btn" href="/register">Join ASMJ</a></span><span sec:authorize="isAuthenticated()"><a href="/dashboard">Dashboard</a><a href="/rentals/my-bookings">My bookings</a></span></nav></header>
+<nav class="site-nav" aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="/support">Help &amp; support</a><span sec:authorize="isAnonymous()"><a href="/login">Sign in</a><a class="btn" href="/register">Join ASMJ</a></span><span sec:authorize="isAuthenticated()"><a href="/dashboard">Dashboard</a><a href="/rentals/my-bookings">My bookings</a><form method="post" action="/logout" class="header-logout-form"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button type="submit" class="header-logout-button">Sign out</button></form></span></nav></header>
 <main>
 <section class="rides-hero">
  <div class="rides-hero-copy"><span class="hero-kicker"><i></i> YOUR JOURNEY, MADE SIMPLE</span><h1>Find the right ride.<br><em>Go a little further.</em></h1><p>Explore verified vehicles from trusted local owners and fleet partners. Choose your cities, check availability and plan your journey with confidence.</p>
   <div class="hero-proof"><span>✓ Verified vehicle partners</span><span>✓ Clear fare estimates</span><span>✓ With-driver rentals</span></div>
  </div>
  <div class="search-card-wrap"><div class="search-card-heading"><div><span class="eyebrow">PLAN YOUR JOURNEY</span><h2>Where would you like to go?</h2></div><span class="search-card-icon">⌖</span></div>
-  <form method="post" action="/vehicles/search" class="home-vehicle-search simple-vehicle-search places-search-form" id="homeVehicleSearchForm" data-pickup-input="homePickupLocation" data-drop-input="homeDropLocation" data-pickup-city="homePickupCityId" data-drop-city="homeDropCityId" data-pickup-lat="homePickupLat" data-pickup-lng="homePickupLng" data-drop-lat="homeDropLat" data-drop-lng="homeDropLng" data-pickup-status="homePickupStatus" data-drop-status="homeDropStatus" data-map="homeRouteMap" data-route-status="homeRouteStatus" data-distance="homeDistance" data-duration="homeDuration" data-city-options="homeServiceCities" data-date-input="homePickupDate" data-time-input="homePickupTime" data-pickup-at="homePickupAt" data-return-at="homeReturnAt">
+  <form method="post" action="/vehicles/search" class="home-vehicle-search simple-vehicle-search places-search-form" id="homeVehicleSearchForm" data-pickup-input="homePickupLocation" data-drop-input="homeDropLocation" data-pickup-city="homePickupCityId" data-drop-city="homeDropCityId" data-pickup-lat="homePickupLat" data-pickup-lng="homePickupLng" data-drop-lat="homeDropLat" data-drop-lng="homeDropLng" data-pickup-status="homePickupStatus" data-drop-status="homeDropStatus" data-map="homeRouteMap" data-route-status="homeRouteStatus" data-distance="homeDistance" data-duration="homeDuration" data-city-options="homeServiceCities" data-date-input="homePickupDate" data-time-input="homePickupTime" data-pickup-at="homePickupAt" data-return-at="homeReturnAt" data-journey-input="homeVehicleSearchFormJourney" data-return-date-input="homeVehicleSearchFormReturnDate" data-return-time-input="homeVehicleSearchFormReturnTime">
    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
    <input type="hidden" name="pickupCityId" id="homePickupCityId">
    <input type="hidden" name="dropCityId" id="homeDropCityId">
    <input type="hidden" name="pickupAt" id="homePickupAt">
    <input type="hidden" name="returnAt" id="homeReturnAt">
-   <input type="hidden" name="journey" value="ONE_WAY">
+   <input type="hidden" name="journey" id="homeVehicleSearchFormJourneyValue" value="ONE_WAY">
    <input type="hidden" name="mode" value="WITH_DRIVER">
    <datalist id="homeServiceCities"><option th:each="c:${serviceCities}" th:value="${c.city+', '+c.state}" th:attr="data-city-id=${c.id},data-city=${c.city},data-district=${c.district},data-state=${c.state}"></option></datalist>
    <div class="simple-search-grid">
@@ -31,6 +31,9 @@
    </label><input type="hidden" name="pickupLat" id="homePickupLat"><input type="hidden" name="pickupLng" id="homePickupLng"><input type="hidden" name="dropLat" id="homeDropLat"><input type="hidden" name="dropLng" id="homeDropLng">
     <label><span class="field-label">PICKUP DATE</span><input type="date" id="homePickupDate" required></label>
     <label><span class="field-label">PICKUP TIME</span><input type="time" id="homePickupTime" required></label>
+    <label><span class="field-label">JOURNEY TYPE</span><select id="homeVehicleSearchFormJourney" required><option value="ONE_WAY">One way</option><option value="ROUND_TRIP">Round trip</option></select></label>
+    <label id="homeVehicleSearchFormReturnWrap" hidden><span class="field-label">RETURN DATE</span><input type="date" id="homeVehicleSearchFormReturnDate"></label>
+    <label id="homeVehicleSearchFormReturnTimeWrap" hidden><span class="field-label">RETURN TIME</span><input type="time" id="homeVehicleSearchFormReturnTime" value="09:00"></label>
    </div>
    <section class="places-route-preview" aria-label="Selected journey route">
     <div class="places-route-heading"><strong>Live route preview</strong><span id="homeRouteStatus">Select pickup and destination from Google suggestions.</span></div>

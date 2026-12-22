@@ -15,6 +15,7 @@
       <img th:if="${user != null and user.profilePhoto != null}" th:src="@{'/files/profile/'+${user.id}+'/'+${user.profilePhoto.id}}" alt="" class="header-profile-photo">
       <svg th:unless="${user != null and user.profilePhoto != null}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
     </a>
+    <form sec:authorize="isAuthenticated()" method="post" action="/logout" class="header-logout-form"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button type="submit" class="header-logout-button">Sign out</button></form>
     <button class="nav-toggle unified-nav-toggle" type="button" aria-label="Open navigation menu" aria-controls="asmj-main-navigation" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
   <nav id="asmj-main-navigation" class="site-nav unified-site-nav" aria-label="Main navigation">
@@ -38,7 +39,6 @@
     <a sec:authorize="hasAnyAuthority('ADMIN','ROLE_ADMIN')" href="/support">Support inbox</a>
     <a href="/notifications">Notifications</a>
     <a href="/profile">Profile &amp; settings</a>
-    <form method="post" action="/logout"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="linkbtn logout-btn" type="submit">Sign out</button></form>
   </nav>
 </header>
 </body>

@@ -943,3 +943,11 @@ tbody tr:nth-child(even){background:#fbfcfe}tbody tr:hover{background:#f3faf8}td
 .fare-grand-total strong{font-size:1.15rem;color:#078873}
 .fare-disclaimer{margin:14px 0 0;font-size:.78rem;line-height:1.55;color:#758590}
 @media(max-width:680px){.route-estimate-metrics{grid-template-columns:1fr 1fr}.route-estimate-metrics .fare-total{grid-column:1/-1}.fare-line{font-size:.9rem}}
+
+/* Persistent sign-out action in authenticated page headers. */
+.header-logout-form{display:inline-flex;align-items:center;margin:0}
+.header-logout-button{border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:10px 14px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.header-logout-button:hover{background:rgba(255,255,255,.16)}
+.simple-search-grid select,.simple-market-grid select{width:100%;min-height:48px;border:1px solid #d8e2e7;border-radius:11px;padding:0 13px;background:#fff;color:#19364c;font:inherit}
+.simple-search-grid [hidden],.simple-market-grid [hidden]{display:none!important}
+@media(max-width:720px){.header-logout-button{padding:8px 10px;font-size:.78rem}.unified-app-header .header-logout-form{order:3}.home-nav-header .site-nav{flex-wrap:wrap}}

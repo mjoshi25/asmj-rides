@@ -55,6 +55,9 @@
       const dropLat = el(d.dropLat), dropLng = el(d.dropLng);
       const date = el(d.dateInput), time = el(d.timeInput);
       const pickupAt = el(d.pickupAt), returnAt = el(d.returnAt);
+      const journeySelect = el(d.journeyInput), journeyValue = el(d.journeyInput + "Value");
+      const returnDate = el(d.returnDateInput), returnTime = el(d.returnTimeInput);
+      const returnWrap = el(d.journeyInput + "ReturnWrap"), returnTimeWrap = el(d.journeyInput + "ReturnTimeWrap");
       const mapElement = el(d.map), routeStatus = el(d.routeStatus);
       const distanceEl = el(d.distance), durationEl = el(d.duration);
       const pickupStatus = el(d.pickupStatus), dropStatus = el(d.dropStatus);
@@ -71,6 +74,24 @@
           date.value = tomorrow.toISOString().slice(0, 10);
         }
         if (!time.value) time.value = "09:00";
+      }
+
+      const syncJourneyFields = () => {
+        const roundTrip = journeySelect && journeySelect.value === "ROUND_TRIP";
+        if (journeyValue) journeyValue.value = roundTrip ? "ROUND_TRIP" : "ONE_WAY";
+        if (returnWrap) returnWrap.hidden = !roundTrip;
+        if (returnTimeWrap) returnTimeWrap.hidden = !roundTrip;
+        if (returnDate) {
+          returnDate.required = !!roundTrip;
+          if (roundTrip && !returnDate.value && date && date.value) returnDate.value = date.value;
+          if (date) returnDate.min = date.value || date.min;
+        }
+        if (returnTime) returnTime.required = !!roundTrip;
+      };
+      if (journeySelect) {
+        journeySelect.addEventListener("change", syncJourneyFields);
+        if (date) date.addEventListener("change", () => { if (returnDate && (!returnDate.value || returnDate.value < date.value)) returnDate.value = date.value; syncJourneyFields(); });
+        syncJourneyFields();
       }
 
       const map = new google.maps.Map(mapElement, {
@@ -277,7 +298,25 @@
           date.focus();
           return;
         }
-        const end = new Date(start.getTime() + 4 * 60 * 60 * 1000);
+        let end;
+        const isRoundTrip = journeySelect && journeySelect.value === "ROUND_TRIP";
+        if (isRoundTrip) {
+          if (!returnDate || !returnTime || !returnDate.value || !returnTime.value) {
+            event.preventDefault();
+            if (routeStatus) routeStatus.textContent = "Choose the return date and time for your round trip.";
+            if (returnDate) returnDate.focus();
+            return;
+          }
+          end = new Date(returnDate.value + "T" + returnTime.value);
+          if (end.getTime() <= start.getTime()) {
+            event.preventDefault();
+            if (routeStatus) routeStatus.textContent = "Return date and time must be after pickup.";
+            returnDate.focus();
+            return;
+          }
+        } else {
+          end = new Date(start.getTime() + 4 * 60 * 60 * 1000);
+        }
         const format = value => {
           const pad = number => String(number).padStart(2, "0");
           return value.getFullYear() + "-" + pad(value.getMonth() + 1) + "-" + pad(value.getDate()) +
@@ -285,6 +324,7 @@
         };
         if (pickupAt) pickupAt.value = format(start);
         if (returnAt) returnAt.value = format(end);
+        if (journeyValue) journeyValue.value = isRoundTrip ? "ROUND_TRIP" : "ONE_WAY";
       });
     });
 
