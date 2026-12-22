@@ -1508,3 +1508,28 @@ pre{max-width:100%;overflow:auto}
 @keyframes people-arrive{0%{opacity:0;transform:translateY(22px)}100%{opacity:1;transform:translateY(0)}}@keyframes happy-bob{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(3deg) translateY(-5px)}}@keyframes pin-pop{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.06)}}@keyframes destination-glow{0%,100%{box-shadow:0 8px 18px rgba(45,95,120,.08)}50%{box-shadow:0 10px 26px rgba(14,159,145,.2)}}@keyframes confetti-pop{0%,100%{transform:rotate(-12deg) scale(.8);opacity:.65}50%{transform:rotate(18deg) scale(1.2);opacity:1}}@keyframes cloud-drift{0%{translate:-25px 0}50%{translate:25px 0}100%{translate:-25px 0}}@keyframes road-flow{from{transform:translateX(-25px)}to{transform:translateX(25px)}}
 @media(max-width:760px){.page-home .journey-motion{width:calc(100% - 24px);margin:30px auto;padding:22px 14px;border-radius:21px}.page-home .journey-scene{height:190px}.page-home .scene-car{width:112px;left:36%;bottom:34px}.page-home .scene-people-left{left:4%}.page-home .scene-people-right{right:4%}.page-home .scene-destination{right:4%;top:15px}.page-home .scene-search-pin{left:23%;top:55px}.page-home .journey-steps{grid-template-columns:1fr;gap:9px}.page-home .journey-steps article{padding:12px}}
 @media(prefers-reduced-motion:reduce){.page-home .journey-motion *{animation:none!important;transition:none!important}.page-home .journey-motion .scene-car{transform:none}}
+
+
+/* Wide-screen landing hero: use desktop side space for useful travel cues.
+   The side rails are intentionally removed before tablet widths to protect the form. */
+.home-modern .rides-hero{position:relative;isolation:isolate;width:calc(100% - 40px);max-width:1640px;overflow:hidden}
+.home-modern .rides-hero:before,.home-modern .rides-hero:after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(1px)}
+.home-modern .rides-hero:before{width:360px;height:360px;left:-190px;top:12%;background:radial-gradient(circle,rgba(99,102,241,.15),rgba(99,102,241,0) 70%)}
+.home-modern .rides-hero:after{width:420px;height:420px;right:-220px;bottom:-230px;background:radial-gradient(circle,rgba(20,184,166,.17),rgba(20,184,166,0) 70%)}
+.hero-side-rail{display:none}
+@media(min-width:1500px){
+ .home-modern .rides-hero{padding-left:clamp(160px,11.2vw,190px);padding-right:clamp(160px,11.2vw,190px);gap:clamp(34px,3vw,52px);grid-template-columns:minmax(0,1fr) minmax(0,1.04fr)}
+ .hero-side-rail{position:absolute;top:50%;display:flex;flex-direction:column;align-items:flex-start;gap:9px;width:132px;transform:translateY(-50%);z-index:2;color:#28435e}
+ .hero-side-left{left:28px}.hero-side-right{right:28px}
+ .hero-side-rail strong{font-size:12px;line-height:1.35;font-weight:850;letter-spacing:-.01em}
+ .hero-side-rail small{font-size:10px;line-height:1.55;color:#657b91}
+ .hero-side-orbit{display:grid;place-items:center;width:42px;height:42px;margin-bottom:5px;border-radius:14px;background:linear-gradient(135deg,#d8fff0,#dceaff);color:#078c79;font-size:22px;font-weight:900;box-shadow:0 8px 24px rgba(23,105,126,.12)}
+ .hero-side-divider{width:100%;height:1px;margin:7px 0;background:linear-gradient(90deg,#b8e8dd,transparent)}
+ .hero-side-route{display:flex;align-items:center;gap:7px;width:100%;height:48px;margin-bottom:4px;color:#128f86}
+ .hero-side-route i{display:block;width:13px;height:13px;border:3px solid #19a88c;border-radius:50%;background:#fff}
+ .hero-side-route b{display:grid;place-items:center;width:54px;height:38px;border-radius:13px;background:linear-gradient(135deg,#e4f5ff,#d9fff1);font-size:22px;box-shadow:0 8px 20px rgba(23,105,126,.12)}
+ .hero-side-chip{display:inline-flex;margin-top:8px;padding:8px 10px;border:1px solid #ccece5;border-radius:999px;background:rgba(255,255,255,.7);color:#087f79;font-size:9px;font-weight:850;white-space:nowrap}
+}
+@media(max-width:1499px){.home-modern .rides-hero{width:calc(100% - 32px);max-width:1440px}}
+@media(max-width:900px){.home-modern .rides-hero{width:100%}}
+@media(max-width:640px){.home-modern .rides-hero{width:100%;overflow:visible}}

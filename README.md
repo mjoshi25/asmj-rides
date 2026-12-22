@@ -188,3 +188,8 @@ The landing page now includes a lightweight, self-contained animated journey sto
 The landing page uses the modern indigo/blue, cyan, teal and coral colour theme, with the compact responsive header and existing vehicle-search, Google Maps/Places, current-location, coupon and booking flows retained. The canonical project documentation is maintained in this `README.md`; this release does not create a separate change-log or additional README file.
 
 **Verification note:** source-level markup and CSS checks can confirm the new section is present, but a Maven build, browser/device visual test and production Render deployment must still be completed before treating the release as fully verified.
+
+
+## Landing page wide-screen layout update
+
+The landing-page hero now uses more of the available desktop width instead of leaving oversized empty side margins. On wide screens, compact side highlights call out verified partners, clearer fare estimates and journey planning. These are supporting visual cues only; the existing search form, route preview, coupon flow and booking endpoints are unchanged. The side highlights are hidden below desktop-wide breakpoints so tablet and mobile layouts retain a clean single-column flow without horizontal scrolling or overlap. The existing animated customer journey section is retained.

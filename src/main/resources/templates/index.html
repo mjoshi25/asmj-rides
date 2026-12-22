@@ -13,6 +13,17 @@
 <nav class="site-nav" id="home-main-navigation" aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="#festive-offers">Festive offers</a><a href="/support">Help &amp; support</a><span sec:authorize="isAnonymous()"><a class="home-login-link" href="/login">Login to your account</a><a class="btn home-register-link" href="/register">Create account</a></span><span sec:authorize="isAuthenticated()"><a href="/dashboard">Dashboard</a><a href="/rentals/my-bookings">My bookings</a><form method="post" action="/logout" class="header-logout-form"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button type="submit" class="header-logout-button">Sign out</button></form></span></nav></header>
 <main>
 <section class="rides-hero">
+ <aside class="hero-side-rail hero-side-left" aria-label="Travel with confidence">
+  <span class="hero-side-orbit" aria-hidden="true">✓</span>
+  <strong>Verified partners</strong><small>Local owners and trusted fleets</small>
+  <span class="hero-side-divider"></span>
+  <strong>Clear fare estimates</strong><small>Know the estimate before you request</small>
+ </aside>
+ <aside class="hero-side-rail hero-side-right" aria-label="Your journey at a glance">
+  <span class="hero-side-route" aria-hidden="true"><i></i><b>🚘</b><i></i></span>
+  <strong>Made for your journey</strong><small>From a quick city ride to a longer getaway</small>
+  <span class="hero-side-chip">Your road. Your plans.</span>
+ </aside>
  <div class="rides-hero-copy"><span class="hero-kicker"><i></i> YOUR JOURNEY, MADE SIMPLE</span><h1>Find the right ride.<br><em>Go a little further.</em></h1><p>Explore verified vehicles from trusted local owners and fleet partners. Search pickup and destination locations anywhere in India, compare available vehicles and plan your journey with confidence.</p>
   <div class="hero-proof"><span>✓ Verified vehicle partners</span><span>✓ Clear fare estimates</span><span>✓ With-driver rentals</span></div>
   <div class="hero-account-actions"><a class="btn hero-create-account" href="/register">Create your free account <span>→</span></a><a class="hero-login-link" href="/login">Already registered? Login</a></div>
