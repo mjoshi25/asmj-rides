@@ -4,6 +4,7 @@ import in.asmj.ride.model.RentalVoucher;
 import in.asmj.ride.model.UserAccount;
 import in.asmj.ride.model.Vehicle;
 import in.asmj.ride.repo.RentalVoucherRepository;
+import in.asmj.ride.repo.AgentVehicleAuthorizationRepository;
 import in.asmj.ride.repo.UserAccountRepository;
 import in.asmj.ride.repo.VehicleRepository;
 import in.asmj.ride.service.RideNotificationService;
@@ -23,10 +24,11 @@ public class AdminFestiveCouponController {
     private final UserAccountRepository users;
     private final VehicleRepository vehicles;
     private final RideNotificationService notifications;
+    private final AgentVehicleAuthorizationRepository authorizations;
 
     public AdminFestiveCouponController(RentalVoucherRepository vouchers, UserAccountRepository users,
-            VehicleRepository vehicles, RideNotificationService notifications) {
-        this.vouchers=vouchers; this.users=users; this.vehicles=vehicles; this.notifications=notifications;
+            VehicleRepository vehicles, RideNotificationService notifications, AgentVehicleAuthorizationRepository authorizations) {
+        this.vouchers=vouchers; this.users=users; this.vehicles=vehicles; this.notifications=notifications; this.authorizations=authorizations;
     }
 
     private UserAccount admin(Authentication auth) {
@@ -108,12 +110,19 @@ public class AdminFestiveCouponController {
                 .filter(v -> "APPROVED".equals(v.getStatus()) && "ACTIVE".equals(v.getOperationalStatus())).toList();
         LinkedHashSet<String> invitees=new LinkedHashSet<>();
         List<String> vehicleIds=new ArrayList<>();
+        Set<String> eligibleVehicleIds=new HashSet<>();
         for (Vehicle v:eligibleVehicles) {
             vehicleIds.add(v.getId());
+            eligibleVehicleIds.add(v.getId());
             if (v.getOwnerId()!=null && !v.getOwnerId().isBlank()) invitees.add(v.getOwnerId());
             if (v.getManagingAgentId()!=null && !v.getManagingAgentId().isBlank()) invitees.add(v.getManagingAgentId());
             if (v.getAssignedDriverId()!=null && !v.getAssignedDriverId().isBlank()) invitees.add(v.getAssignedDriverId());
         }
+        // Include every travel agent with explicitly approved access to an eligible vehicle.
+        authorizations.findAll().stream()
+                .filter(a -> "APPROVED".equalsIgnoreCase(a.getStatus()))
+                .filter(a -> a.getVehicleId()!=null && eligibleVehicleIds.contains(a.getVehicleId()))
+                .map(a -> a.getAgentId()).filter(id -> id!=null && !id.isBlank()).forEach(invitees::add);
         Map<String,String> responses=new HashMap<>();
         List<String> approvedInvitees=users.findAll().stream()
                 .filter(u -> invitees.contains(u.getId()) && "APPROVED".equals(u.getStatus()))

@@ -1,0 +1,44 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vehicle associations · ASMJ Rides</title>
+<link rel="stylesheet" href="/css/app.css?v=vehicle-associations-menu-fix-20261222">
+</head>
+<body class="page-admin-vehicle-associations">
+<header th:replace="~{fragments/navigation :: authenticatedHeader('VEHICLE ASSOCIATIONS')}"></header>
+<main class="vehicle-associations-page">
+  <section class="vehicle-associations-hero">
+    <div><p class="admin-eyebrow">FLEET VISIBILITY</p><h1>Vehicle association dashboard</h1><p>See each registered vehicle, its fleet owner, assigned driver, travel agent access and accepted festive coupons.</p></div>
+    <a class="btn secondary" href="/admin">Back to admin</a>
+  </section>
+  <section class="vehicle-association-stats">
+    <article><span>Registered vehicles</span><strong th:text="${totalVehicles}">0</strong></article>
+    <article><span>Approved vehicles</span><strong th:text="${approvedVehicles}">0</strong></article>
+    <article><span>Vehicles with driver</span><strong th:text="${linkedDrivers}">0</strong></article>
+    <article><span>Vehicles with agent access</span><strong th:text="${linkedAgents}">0</strong></article>
+  </section>
+  <section class="vehicle-association-list">
+    <article class="vehicle-association-card" th:each="row : ${vehicleRows}">
+      <div class="vehicle-association-heading">
+        <div><span class="vehicle-association-kicker" th:text="${row.vehicle.category}">CAR</span><h2 th:text="${row.vehicle.model}">Vehicle model</h2><p th:text="${row.vehicle.registrationNumber}">Registration</p></div>
+        <div class="vehicle-status-pills"><span th:text="${row.vehicle.status}">APPROVED</span><span th:text="${row.vehicle.operationalStatus}">ACTIVE</span></div>
+      </div>
+      <div class="vehicle-association-people">
+        <section><span>FLEET OWNER</span><strong th:text="${row.ownerLabel}">Owner</strong><small th:if="${row.owner != null}" th:text="${row.owner.mobile}">Mobile</small></section>
+        <section><span>ASSIGNED DRIVER</span><strong th:text="${row.driverLabel}">Driver</strong><small th:if="${row.driver != null}" th:text="${row.driver.mobile}">Mobile</small></section>
+        <section><span>TRAVEL AGENT / AUTHORIZED AGENTS</span><div th:each="agent : ${row.agentLabels}"><strong th:text="${agent}">Agent</strong></div></section>
+      </div>
+      <div class="vehicle-coupon-applicability">
+        <div><span>COUPON CODES APPLICABLE TO THIS VEHICLE</span><small>Only active campaigns accepted by an associated owner, driver or authorized agent are shown.</small></div>
+        <div class="vehicle-coupon-list" th:if="${!#lists.isEmpty(row.coupons)}">
+          <span class="vehicle-coupon-chip" th:each="coupon : ${row.coupons}"><strong th:text="${coupon.code}">CODE</strong><small th:text="${coupon.discount}">5% off</small><small th:text="${coupon.title}">Campaign</small></span>
+        </div>
+        <p class="vehicle-no-coupon" th:if="${#lists.isEmpty(row.coupons)}">No accepted active coupon currently applies.</p>
+      </div>
+    </article>
+    <div class="vehicle-association-empty" th:if="${#lists.isEmpty(vehicleRows)}">No registered vehicles found.</div>
+  </section>
+</main>
+<script src="/js/app-ui.js?v=vehicle-associations-menu-fix-20261222" defer></script>
+</body></html>
