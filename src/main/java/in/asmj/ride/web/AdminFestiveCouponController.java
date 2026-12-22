@@ -52,9 +52,7 @@ public class AdminFestiveCouponController {
         Map<String, Vehicle> vehicleCache = new HashMap<>();
         for (RentalVoucher campaign : campaigns) {
             List<Map<String, Object>> rows = new ArrayList<>();
-            List<Vehicle> campaignVehicles = campaign.getVehicleIds() == null ? List.of() : campaign.getVehicleIds().stream()
-                    .filter(Objects::nonNull).map(id -> vehicleCache.computeIfAbsent(id, key -> vehicles.findById(key).orElse(null)))
-                    .filter(Objects::nonNull).toList();
+            List<Vehicle> campaignVehicles = vehicles.findAll();
             for (String inviteeId : campaign.getInvitedProviderIds()) {
                 UserAccount invitee = userCache.computeIfAbsent(inviteeId, key -> users.findById(key).orElse(null));
                 Map<String, Object> row = new LinkedHashMap<>();
@@ -109,10 +107,8 @@ public class AdminFestiveCouponController {
         List<Vehicle> eligibleVehicles=vehicles.findAll().stream()
                 .filter(v -> "APPROVED".equals(v.getStatus()) && "ACTIVE".equals(v.getOperationalStatus())).toList();
         LinkedHashSet<String> invitees=new LinkedHashSet<>();
-        List<String> vehicleIds=new ArrayList<>();
         Set<String> eligibleVehicleIds=new HashSet<>();
         for (Vehicle v:eligibleVehicles) {
-            vehicleIds.add(v.getId());
             eligibleVehicleIds.add(v.getId());
             if (v.getOwnerId()!=null && !v.getOwnerId().isBlank()) invitees.add(v.getOwnerId());
             if (v.getManagingAgentId()!=null && !v.getManagingAgentId().isBlank()) invitees.add(v.getManagingAgentId());
@@ -138,7 +134,7 @@ public class AdminFestiveCouponController {
         campaign.setDiscountType(discountType); campaign.setDiscountValue(discountValue);
         campaign.setMinimumBookingAmount(minimumBookingAmount); campaign.setMaximumDiscountAmount(maximumDiscountAmount);
         campaign.setMaximumUses(maximumUses); campaign.setMaximumUsesPerCustomer(maximumUsesPerCustomer);
-        campaign.setStartsAt(start); campaign.setExpiresAt(end); campaign.setVehicleIds(vehicleIds);
+        campaign.setStartsAt(start); campaign.setExpiresAt(end); campaign.setVehicleIds(new ArrayList<>());
         campaign.setInvitedProviderIds(approvedInvitees); campaign.setProviderResponses(responses);
         vouchers.save(campaign);
 

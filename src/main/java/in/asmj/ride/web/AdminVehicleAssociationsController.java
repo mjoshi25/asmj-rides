@@ -81,7 +81,8 @@ public class AdminVehicleAssociationsController {
             for (UserAccount agent : vehicleAgents) participantIds.add(agent.getId());
             List<Map<String, Object>> applicableCoupons = new ArrayList<>();
             for (RentalVoucher campaign : campaigns) {
-                if (campaign.getVehicleIds() == null || !campaign.getVehicleIds().contains(vehicle.getId())) continue;
+                // Admin campaigns are provider-consent based, not tied to a frozen vehicle-ID snapshot.
+                // This keeps existing accepted campaigns valid when a vehicle record is re-saved or associations change.
                 List<String> acceptedBy = participantIds.stream()
                         .filter(id -> "ACCEPTED".equalsIgnoreCase(campaign.getProviderResponse(id))).toList();
                 if (acceptedBy.isEmpty()) continue;

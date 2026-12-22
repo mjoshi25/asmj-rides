@@ -33,7 +33,7 @@ public class RentalMarketplaceController {
   Instant now=Instant.now();
   if(x==null||customer==null||!"ACTIVE".equals(x.getStatus())||x.getStartsAt()==null||x.getExpiresAt()==null
       ||now.isBefore(x.getStartsAt())||now.isAfter(x.getExpiresAt())||x.getRedeemedCount()>=x.getMaximumUses())return false;
-  if(!x.getVehicleIds().isEmpty()&&!x.getVehicleIds().contains(v.getId()))return false;
+  if(!x.isAdminCampaign()&&!x.getVehicleIds().isEmpty()&&!x.getVehicleIds().contains(v.getId()))return false;
   if(x.isAdminCampaign()){
    if(!acceptedProviderForVehicle(x,v))return false;
   }else if(!Objects.equals(x.getProviderId(),v.getOwnerId())&&!Objects.equals(x.getProviderId(),v.getManagingAgentId()))return false;
@@ -50,7 +50,7 @@ public class RentalMarketplaceController {
   Instant now=Instant.now();
   if(x==null||!"ACTIVE".equals(x.getStatus())||x.getStartsAt()==null||x.getExpiresAt()==null
       ||now.isBefore(x.getStartsAt())||now.isAfter(x.getExpiresAt())||x.getRedeemedCount()>=x.getMaximumUses())return false;
-  if(!x.getVehicleIds().isEmpty()&&!x.getVehicleIds().contains(v.getId()))return false;
+  if(!x.isAdminCampaign()&&!x.getVehicleIds().isEmpty()&&!x.getVehicleIds().contains(v.getId()))return false;
   if(x.isAdminCampaign())return acceptedProviderForVehicle(x,v);
   return Objects.equals(x.getProviderId(),v.getOwnerId())||Objects.equals(x.getProviderId(),v.getManagingAgentId());
  }
@@ -126,7 +126,7 @@ public class RentalMarketplaceController {
   m.addAttribute("vehicleCoupons",byVehicle);
  }
  private boolean couponAcceptedForVehicle(RentalVoucher x,Vehicle v){
-  if(!x.getVehicleIds().isEmpty()&&!x.getVehicleIds().contains(v.getId()))return false;
+  if(!x.isAdminCampaign()&&!x.getVehicleIds().isEmpty()&&!x.getVehicleIds().contains(v.getId()))return false;
   if(x.isAdminCampaign())return acceptedProviderForVehicle(x,v);
   return Objects.equals(x.getProviderId(),v.getOwnerId())||Objects.equals(x.getProviderId(),v.getManagingAgentId());
  }
