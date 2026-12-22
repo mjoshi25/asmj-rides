@@ -313,20 +313,48 @@
           currentLocationButton.disabled = true;
           currentLocationButton.textContent = "Finding your location…";
           setStatus(pickupStatus, "Waiting for location permission…", false);
-          navigator.geolocation.getCurrentPosition(position => {
+          navigator.geolocation.getCurrentPosition(async position => {
             const point = new google.maps.LatLng(position.coords.latitude, position.coords.longitude);
-            const geocoder = new google.maps.Geocoder();
-            geocoder.geocode({ location: point }, async (results, status) => {
-              currentLocationButton.disabled = false;
-              currentLocationButton.textContent = "◎ Use current location";
-              if (status !== "OK" || !results || !results.length) {
-                setStatus(pickupStatus, "Could not identify this location. Please search for your pickup address.", true);
-                return;
+            currentLocationButton.textContent = "Finding your location…";
+            try {
+              // Prefer reverse geocoding. If the existing browser key does not have
+              // Geocoding API enabled, fall back to Places API (New), already used
+              // by autocomplete. No additional API key is introduced.
+              let result = null;
+              let geocoderStatus = "UNKNOWN_ERROR";
+              try {
+                const geocoder = new google.maps.Geocoder();
+                const reverse = await new Promise(resolve => geocoder.geocode({ location: point }, (results, status) => resolve({ results, status })));
+                geocoderStatus = reverse.status || geocoderStatus;
+                if (reverse.status === "OK" && reverse.results && reverse.results.length) result = reverse.results[0];
+              } catch (reverseError) {
+                console.warn("ASMJ reverse geocoding unavailable; trying Places nearby search", reverseError);
               }
-              const result = results[0];
-              let locationRecord;
-              try { locationRecord = await resolveIndiaLocation({ address_components: result.address_components, formatted_address: result.formatted_address }); }
-              catch (error) { setStatus(pickupStatus, error.message || "Could not register this Indian location.", true); return; }
+              if (!result && google.maps.places.Place && typeof google.maps.places.Place.searchNearby === "function") {
+                const nearby = await google.maps.places.Place.searchNearby({
+                  fields: ["displayName", "formattedAddress", "location", "addressComponents"],
+                  locationRestriction: { center: point, radius: 500 },
+                  maxResultCount: 10
+                });
+                const candidates = (nearby.places || []).map(place => ({
+                  address_components: normalizedComponents(place),
+                  formatted_address: place.formattedAddress || place.displayName?.text || "",
+                  place_id: place.id || ""
+                }));
+                result = candidates.find(candidate => {
+                  const parts = normalizedComponents(candidate);
+                  return parts.some(c => c.types.includes("administrative_area_level_1")) &&
+                    parts.some(c => c.types.some(t => ["locality", "postal_town", "administrative_area_level_2", "administrative_area_level_3", "sublocality_level_1"].includes(t)));
+                }) || null;
+              }
+              if (!result) {
+                const detail = geocoderStatus === "REQUEST_DENIED" ? "Google Geocoding is not enabled for the existing Maps key. Enable it for that same key, or search for your pickup address manually." :
+                  geocoderStatus === "OVER_QUERY_LIMIT" ? "Google location lookup is temporarily rate-limited. Please retry or search manually." :
+                  "Google could not identify an address near your GPS position. Search for your pickup address manually.";
+                throw new Error(detail);
+              }
+              const components = result.address_components || [];
+              const locationRecord = await resolveIndiaLocation({ address_components: components, formatted_address: result.formatted_address });
               const formattedAddress = result.formatted_address || (position.coords.latitude.toFixed(5) + ", " + position.coords.longitude.toFixed(5));
               pickup.value = formattedAddress;
               pickupCity.value = locationRecord.id;
@@ -335,7 +363,13 @@
               selected.pickup = { location: point, formattedAddress, placeId: result.place_id || "" };
               setStatus(pickupStatus, "Current location selected · " + locationRecord.city + ", " + locationRecord.state + ". You can edit the address if needed.", false);
               updateRoute();
-            });
+            } catch (error) {
+              console.error("ASMJ current-location address lookup failed", error);
+              setStatus(pickupStatus, error.message || "Could not identify this location. Please search for your pickup address.", true);
+            } finally {
+              currentLocationButton.disabled = false;
+              currentLocationButton.textContent = "◎ Use current location";
+            }
           }, error => {
             currentLocationButton.disabled = false;
             currentLocationButton.textContent = "◎ Use current location";
