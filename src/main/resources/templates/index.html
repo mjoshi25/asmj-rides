@@ -5,7 +5,7 @@
 <title>ASMJ Rides | Find your ride, your way</title>
 <meta name="description" content="Discover available vehicles, compare rental options and plan your next journey with ASMJ Rides.">
 <meta name="theme-color" content="#10243c"><link rel="icon" type="image/svg+xml" href="/images/asmj-ride-mark.svg">
-<link rel="stylesheet" href="/css/app.css?v=places-search-server-routes-20261222">
+<link rel="stylesheet" href="/css/app.css?v=current-location-layout-fix-20261222">
 </head>
 <body class="page-home home-modern">
 <header class="home-nav-header"><a class="header-brand" href="/" aria-label="ASMJ Rides home"><img src="/images/asmj-ride-mark.svg" alt="" class="header-brand-mark"><span>ASMJ <strong>Rides</strong></span></a>
@@ -29,7 +29,7 @@
    <datalist id="homeServiceCities"><option th:each="c:${serviceCities}" th:value="${c.city+', '+c.state}" th:attr="data-city-id=${c.id},data-city=${c.city},data-district=${c.district},data-state=${c.state}"></option></datalist>
    <div class="simple-search-grid">
     <label class="pickup-location-field"><span class="location-field-heading"><span class="field-label">PICKUP LOCATION</span><button class="current-location-btn" type="button" id="homeUseCurrentLocationInline">◎ Use current location</button></span><input type="text" id="homePickupLocation" name="pickupAddress" placeholder="Search pickup place, area or landmark" autocomplete="off" required><small class="places-status" id="homePickupStatus">Choose a Google suggestion or use your current location.</small></label>
-    <label><span class="field-label">DROP LOCATION</span><input type="text" id="homeDropLocation" name="dropAddress" placeholder="Search destination place, area or landmark" autocomplete="off" required><small class="places-status" id="homeDropStatus">Choose a Google suggestion.</small>
+    <label class="drop-location-field"><span class="location-field-heading"><span class="field-label">DROP LOCATION</span><span class="location-heading-spacer" aria-hidden="true"></span></span><input type="text" id="homeDropLocation" name="dropAddress" placeholder="Search destination place, area or landmark" autocomplete="off" required><small class="places-status" id="homeDropStatus">Choose a Google suggestion.</small>
    </label><input type="hidden" name="pickupLat" id="homePickupLat"><input type="hidden" name="pickupLng" id="homePickupLng"><input type="hidden" name="dropLat" id="homeDropLat"><input type="hidden" name="dropLng" id="homeDropLng">
     <label><span class="field-label">PICKUP DATE</span><input type="date" id="homePickupDate" required></label>
     <label><span class="field-label">PICKUP TIME</span><input type="time" id="homePickupTime" required></label>
@@ -58,7 +58,7 @@
 </main>
 <footer class="site-footer"><div class="footer-inner"><a class="footer-brand" href="/"><img class="brand-logo brand-logo-light" src="/images/asmj-ride-logo-white.svg" alt="ASMJ Rides"></a><p>Move comfortably. Travel confidently.</p><div class="footer-links"><a href="/">Home</a><a href="#how-it-works">How it works</a><a href="/support">Support</a><a href="/login">Sign in</a><a href="/register">Create account</a></div><small>© 2026 ASMJ Rides. All rights reserved.</small></div></footer>
 
-<script src="/js/places-search.js?v=places-search-server-routes-20261222" defer></script>
+<script src="/js/places-search.js?v=current-location-layout-fix-20261222" defer></script>
 <script th:if="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}" th:src="|https://maps.googleapis.com/maps/api/js?key=${googleMapsBrowserKey}&amp;libraries=places,geometry&amp;callback=initAsmjPlacesSearch&amp;v=weekly|" defer></script>
 <script th:unless="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}">document.querySelectorAll(".places-route-preview").forEach(e=>{const status=e.querySelector(".places-route-heading span");if(status)status.textContent="Google Maps browser key is not configured in Render.";const map=e.querySelector(".places-route-map");if(map)map.textContent="Configure GOOGLE_MAPS_BROWSER_KEY to enable Google location suggestions and route preview.";});</script>
 <script src="/js/app-ui.js?v=asmj-rides-route-search-20261221" defer></script>

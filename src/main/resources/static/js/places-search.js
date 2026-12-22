@@ -169,6 +169,26 @@
           });
       }
 
+      async function resolveIndiaLocation(place) {
+        const components = normalizedComponents(place);
+        const get = (...types) => {
+          const found = components.find(c => types.some(t => c.types.includes(t)));
+          return found ? found.long_name : "";
+        };
+        const city = get("locality", "postal_town", "administrative_area_level_3", "sublocality_level_1");
+        const district = get("administrative_area_level_2") || city;
+        const state = get("administrative_area_level_1");
+        const pinCode = get("postal_code");
+        if (!city || !state) throw new Error("Google did not return a city and state for this location. Choose a more specific result.");
+        const csrf = form.querySelector('input[name="_csrf"]')?.value || "";
+        const response = await fetch("/locations/resolve", {
+          method: "POST", headers: { "Content-Type": "application/json", ...(csrf ? { "X-CSRF-TOKEN": csrf } : {}) },
+          body: JSON.stringify({ city, district, state, pinCode })
+        });
+        if (!response.ok) throw new Error("Could not register this Indian location. Please retry.");
+        return response.json();
+      }
+
       function bindPlaceSearch(input, side) {
         const isPickup = side === "pickup";
         const cityInput = isPickup ? pickupCity : dropCity;
@@ -199,25 +219,6 @@
           updateRoute();
         }
 
-        async function resolveIndiaLocation(place) {
-          const components = normalizedComponents(place);
-          const get = (...types) => {
-            const found = components.find(c => types.some(t => c.types.includes(t)));
-            return found ? found.long_name : "";
-          };
-          const city = get("locality", "postal_town", "administrative_area_level_3", "sublocality_level_1");
-          const district = get("administrative_area_level_2") || city;
-          const state = get("administrative_area_level_1");
-          const pinCode = get("postal_code");
-          if (!city || !state) throw new Error("Google did not return a city and state for this location. Choose a more specific result.");
-          const csrf = form.querySelector('input[name="_csrf"]')?.value || "";
-          const response = await fetch("/locations/resolve", {
-            method: "POST", headers: { "Content-Type": "application/json", ...(csrf ? { "X-CSRF-TOKEN": csrf } : {}) },
-            body: JSON.stringify({ city, district, state, pinCode })
-          });
-          if (!response.ok) throw new Error("Could not register this Indian location. Please retry.");
-          return response.json();
-        }
 
         async function choosePrediction(prediction) {
           hideSuggestions();

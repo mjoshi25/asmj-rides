@@ -1030,3 +1030,21 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
 .home-modern .places-search-form .current-location-btn:hover{background:#e2f1f4;border-color:#c6e0e7}
 .home-modern .simple-search-grid .places-status{min-height:32px;margin-top:0}
 @media(max-width:640px){.home-modern .location-field-heading{align-items:center}.home-modern .places-search-form .current-location-btn{width:auto;min-height:30px}.home-modern .simple-search-grid .places-status{min-height:0}}
+
+/* Current-location reliability and responsive landing search alignment */
+.home-modern .search-card-heading{gap:12px;align-items:flex-start}
+.home-modern .search-card-heading>div{flex:1 1 auto;min-width:0}
+.home-modern .search-card-heading h2{max-width:calc(100% - 4px);overflow-wrap:anywhere}
+.home-modern .search-card-icon{flex:0 0 48px;margin-top:2px}
+.home-modern .simple-search-grid>.pickup-location-field,.home-modern .simple-search-grid>.drop-location-field{align-self:start;min-width:0}
+.home-modern .simple-search-grid .location-field-heading{min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.home-modern .simple-search-grid .location-heading-spacer{display:block;width:1px;height:27px;flex:0 0 1px}
+.home-modern .simple-search-grid .current-location-btn{flex:0 0 auto}
+.home-modern .simple-search-grid input{box-sizing:border-box;min-width:0}
+@media(max-width:640px){
+ .home-modern .search-card-heading h2{font-size:clamp(1.2rem,5.1vw,1.5rem);line-height:1.22;max-width:100%}
+ .home-modern .search-card-icon{flex-basis:44px;width:44px;height:44px}
+ .home-modern .simple-search-grid .location-field-heading{min-height:36px;flex-wrap:nowrap}
+ .home-modern .simple-search-grid .field-label{font-size:.64rem;letter-spacing:.08em}
+ .home-modern .simple-search-grid .current-location-btn{max-width:62%;white-space:nowrap;font-size:10px}
+}
