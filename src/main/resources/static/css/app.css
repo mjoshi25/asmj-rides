@@ -998,3 +998,8 @@ tbody tr:nth-child(even){background:#fbfcfe}tbody tr:hover{background:#f3faf8}td
 .coupon-how-card li span{color:#65798b;font-size:.84rem;line-height:1.55}
 .coupon-terms-note{margin:18px 0 0;padding-top:13px;border-top:1px solid #e5edf1;color:#77899a;font-size:.76rem;line-height:1.55}
 @media(max-width:760px){.home-coupon-section{grid-template-columns:1fr;margin:38px auto 24px;padding:0 18px;gap:12px}.coupon-section-copy{padding:8px 2px}.coupon-how-card{padding:20px}.hero-account-actions{align-items:stretch;flex-direction:column;gap:7px}.hero-account-actions .hero-create-account{width:100%}.hero-account-actions .hero-login-link{text-align:center}}
+
+/* Optional current-location pickup action */
+.places-search-form .current-location-btn{justify-self:start;min-height:36px;margin-top:2px;padding:8px 13px;border-radius:10px;font-size:11px}
+.places-search-form .current-location-btn:disabled{opacity:.65;cursor:wait;transform:none}
+@media(max-width:640px){.places-search-form .current-location-btn{width:100%;min-height:42px}}

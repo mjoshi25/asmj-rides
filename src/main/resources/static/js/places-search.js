@@ -61,6 +61,7 @@
       const mapElement = el(d.map), routeStatus = el(d.routeStatus);
       const distanceEl = el(d.distance), durationEl = el(d.duration);
       const pickupStatus = el(d.pickupStatus), dropStatus = el(d.dropStatus);
+      const currentLocationButton = el(d.pickupCurrentLocation);
       const options = Array.from(document.querySelectorAll("#" + d.cityOptions + " option"));
       if (!pickup || !drop || !pickupCity || !dropCity || !mapElement) return;
 
@@ -273,6 +274,53 @@
 
       bindPlaceSearch(pickup, "pickup");
       bindPlaceSearch(drop, "drop");
+
+      if (currentLocationButton) {
+        currentLocationButton.addEventListener("click", () => {
+          if (!navigator.geolocation) {
+            setStatus(pickupStatus, "Current location is not supported by this browser. Search for your pickup address instead.", true);
+            return;
+          }
+          currentLocationButton.disabled = true;
+          currentLocationButton.textContent = "Finding your location…";
+          setStatus(pickupStatus, "Waiting for location permission…", false);
+          navigator.geolocation.getCurrentPosition(position => {
+            const point = new google.maps.LatLng(position.coords.latitude, position.coords.longitude);
+            const geocoder = new google.maps.Geocoder();
+            geocoder.geocode({ location: point }, (results, status) => {
+              currentLocationButton.disabled = false;
+              currentLocationButton.textContent = "◎ Use current location";
+              if (status !== "OK" || !results || !results.length) {
+                setStatus(pickupStatus, "Could not identify this location. Please search for your pickup address.", true);
+                return;
+              }
+              const result = results.find(item => cityMatch(item, options)) || results[0];
+              const serviceCity = cityMatch(result, options);
+              if (!serviceCity) {
+                setStatus(pickupStatus, "Your current location is outside configured ASMJ Rides service cities. Search for a supported pickup location.", true);
+                return;
+              }
+              const formattedAddress = result.formatted_address || (position.coords.latitude.toFixed(5) + ", " + position.coords.longitude.toFixed(5));
+              pickup.value = formattedAddress;
+              pickupCity.value = serviceCity.dataset.cityId || "";
+              if (pickupLat) pickupLat.value = position.coords.latitude;
+              if (pickupLng) pickupLng.value = position.coords.longitude;
+              selected.pickup = { location: point, formattedAddress, placeId: result.place_id || "" };
+              setStatus(pickupStatus, "Current location selected · " + (serviceCity.dataset.city || serviceCity.value) + " service area. You can edit the address if needed.", false);
+              updateRoute();
+            });
+          }, error => {
+            currentLocationButton.disabled = false;
+            currentLocationButton.textContent = "◎ Use current location";
+            const message = error.code === error.PERMISSION_DENIED
+              ? "Location permission was denied. Allow location access in your browser or enter the pickup address manually."
+              : error.code === error.TIMEOUT
+                ? "Location request timed out. Please retry or enter the pickup address manually."
+                : "Unable to get your location. Check device location settings or enter the pickup address manually.";
+            setStatus(pickupStatus, message, true);
+          }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+        });
+      }
 
       form.addEventListener("submit", event => {
         if (!selected.pickup || !selected.drop || !pickupCity.value || !dropCity.value) {
