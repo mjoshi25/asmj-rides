@@ -46,7 +46,7 @@ if ("SUSPENDED".equals(user.getStatus())) {
             .requestMatchers("/fleet","/fleet/**").hasRole("FLEET_OWNER")
             .requestMatchers("/admin/rides/**","/admin/operations/**","/admin/payments/**").hasRole("ADMIN")
             .requestMatchers("/driver","/driver/**").hasAnyRole("DRIVER","FLEET_OWNER")
-            .requestMatchers("/rentals/search","/rentals/book","/rentals/my-bookings").hasRole("CUSTOMER")
+            .requestMatchers("/rentals/search","/rentals/book","/rentals/my-bookings","/rentals/resume-search").hasRole("CUSTOMER")
             .requestMatchers("/rentals/provider","/rentals/*/accept","/rentals/*/reject","/rentals/*/driver/reassign","/rentals/*/self-drive/complete","/rentals/*/payment/verify").hasAnyRole("FLEET_OWNER","TRAVEL_AGENT")
             .requestMatchers("/rentals/driver","/rentals/*/driver/respond","/rentals/*/journey/**").hasRole("DRIVER")
             .requestMatchers("/rentals/*/payment/report","/rentals/*/review","/rentals/*/cancel").hasRole("CUSTOMER")
@@ -57,7 +57,7 @@ if ("SUSPENDED".equals(user.getStatus())) {
             .requestMatchers("/payments","/payments/**").hasAnyRole("CUSTOMER","DRIVER","FLEET_OWNER","ADMIN")
             .requestMatchers("/support","/support/**","/rides/*/review","/rides/*/sos","/rides/*/complaint").hasAnyRole("CUSTOMER","DRIVER","FLEET_OWNER","TRAVEL_AGENT","ADMIN")
             .anyRequest().authenticated())
-            .formLogin(form->form.loginPage("/login").defaultSuccessUrl("/dashboard",true).failureUrl("/login?error").permitAll())
+            .formLogin(form->form.loginPage("/login").defaultSuccessUrl("/dashboard",false).failureUrl("/login?error").permitAll())
             .exceptionHandling(ex->ex.accessDeniedPage("/access-denied"))
             .sessionManagement(session->session.sessionFixation(fixation->fixation.migrateSession()))
             .logout(logout->logout.logoutSuccessUrl("/").permitAll());

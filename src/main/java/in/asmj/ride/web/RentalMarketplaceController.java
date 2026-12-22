@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
+import jakarta.servlet.http.HttpSession;
 import java.time.*;import java.util.*;
 
 @Controller
@@ -34,7 +35,17 @@ public class RentalMarketplaceController {
  private void addRouteKeyMaps(Model m,List<Vehicle> found,String pickupKey,String dropKey){Map<String,String> p=new HashMap<>(),d=new HashMap<>();for(Vehicle v:found){p.put(v.getId(),pickupKey);d.put(v.getId(),dropKey);}m.addAttribute("pickupKeys",p);m.addAttribute("dropKeys",d);}
  private void addRentalEstimate(Model m,String pickupKey,String dropKey,String journey){try{String fromId=pickupKey.split("::",2)[0],toId=dropKey.split("::",2)[0];ServiceCity from=cities.findById(fromId).orElse(null),to=cities.findById(toId).orElse(null);if(from==null||to==null)return;var estimate=googleRoutes.estimate(from.getCity()+", "+from.getState()+", India",to.getCity()+", "+to.getState()+", India");if(estimate.isPresent()){double km=estimate.get().distanceKm()*("ROUND_TRIP".equals(journey)?2:1);m.addAttribute("estimatedDistanceKm",km);m.addAttribute("estimatedFare",rentalFares.estimate(km));m.addAttribute("routeDurationMinutes",estimate.get().durationMinutes()*("ROUND_TRIP".equals(journey)?2:1));m.addAttribute("routeEstimateAvailable",true);}else m.addAttribute("routeEstimateAvailable",false);}catch(Exception ignored){m.addAttribute("routeEstimateAvailable",false);}}
  private String safeMapAddress(String value){if(value==null)return "";String cleaned=value.trim();return cleaned.length()>300?cleaned.substring(0,300):cleaned;}
- @PostMapping("/vehicles/search") public String publicCitySearch(@RequestParam String pickupCityId,@RequestParam String dropCityId,@RequestParam String pickupAt,@RequestParam String returnAt,@RequestParam(defaultValue="ONE_WAY") String journey,@RequestParam(defaultValue="WITH_DRIVER") String mode,@RequestParam(required=false) String pickupAddress,@RequestParam(required=false) String dropAddress,Model m){
+ @PostMapping("/vehicles/search") public String publicCitySearch(@RequestParam String pickupCityId,@RequestParam String dropCityId,@RequestParam String pickupAt,@RequestParam String returnAt,@RequestParam(defaultValue="ONE_WAY") String journey,@RequestParam(defaultValue="WITH_DRIVER") String mode,@RequestParam(required=false) String pickupAddress,@RequestParam(required=false) String dropAddress,Model m,HttpSession session){
+  // Keep the exact search context in the session so an anonymous customer can sign in
+  // and return to the same available-vehicle results instead of starting over.
+  session.setAttribute("asmjRentalSearchPickupCityId", pickupCityId);
+  session.setAttribute("asmjRentalSearchDropCityId", dropCityId);
+  session.setAttribute("asmjRentalSearchPickupAt", pickupAt);
+  session.setAttribute("asmjRentalSearchReturnAt", returnAt);
+  session.setAttribute("asmjRentalSearchJourney", journey);
+  session.setAttribute("asmjRentalSearchMode", mode);
+  session.setAttribute("asmjRentalSearchPickupAddress", safeMapAddress(pickupAddress));
+  session.setAttribute("asmjRentalSearchDropAddress", safeMapAddress(dropAddress));
   ServiceCity from=cities.findById(pickupCityId).filter(ServiceCity::isActive).orElse(null),to=cities.findById(dropCityId).filter(ServiceCity::isActive).orElse(null);
   if(from==null||to==null||!List.of("ONE_WAY","ROUND_TRIP").contains(journey)||!List.of("WITH_DRIVER","SELF_DRIVE").contains(mode))return "redirect:/?error=locations";
   LocalDateTime start,end;try{start=LocalDateTime.parse(pickupAt);end=LocalDateTime.parse(returnAt);}catch(Exception ex){return "redirect:/?error=dates";}
@@ -43,6 +54,22 @@ public class RentalMarketplaceController {
   for(Vehicle v:vehicles.findByStatus("APPROVED")){if(!"ACTIVE".equals(v.getOperationalStatus())||("WITH_DRIVER".equals(mode)?!v.isSupportsWithDriver():!v.isSupportsSelfDrive())||overlaps(v,start,end))continue;String pk=supportedKey(v,from.getId(),true),dk=supportedKey(v,to.getId(),false);if(pk==null||dk==null||!route(v,pk,dk,journey))continue;found.add(v);pickupMap.put(v.getId(),pk);dropMap.put(v.getId(),dk);}
   m.addAttribute("vehicles",found);m.addAttribute("pickupKeys",pickupMap);m.addAttribute("dropKeys",dropMap);m.addAttribute("pickupKey",from.getCity());m.addAttribute("dropKey",to.getCity());m.addAttribute("pickupAt",pickupAt);m.addAttribute("returnAt",returnAt);m.addAttribute("journey",journey);m.addAttribute("mode",mode);m.addAttribute("pickupAddress",safeMapAddress(pickupAddress));m.addAttribute("dropAddress",safeMapAddress(dropAddress));m.addAttribute("availableVouchers",List.of());
   String estimatePickup=from.getId()+"::"+(from.getPinCodes().isEmpty()?"":from.getPinCodes().get(0));String estimateDrop=to.getId()+"::"+(to.getPinCodes().isEmpty()?"":to.getPinCodes().get(0));addRentalEstimate(m,estimatePickup,estimateDrop,journey);return "rental-results";
+ }
+ @GetMapping("/rentals/resume-search") public String resumeSearch(Authentication authentication, Model model, HttpSession session, @RequestParam(required=false) String vehicleId){
+  if(authentication==null || !authentication.isAuthenticated() || !me(authentication).hasGrantedRole("CUSTOMER")) return "redirect:/login";
+  String pickupCityId=(String)session.getAttribute("asmjRentalSearchPickupCityId");
+  String dropCityId=(String)session.getAttribute("asmjRentalSearchDropCityId");
+  String pickupAt=(String)session.getAttribute("asmjRentalSearchPickupAt");
+  String returnAt=(String)session.getAttribute("asmjRentalSearchReturnAt");
+  String journey=(String)session.getAttribute("asmjRentalSearchJourney");
+  String mode=(String)session.getAttribute("asmjRentalSearchMode");
+  String pickupAddress=(String)session.getAttribute("asmjRentalSearchPickupAddress");
+  String dropAddress=(String)session.getAttribute("asmjRentalSearchDropAddress");
+  if(pickupCityId==null || dropCityId==null || pickupAt==null || returnAt==null) return "redirect:/customer?error=searchExpired";
+  model.addAttribute("resumeVehicleId", vehicleId==null?"":vehicleId);
+  return publicCitySearch(pickupCityId,dropCityId,pickupAt,returnAt,
+    journey==null?"ONE_WAY":journey,mode==null?"WITH_DRIVER":mode,
+    pickupAddress,dropAddress,model,session);
  }
  @GetMapping("/rentals/search") public String searchPage(Model m){m.addAttribute("cities",cities.findByActiveTrueOrderByCityAsc());m.addAttribute("googleMapsBrowserKey",googleMapsBrowserKey);return "rental-search";}
  @PostMapping("/rentals/search") public String search(@RequestParam String pickupCityId,@RequestParam String dropCityId,@RequestParam String pickupAt,@RequestParam String returnAt,@RequestParam(defaultValue="ONE_WAY") String journey,@RequestParam(defaultValue="WITH_DRIVER") String mode,@RequestParam(required=false) String pickupAddress,@RequestParam(required=false) String dropAddress,Model m){

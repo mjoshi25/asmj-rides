@@ -917,3 +917,6 @@ tbody tr:nth-child(even){background:#fbfcfe}tbody tr:hover{background:#f3faf8}td
 .places-search-form .places-status.is-error{color:#b5473c}
 .places-search-form .places-status.is-success{color:#087b69}
 @media(max-width:640px){.places-suggestions{max-height:230px}.places-suggestions .place-suggestion{padding:10px;font-size:.78rem}}
+
+/* Preserve visual focus on the vehicle selected before customer sign-in. */
+.rental-result-card.resume-selected-vehicle{outline:3px solid rgba(11,137,127,.42);box-shadow:0 16px 42px rgba(11,91,91,.14);scroll-margin-top:24px}
