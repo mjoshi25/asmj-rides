@@ -193,3 +193,12 @@ The landing page uses the modern indigo/blue, cyan, teal and coral colour theme,
 ## Landing page wide-screen layout update
 
 The landing-page hero now uses more of the available desktop width instead of leaving oversized empty side margins. On wide screens, compact side highlights call out verified partners, clearer fare estimates and journey planning. These are supporting visual cues only; the existing search form, route preview, coupon flow and booking endpoints are unchanged. The side highlights are hidden below desktop-wide breakpoints so tablet and mobile layouts retain a clean single-column flow without horizontal scrolling or overlap. The existing animated customer journey section is retained.
+
+
+## Site-wide visual refresh (22 December 2026)
+
+The current UI uses a shared indigo, blue and teal visual system across the landing page and authenticated portals. This refresh improves page backgrounds, panels, form controls, buttons, tables, status messages, focus states and responsive layouts while retaining the existing Thymeleaf views, routes, form names, security controls and booking workflows. The landing hero no longer uses floating side decorations that could overlap the hero copy or route map; its search form and route preview remain in the main responsive layout.
+
+The landing page retains the animated customer journey section. On smaller screens the hero and booking form stack vertically, form controls use touch-friendly sizing, dashboard statistics adapt to available width, and wide tables remain horizontally scrollable. Reduced-motion preferences are respected.
+
+This is a presentation-layer update only. No database schema, controller, API contract, fare calculation, coupon eligibility or authentication behavior is intentionally changed. Verify the complete site on desktop, tablet and mobile after deployment, including the home search, current-location selection, Google Places suggestions, route map, login/registration, customer booking, provider booking, coupon acceptance and admin dashboards.
