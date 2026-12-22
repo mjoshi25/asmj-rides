@@ -35,10 +35,7 @@ public class RentalMarketplaceController {
       ||now.isBefore(x.getStartsAt())||now.isAfter(x.getExpiresAt())||x.getRedeemedCount()>=x.getMaximumUses())return false;
   if(!x.getVehicleIds().isEmpty()&&!x.getVehicleIds().contains(v.getId()))return false;
   if(x.isAdminCampaign()){
-   boolean ownerAccepted="ACCEPTED".equals(x.getProviderResponse(v.getOwnerId()));
-   boolean agentAccepted=v.getManagingAgentId()!=null&&"ACCEPTED".equals(x.getProviderResponse(v.getManagingAgentId()));
-   boolean driverAccepted=v.getAssignedDriverId()!=null&&"ACCEPTED".equals(x.getProviderResponse(v.getAssignedDriverId()));
-   if(!ownerAccepted&&!agentAccepted&&!driverAccepted)return false;
+   if(!acceptedProviderForVehicle(x,v))return false;
   }else if(!Objects.equals(x.getProviderId(),v.getOwnerId())&&!Objects.equals(x.getProviderId(),v.getManagingAgentId()))return false;
   return bookings.findByVoucherIdAndCustomerId(x.getId(),customer.getId()).size()<x.getMaximumUsesPerCustomer();
  }
@@ -54,9 +51,7 @@ public class RentalMarketplaceController {
   if(x==null||!"ACTIVE".equals(x.getStatus())||x.getStartsAt()==null||x.getExpiresAt()==null
       ||now.isBefore(x.getStartsAt())||now.isAfter(x.getExpiresAt())||x.getRedeemedCount()>=x.getMaximumUses())return false;
   if(!x.getVehicleIds().isEmpty()&&!x.getVehicleIds().contains(v.getId()))return false;
-  if(x.isAdminCampaign())return "ACCEPTED".equals(x.getProviderResponse(v.getOwnerId()))
-      ||(v.getManagingAgentId()!=null&&"ACCEPTED".equals(x.getProviderResponse(v.getManagingAgentId())))
-      ||(v.getAssignedDriverId()!=null&&"ACCEPTED".equals(x.getProviderResponse(v.getAssignedDriverId())));
+  if(x.isAdminCampaign())return acceptedProviderForVehicle(x,v);
   return Objects.equals(x.getProviderId(),v.getOwnerId())||Objects.equals(x.getProviderId(),v.getManagingAgentId());
  }
  private double discount(RentalVoucher x,double amount){if(amount<x.getMinimumBookingAmount())return 0;double d="PERCENT".equals(x.getDiscountType())?amount*x.getDiscountValue()/100.0:x.getDiscountValue();if(x.getMaximumDiscountAmount()>0)d=Math.min(d,x.getMaximumDiscountAmount());return Math.max(0,Math.min(amount,d));}
@@ -132,10 +127,23 @@ public class RentalMarketplaceController {
  }
  private boolean couponAcceptedForVehicle(RentalVoucher x,Vehicle v){
   if(!x.getVehicleIds().isEmpty()&&!x.getVehicleIds().contains(v.getId()))return false;
-  if(x.isAdminCampaign())return "ACCEPTED".equals(x.getProviderResponse(v.getOwnerId()))
-      ||(v.getManagingAgentId()!=null&&"ACCEPTED".equals(x.getProviderResponse(v.getManagingAgentId())))
-      ||(v.getAssignedDriverId()!=null&&"ACCEPTED".equals(x.getProviderResponse(v.getAssignedDriverId())));
+  if(x.isAdminCampaign())return acceptedProviderForVehicle(x,v);
   return Objects.equals(x.getProviderId(),v.getOwnerId())||Objects.equals(x.getProviderId(),v.getManagingAgentId());
+ }
+ /** An accepted campaign response by an associated owner, managing agent, assigned driver,
+  * or explicitly approved travel agent for this vehicle makes it eligible. */
+ private boolean acceptedProviderForVehicle(RentalVoucher campaign,Vehicle vehicle){
+  Set<String> associatedIds=new HashSet<>();
+  if(vehicle.getOwnerId()!=null&&!vehicle.getOwnerId().isBlank())associatedIds.add(vehicle.getOwnerId());
+  if(vehicle.getManagingAgentId()!=null&&!vehicle.getManagingAgentId().isBlank())associatedIds.add(vehicle.getManagingAgentId());
+  if(vehicle.getAssignedDriverId()!=null&&!vehicle.getAssignedDriverId().isBlank())associatedIds.add(vehicle.getAssignedDriverId());
+  if(vehicle.getOwnerId()!=null&&!vehicle.getOwnerId().isBlank()){
+   authorizations.findByOwnerIdAndStatus(vehicle.getOwnerId(),"APPROVED").stream()
+       .filter(a->vehicle.getId().equals(a.getVehicleId()))
+       .map(AgentVehicleAuthorization::getAgentId).filter(Objects::nonNull).forEach(associatedIds::add);
+  }
+  return associatedIds.stream().anyMatch(id->campaign.getInvitedProviderIds().contains(id)
+      &&"ACCEPTED".equalsIgnoreCase(Objects.toString(campaign.getProviderResponse(id),"")));
  }
  private void addRentalEstimate(Model m,String pickupKey,String dropKey,String journey){try{String fromId=pickupKey.split("::",2)[0],toId=dropKey.split("::",2)[0];ServiceCity from=cities.findById(fromId).orElse(null),to=cities.findById(toId).orElse(null);if(from==null||to==null)return;var estimate=googleRoutes.estimate(from.getCity()+", "+from.getState()+", India",to.getCity()+", "+to.getState()+", India");if(estimate.isPresent()){boolean roundTrip="ROUND_TRIP".equals(journey);double multiplier=roundTrip?2.0:1.0;double oneWayKm=estimate.get().distanceKm();double km=oneWayKm*multiplier;double includedKm=rentalFares.includedKm();double baseFare=rentalFares.baseFare();double distanceCharge=Math.max(0,km-includedKm)*rentalFares.ratePerKm();double calculated=baseFare+distanceCharge;double total=rentalFares.estimate(km);double minimumAdjustment=Math.max(0,total-calculated);m.addAttribute("estimatedDistanceKm",km);m.addAttribute("estimatedFare",total);m.addAttribute("rentalBaseFare",baseFare);m.addAttribute("rentalIncludedKm",includedKm);m.addAttribute("rentalDistanceCharge",distanceCharge);m.addAttribute("rentalMinimumAdjustment",minimumAdjustment);m.addAttribute("rentalPerKmRate",rentalFares.ratePerKm());m.addAttribute("routeDurationMinutes",estimate.get().durationMinutes()*multiplier);m.addAttribute("routeEstimateAvailable",true);}else m.addAttribute("routeEstimateAvailable",false);}catch(Exception ignored){m.addAttribute("routeEstimateAvailable",false);}}
  @PostMapping("/locations/resolve") @ResponseBody public Map<String,Object> resolveIndiaLocation(@RequestBody Map<String,String> payload){
