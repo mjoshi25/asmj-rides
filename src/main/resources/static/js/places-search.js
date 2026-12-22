@@ -185,6 +185,26 @@
           updateRoute();
         }
 
+        async function resolveIndiaLocation(place) {
+          const components = normalizedComponents(place);
+          const get = (...types) => {
+            const found = components.find(c => types.some(t => c.types.includes(t)));
+            return found ? found.long_name : "";
+          };
+          const city = get("locality", "postal_town", "administrative_area_level_3", "sublocality_level_1");
+          const district = get("administrative_area_level_2") || city;
+          const state = get("administrative_area_level_1");
+          const pinCode = get("postal_code");
+          if (!city || !state) throw new Error("Google did not return a city and state for this location. Choose a more specific result.");
+          const csrf = form.querySelector('input[name="_csrf"]')?.value || "";
+          const response = await fetch("/locations/resolve", {
+            method: "POST", headers: { "Content-Type": "application/json", ...(csrf ? { "X-CSRF-TOKEN": csrf } : {}) },
+            body: JSON.stringify({ city, district, state, pinCode })
+          });
+          if (!response.ok) throw new Error("Could not register this Indian location. Please retry.");
+          return response.json();
+        }
+
         async function choosePrediction(prediction) {
           hideSuggestions();
           setStatus(statusNode, "Loading selected place…", false);
@@ -197,12 +217,7 @@
               setStatus(statusNode, "Google did not return coordinates for this place. Choose another result.", true);
               return;
             }
-            const serviceCity = cityMatch(place, options);
-            if (!serviceCity) {
-              clearSelection();
-              setStatus(statusNode, "This place is outside the configured ASMJ Rides service cities.", true);
-              return;
-            }
+            const locationRecord = await resolveIndiaLocation(place);
             const formattedAddress = place.formattedAddress || place.displayName?.text || input.value.trim();
             input.value = formattedAddress;
             selected[side] = {
@@ -210,10 +225,10 @@
               formattedAddress,
               placeId: place.id || prediction.placeId || ""
             };
-            cityInput.value = serviceCity.dataset.cityId || "";
+            cityInput.value = locationRecord.id;
             if (latInput) latInput.value = place.location.lat();
             if (lngInput) lngInput.value = place.location.lng();
-            setStatus(statusNode, "Selected · " + (serviceCity.dataset.city || serviceCity.value) + " service area", false);
+            setStatus(statusNode, "Selected · " + locationRecord.city + ", " + locationRecord.state + " · Available for India-wide search", false);
             sessionToken = new google.maps.places.AutocompleteSessionToken();
             updateRoute();
           } catch (error) {
@@ -287,26 +302,24 @@
           navigator.geolocation.getCurrentPosition(position => {
             const point = new google.maps.LatLng(position.coords.latitude, position.coords.longitude);
             const geocoder = new google.maps.Geocoder();
-            geocoder.geocode({ location: point }, (results, status) => {
+            geocoder.geocode({ location: point }, async (results, status) => {
               currentLocationButton.disabled = false;
               currentLocationButton.textContent = "◎ Use current location";
               if (status !== "OK" || !results || !results.length) {
                 setStatus(pickupStatus, "Could not identify this location. Please search for your pickup address.", true);
                 return;
               }
-              const result = results.find(item => cityMatch(item, options)) || results[0];
-              const serviceCity = cityMatch(result, options);
-              if (!serviceCity) {
-                setStatus(pickupStatus, "Your current location is outside configured ASMJ Rides service cities. Search for a supported pickup location.", true);
-                return;
-              }
+              const result = results[0];
+              let locationRecord;
+              try { locationRecord = await resolveIndiaLocation({ address_components: result.address_components, formatted_address: result.formatted_address }); }
+              catch (error) { setStatus(pickupStatus, error.message || "Could not register this Indian location.", true); return; }
               const formattedAddress = result.formatted_address || (position.coords.latitude.toFixed(5) + ", " + position.coords.longitude.toFixed(5));
               pickup.value = formattedAddress;
-              pickupCity.value = serviceCity.dataset.cityId || "";
+              pickupCity.value = locationRecord.id;
               if (pickupLat) pickupLat.value = position.coords.latitude;
               if (pickupLng) pickupLng.value = position.coords.longitude;
               selected.pickup = { location: point, formattedAddress, placeId: result.place_id || "" };
-              setStatus(pickupStatus, "Current location selected · " + (serviceCity.dataset.city || serviceCity.value) + " service area. You can edit the address if needed.", false);
+              setStatus(pickupStatus, "Current location selected · " + locationRecord.city + ", " + locationRecord.state + ". You can edit the address if needed.", false);
               updateRoute();
             });
           }, error => {
@@ -327,11 +340,6 @@
           event.preventDefault();
           if (routeStatus) routeStatus.textContent = "Select both pickup and destination from Google suggestions before searching.";
           (!selected.pickup ? pickup : drop).focus();
-          return;
-        }
-        if (pickupCity.value === dropCity.value) {
-          event.preventDefault();
-          if (routeStatus) routeStatus.textContent = "Pickup and destination must be in different configured service cities.";
           return;
         }
         if (!date || !time || !date.value || !time.value) {
