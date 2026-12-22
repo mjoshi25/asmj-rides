@@ -179,3 +179,12 @@ See [PHASE-18-ARCHITECTURE-COMPATIBILITY.md](PHASE-18-ARCHITECTURE-COMPATIBILITY
 
 ## Phase 19 — Admin mobility category configuration
 See [PHASE-19-ADMIN-MOBILITY-CATEGORY-CONFIGURATION.md](PHASE-19-ADMIN-MOBILITY-CATEGORY-CONFIGURATION.md) for the Admin category, service switch, commission configuration, city/category availability controls, compatibility notes, and verification checklist.
+
+
+## Landing page experience update — animated customer journey
+
+The landing page now includes a lightweight, self-contained animated journey story between the main search hero and the “How it works” benefits section. It illustrates the customer flow: travellers arrive, search for a ride, book a vehicle and set off together. The animation uses inline SVG, CSS shapes and CSS keyframes; it does not add a third-party animation library, external image dependency, API call or API key. A three-step text explanation remains visible for clarity and accessibility. The layout adapts to mobile screens, and animations are disabled when the visitor has enabled the operating-system reduced-motion preference.
+
+The landing page uses the modern indigo/blue, cyan, teal and coral colour theme, with the compact responsive header and existing vehicle-search, Google Maps/Places, current-location, coupon and booking flows retained. The canonical project documentation is maintained in this `README.md`; this release does not create a separate change-log or additional README file.
+
+**Verification note:** source-level markup and CSS checks can confirm the new section is present, but a Maven build, browser/device visual test and production Render deployment must still be completed before treating the release as fully verified.
