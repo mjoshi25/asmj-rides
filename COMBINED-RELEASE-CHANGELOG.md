@@ -116,3 +116,11 @@ A full Maven build, MongoDB integration test and live Render/browser test have n
 - Added visible diagnostics for missing browser key and Maps authorization/routing failures.
 - Kept the existing ride fare calculation path; Google Routes API road distance feeds the existing ride fare rules.
 - Added `CUSTOMER-BOOKING-MAP-FIX.md` with Render and Google Cloud configuration requirements.
+
+
+## Render startup fix – duplicate ride review mapping (2026-12-22)
+
+- Removed the legacy `POST /rides/{id}/review` handler from `SupportController`.
+- Kept `InvoiceReviewController` as the single authoritative ride-review endpoint.
+- The retained handler requires a completed journey and verified payment, prevents duplicate reviews, stores separate driver and vehicle ratings, and notifies admin and the assigned driver.
+- Support tickets, SOS and complaint endpoints remain in `SupportController`.

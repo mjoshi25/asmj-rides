@@ -18,13 +18,12 @@ public class SupportController {
     private final UserAccountRepository users;
     private final RideBookingRepository rides;
     private final SupportTicketRepository tickets;
-    private final RideReviewRepository reviews;
     private final SafetyReportRepository safety;
     private final CloudinaryUploadService uploads;
 
     public SupportController(UserAccountRepository u, RideBookingRepository r, SupportTicketRepository t,
-                             RideReviewRepository v, SafetyReportRepository s, CloudinaryUploadService c) {
-        users=u; rides=r; tickets=t; reviews=v; safety=s; uploads=c;
+                             SafetyReportRepository s, CloudinaryUploadService c) {
+        users=u; rides=r; tickets=t; safety=s; uploads=c;
     }
 
     private UserAccount me(Authentication a) { return users.findByEmailIgnoreCase(a.getName()).orElseThrow(); }
@@ -113,15 +112,8 @@ public class SupportController {
         t.addMessage(msg); t.setAdminReply(reply.trim()); t.setStatus(status); tickets.save(t); return "redirect:/support?updated";
     }
 
-    @PostMapping("/rides/{id}/review")
-    public String review(Authentication a,@PathVariable String id,@RequestParam(required=false,defaultValue="0")int rating,
-                         @RequestParam(required=false,defaultValue="0")int driverRating,@RequestParam(required=false)String comment) {
-        UserAccount u=me(a); RideBooking r=rides.findById(id).orElseThrow();
-        if(!"COMPLETED".equals(r.getStatus())||(!u.getId().equals(r.getCustomerId())&&!u.getId().equals(r.getAssignedDriverId()))||rating<0||rating>5||driverRating<0||driverRating>5)return "redirect:/customer?reviewError";
-        RideReview v=reviews.findByRideId(id).orElseGet(RideReview::new); v.setRideId(id); v.setCustomerId(r.getCustomerId()); v.setDriverId(r.getAssignedDriverId());
-        if(u.getId().equals(r.getCustomerId()))v.setCustomerRating(rating);else v.setDriverRating(driverRating);
-        if(comment!=null&&comment.length()<=1000)v.setComment(comment.trim()); reviews.save(v); return "redirect:/customer?reviewed";
-    }
+    // Ride reviews are handled exclusively by InvoiceReviewController, which enforces
+    // completed-journey and verified-payment checks and sends review notifications.
 
     @PostMapping("/rides/{id}/sos")
     public String sos(Authentication a,@PathVariable String id,@RequestParam(required=false)String details,
