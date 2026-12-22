@@ -109,7 +109,7 @@ public class RideController {
     }
    }
    if(!excluded.isEmpty()){log.info("Vehicle excluded: registration={}, vehicleId={}, reasons={}",v.getRegistrationNumber(),v.getId(),String.join("; ",excluded));continue;}
-   Map<String,Object> item=new LinkedHashMap<>();item.put("id",v.getId());item.put("category",v.getCategory());item.put("registrationNumber",v.getRegistrationNumber());item.put("model",v.getModel());item.put("baseCity",v.getBaseCity()==null?"Configured service area":v.getBaseCity());item.put("driverAvailable",driver!=null);item.put("driverAssignmentPending",driver==null);item.put("fleetVehicle",owner.hasGrantedRole("FLEET_OWNER"));
+   Map<String,Object> item=new LinkedHashMap<>();item.put("id",v.getId());item.put("category",v.getCategory());item.put("model",v.getModel());item.put("baseCity",v.getBaseCity()==null?"Configured service area":v.getBaseCity());item.put("driverAvailable",driver!=null);item.put("driverAssignmentPending",driver==null);item.put("fleetVehicle",owner.hasGrantedRole("FLEET_OWNER"));
    UploadedAsset displayPhoto=v.getPhotos().stream().filter(p->"VERIFIED".equals(p.getVerificationStatus())).findFirst().orElse(null);if(displayPhoto!=null){String publicId=displayPhoto.getPublicId();item.put("photoUrl",publicId!=null&&publicId.startsWith("demo:")?publicId.substring(5):"/files/vehicle-photo/"+v.getId()+"/"+displayPhoto.getId());}
    result.add(item);log.info("Vehicle eligible: registration={}, vehicleId={}, driverAssignmentPending={}",v.getRegistrationNumber(),v.getId(),driver==null);
   }
