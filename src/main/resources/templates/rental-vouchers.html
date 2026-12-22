@@ -6,8 +6,8 @@
  <strong th:text="${c.discountType=='PERCENT'?c.discountValue+'% discount':'₹'+c.discountValue+' discount'}"></strong>
  <p th:text="${c.description}"></p>
  <small th:text="|Valid ${c.startsAt} to ${c.expiresAt} · ${c.redeemedCount}/${c.maximumUses} redeemed|"></small>
- <p>Participation status: <strong th:text="${c.providerResponses[currentProviderId]}">PENDING</strong></p></div>
- <div th:if="${c.status=='ACTIVE' and c.providerResponses[currentProviderId]=='PENDING'}" class="coupon-response-actions">
+ <p>Participation status: <strong th:text="${c.providerResponses[currentProviderId] != null ? c.providerResponses[currentProviderId] : 'PENDING'}">PENDING</strong></p></div>
+ <div th:if="${c.status=='ACTIVE' and (c.providerResponses[currentProviderId] == null or c.providerResponses[currentProviderId] == 'PENDING')}" class="coupon-response-actions">
   <form method="post" th:action="@{'/rentals/vouchers/'+${c.id}+'/respond'}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="response" value="ACCEPT"><button class="btn" type="submit">Agree to participate</button></form>
   <form method="post" th:action="@{'/rentals/vouchers/'+${c.id}+'/respond'}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="response" value="DECLINE"><button class="btn secondary" type="submit">Decline</button></form>
  </div>

@@ -66,9 +66,20 @@ public class RentalMarketplaceController {
   m.addAttribute("vouchers",u.hasGrantedRole("DRIVER")?List.of():vouchers.findByProviderIdOrderByCreatedAtDesc(u.getId()));
   m.addAttribute("vehicles",vehicles.findAll().stream().filter(v->manages(u,v,"MANAGE_LISTING")).toList());
   m.addAttribute("currentProviderId",u.getId());
-  m.addAttribute("adminCoupons",vouchers.findAll().stream().filter(RentalVoucher::isAdminCampaign)
+  List<RentalVoucher> invitedCampaigns=vouchers.findAll().stream().filter(RentalVoucher::isAdminCampaign)
       .filter(x->x.getInvitedProviderIds().contains(u.getId()))
-      .sorted(Comparator.comparing(RentalVoucher::getCreatedAt,Comparator.nullsLast(Comparator.reverseOrder()))).toList());
+      .sorted(Comparator.comparing(RentalVoucher::getCreatedAt,Comparator.nullsLast(Comparator.reverseOrder())))
+      .toList();
+  // Older campaign records may contain the invitee ID but lack an initialized response entry.
+  // Treat that state as PENDING so the recipient can still accept or decline.
+  for(RentalVoucher campaign:invitedCampaigns){
+   Map<String,String> responseMap=new HashMap<>(campaign.getProviderResponses());
+   if(responseMap.get(u.getId())==null||responseMap.get(u.getId()).isBlank()){
+    responseMap.put(u.getId(),"PENDING");
+    campaign.setProviderResponses(responseMap);
+   }
+  }
+  m.addAttribute("adminCoupons",invitedCampaigns);
   return "rental-vouchers";
  }
  @PostMapping("/rentals/vouchers/{id}/respond") public String respondAdminCoupon(Authentication a,@PathVariable String id,@RequestParam String response){
