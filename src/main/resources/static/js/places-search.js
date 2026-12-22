@@ -61,7 +61,7 @@
       const mapElement = el(d.map), routeStatus = el(d.routeStatus);
       const distanceEl = el(d.distance), durationEl = el(d.duration);
       const pickupStatus = el(d.pickupStatus), dropStatus = el(d.dropStatus);
-      const currentLocationButton = el(d.pickupCurrentLocation);
+      const currentLocationButtons = [el(d.pickupCurrentLocation), el(d.pickupCurrentLocationSecondary)].filter(Boolean);
       const options = Array.from(document.querySelectorAll("#" + d.cityOptions + " option"));
       if (!pickup || !drop || !pickupCity || !dropCity || !mapElement) return;
 
@@ -304,8 +304,8 @@
       bindPlaceSearch(pickup, "pickup");
       bindPlaceSearch(drop, "drop");
 
-      if (currentLocationButton) {
-        currentLocationButton.addEventListener("click", () => {
+      if (currentLocationButtons.length) {
+        currentLocationButtons.forEach(currentLocationButton => currentLocationButton.addEventListener("click", () => {
           if (!navigator.geolocation) {
             setStatus(pickupStatus, "Current location is not supported by this browser. Search for your pickup address instead.", true);
             return;
@@ -346,7 +346,7 @@
                 : "Unable to get your location. Check device location settings or enter the pickup address manually.";
             setStatus(pickupStatus, message, true);
           }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
-        });
+        }));
       }
 
       form.addEventListener("submit", event => {

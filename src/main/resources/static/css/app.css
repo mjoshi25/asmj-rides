@@ -1015,3 +1015,7 @@ button,.btn,.button{border-radius:11px;font-weight:800;transition:transform .16s
 table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;border:1px solid var(--ride-line);border-radius:15px;background:#fff}th{background:#f1f6f9;color:#43566d;font-size:11px;text-transform:uppercase;letter-spacing:.5px}td,th{padding:12px 14px;border-bottom:1px solid #e9eef3}tr:last-child td{border-bottom:0}
 .site-footer{margin-top:48px}
 @media(max-width:720px){main,.page,.dashboard,.container,.content-wrap{width:calc(100% - 24px);padding-left:0;padding-right:0}.table-wrap{overflow-x:auto}table{min-width:650px}button,.btn,.button{min-height:42px}.dashboard-grid,.stats-grid,.card-grid{grid-template-columns:1fr!important}}
+/* Make the landing-page current-location control visibly interactive. */
+.home-modern .current-location-icon-btn{border:0;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.home-modern .current-location-icon-btn:hover{background:#d8edf2;transform:translateY(-1px)}
+.home-modern .current-location-icon-btn:focus-visible{outline:3px solid #2b91a6;outline-offset:3px}
