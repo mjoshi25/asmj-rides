@@ -1,25 +1,49 @@
 (function () {
   "use strict";
-  function norm(v) {
-    return (v || "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+
+  function norm(value) {
+    return (value || "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   }
+
+  function normalizedComponents(place) {
+    const raw = place.addressComponents || place.address_components || [];
+    return raw.map(component => ({
+      long_name: component.longText || component.long_name || component.longName || "",
+      short_name: component.shortText || component.short_name || component.shortName || "",
+      types: component.types || []
+    }));
+  }
+
   function cityMatch(place, options) {
-    const parts = (place.address_components || []).flatMap(c => [c.long_name, c.short_name]).map(norm).filter(Boolean);
-    const address = norm(place.formatted_address || place.name || "");
-    const ranked = options.map(o => {
-      const city = norm(o.dataset.city), district = norm(o.dataset.district), state = norm(o.dataset.state);
+    const components = normalizedComponents(place);
+    const parts = components.flatMap(c => [c.long_name, c.short_name]).map(norm).filter(Boolean);
+    const address = norm(place.formattedAddress || place.formatted_address || place.displayName?.text || place.name || "");
+    const ranked = options.map(option => {
+      const city = norm(option.dataset.city);
+      const district = norm(option.dataset.district);
+      const state = norm(option.dataset.state);
       let score = 0;
-      if (city && parts.some(p => p === city || p.includes(city) || city.includes(p))) score += 100;
-      if (district && parts.some(p => p === district || p.includes(district) || district.includes(p))) score += 65;
+      if (city && parts.some(part => part === city || part.includes(city) || city.includes(part))) score += 100;
+      if (district && parts.some(part => part === district || part.includes(district) || district.includes(part))) score += 65;
       if (city && address.includes(city)) score += 35;
       if (district && address.includes(district)) score += 20;
       if (state && parts.includes(state)) score += 5;
-      return { option: o, score };
+      return { option, score };
     }).sort((a, b) => b.score - a.score);
     return ranked.length && ranked[0].score >= 35 ? ranked[0].option : null;
   }
+
   function initPlacesSearch() {
+    if (!window.google || !google.maps || !google.maps.places ||
+        !google.maps.places.AutocompleteSuggestion) {
+      console.error("ASMJ Rides: Places API (New) is not available in the loaded Maps library.");
+      document.querySelectorAll(".places-search-form .places-status").forEach(node => {
+        node.textContent = "Google place suggestions are unavailable. Please try again shortly.";
+      });
+      return;
+    }
+
     document.querySelectorAll(".places-search-form").forEach(form => {
       if (form.dataset.placesReady === "true") return;
       form.dataset.placesReady = "true";
@@ -42,7 +66,8 @@
         localNow.setMinutes(localNow.getMinutes() - localNow.getTimezoneOffset());
         date.min = localNow.toISOString().slice(0, 10);
         if (!date.value) {
-          const tomorrow = new Date(localNow); tomorrow.setDate(tomorrow.getDate() + 1);
+          const tomorrow = new Date(localNow);
+          tomorrow.setDate(tomorrow.getDate() + 1);
           date.value = tomorrow.toISOString().slice(0, 10);
         }
         if (!time.value) time.value = "09:00";
@@ -57,35 +82,41 @@
         map, suppressMarkers: true, preserveViewport: false,
         polylineOptions: { strokeColor: "#0b897f", strokeWeight: 5 }
       });
-      const pMarker = new google.maps.Marker({ map, label: "P", title: "Pickup", visible: false });
-      const dMarker = new google.maps.Marker({ map, label: "D", title: "Destination", visible: false });
+      const pickupMarker = new google.maps.Marker({ map, label: "P", title: "Pickup", visible: false });
+      const dropMarker = new google.maps.Marker({ map, label: "D", title: "Destination", visible: false });
       const selected = { pickup: null, drop: null };
       let routeRequest = 0;
 
-      function status(node, message, error) {
+      function setStatus(node, message, error) {
         if (!node) return;
         node.textContent = message;
         node.classList.toggle("is-error", !!error);
         node.classList.toggle("is-success", !error);
       }
+
       function updateRoute() {
         const p = selected.pickup, q = selected.drop;
-        pMarker.setVisible(!!p); dMarker.setVisible(!!q);
-        if (p) pMarker.setPosition(p.geometry.location);
-        if (q) dMarker.setPosition(q.geometry.location);
+        pickupMarker.setVisible(!!p);
+        dropMarker.setVisible(!!q);
+        if (p) pickupMarker.setPosition(p.location);
+        if (q) dropMarker.setPosition(q.location);
         if (!p || !q) {
+          routeRequest++;
           renderer.set("directions", null);
           if (distanceEl) distanceEl.textContent = "Road distance —";
           if (durationEl) durationEl.textContent = "Travel time —";
           const one = p || q;
-          if (one) { map.setCenter(one.geometry.location); map.setZoom(14); }
+          if (one) { map.setCenter(one.location); map.setZoom(14); }
+          if (routeStatus) routeStatus.textContent = one
+            ? "One location selected. Search for the other location."
+            : "Select pickup and destination from Google suggestions.";
           return;
         }
         const requestId = ++routeRequest;
-        routeStatus.textContent = "Calculating driving route…";
+        if (routeStatus) routeStatus.textContent = "Calculating driving route…";
         directions.route({
-          origin: p.geometry.location,
-          destination: q.geometry.location,
+          origin: p.location,
+          destination: q.location,
           travelMode: google.maps.TravelMode.DRIVING
         }, (result, resultStatus) => {
           if (requestId !== routeRequest) return;
@@ -94,88 +125,183 @@
             const leg = result.routes[0].legs[0];
             if (distanceEl) distanceEl.textContent = "Road distance " + (leg.distance ? leg.distance.text : "—");
             if (durationEl) durationEl.textContent = "Travel time " + (leg.duration ? leg.duration.text : "—");
-            routeStatus.textContent = "Route found between your selected places.";
+            if (routeStatus) routeStatus.textContent = "Route found between your selected places.";
           } else {
             renderer.set("directions", null);
-            routeStatus.textContent = "Google could not calculate a driving route. Please check the selected places.";
+            if (routeStatus) routeStatus.textContent = "Google could not calculate a driving route. Your selected places are retained.";
           }
         });
       }
-      function bind(input, side) {
+
+      function bindPlaceSearch(input, side) {
         const isPickup = side === "pickup";
         const cityInput = isPickup ? pickupCity : dropCity;
         const latInput = isPickup ? pickupLat : dropLat;
         const lngInput = isPickup ? pickupLng : dropLng;
         const statusNode = isPickup ? pickupStatus : dropStatus;
-        const autocomplete = new google.maps.places.Autocomplete(input, {
-          componentRestrictions: { country: "in" },
-          fields: ["address_components", "formatted_address", "geometry", "name", "place_id"]
-        });
-        autocomplete.addListener("place_changed", () => {
-          const place = autocomplete.getPlace();
-          if (!place || !place.geometry || !place.geometry.location) {
-            selected[side] = null; cityInput.value = "";
-            if (latInput) latInput.value = ""; if (lngInput) lngInput.value = "";
-            status(statusNode, "Select a place from the Google suggestions.", true);
-            updateRoute(); return;
-          }
-          const serviceCity = cityMatch(place, options);
-          if (!serviceCity) {
-            selected[side] = null; cityInput.value = "";
-            if (latInput) latInput.value = ""; if (lngInput) lngInput.value = "";
-            status(statusNode, "This place is outside your configured ASMJ Rides service cities.", true);
-            updateRoute(); return;
-          }
-          selected[side] = place;
-          input.value = place.formatted_address || place.name || input.value;
-          cityInput.value = serviceCity.dataset.cityId;
-          if (latInput) latInput.value = place.geometry.location.lat();
-          if (lngInput) lngInput.value = place.geometry.location.lng();
-          status(statusNode, "Selected · " + (serviceCity.dataset.city || serviceCity.value) + " service area", false);
+        const box = document.createElement("div");
+        box.className = "places-suggestions";
+        box.id = input.id + "GoogleSuggestions";
+        box.hidden = true;
+        box.setAttribute("role", "listbox");
+        input.insertAdjacentElement("afterend", box);
+
+        let debounceTimer = null;
+        let requestSequence = 0;
+        let sessionToken = new google.maps.places.AutocompleteSessionToken();
+
+        function hideSuggestions() {
+          box.hidden = true;
+          box.replaceChildren();
+        }
+
+        function clearSelection() {
+          selected[side] = null;
+          cityInput.value = "";
+          if (latInput) latInput.value = "";
+          if (lngInput) lngInput.value = "";
           updateRoute();
-        });
+        }
+
+        async function choosePrediction(prediction) {
+          hideSuggestions();
+          setStatus(statusNode, "Loading selected place…", false);
+          try {
+            const place = prediction.toPlace();
+            await place.fetchFields({
+              fields: ["formattedAddress", "location", "addressComponents", "displayName"]
+            });
+            if (!place.location) {
+              setStatus(statusNode, "Google did not return coordinates for this place. Choose another result.", true);
+              return;
+            }
+            const serviceCity = cityMatch(place, options);
+            if (!serviceCity) {
+              clearSelection();
+              setStatus(statusNode, "This place is outside the configured ASMJ Rides service cities.", true);
+              return;
+            }
+            const formattedAddress = place.formattedAddress || place.displayName?.text || input.value.trim();
+            input.value = formattedAddress;
+            selected[side] = {
+              location: place.location,
+              formattedAddress,
+              placeId: place.id || prediction.placeId || ""
+            };
+            cityInput.value = serviceCity.dataset.cityId || "";
+            if (latInput) latInput.value = place.location.lat();
+            if (lngInput) lngInput.value = place.location.lng();
+            setStatus(statusNode, "Selected · " + (serviceCity.dataset.city || serviceCity.value) + " service area", false);
+            sessionToken = new google.maps.places.AutocompleteSessionToken();
+            updateRoute();
+          } catch (error) {
+            console.error("ASMJ Places API (New) place details failed", error);
+            setStatus(statusNode, "Could not load this place. Please choose another Google suggestion.", true);
+          }
+        }
+
         input.addEventListener("input", () => {
-          selected[side] = null; cityInput.value = "";
-          if (latInput) latInput.value = ""; if (lngInput) lngInput.value = "";
-          status(statusNode, "Choose a place from the Google suggestions.", false);
-          updateRoute();
+          clearTimeout(debounceTimer);
+          clearSelection();
+          setStatus(statusNode, "Type at least 3 characters and select a Google suggestion.", false);
+          const query = input.value.trim();
+          const sequence = ++requestSequence;
+          if (query.length < 3) { hideSuggestions(); return; }
+          debounceTimer = setTimeout(async () => {
+            try {
+              const response = await google.maps.places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
+                input: query,
+                includedRegionCodes: ["in"],
+                sessionToken
+              });
+              if (sequence !== requestSequence) return;
+              box.replaceChildren();
+              (response.suggestions || [])
+                .filter(item => item.placePrediction)
+                .slice(0, 6)
+                .forEach(item => {
+                  const button = document.createElement("button");
+                  button.type = "button";
+                  button.className = "place-suggestion";
+                  button.setAttribute("role", "option");
+                  button.textContent = item.placePrediction.text.toString();
+                  button.addEventListener("pointerdown", event => {
+                    event.preventDefault();
+                    choosePrediction(item.placePrediction);
+                  });
+                  box.appendChild(button);
+                });
+              box.hidden = box.childElementCount === 0;
+              if (!box.hidden) setStatus(statusNode, "Choose a matching Google result to set " + side + ".", false);
+              else setStatus(statusNode, "No matching places found. Try a more specific search.", false);
+            } catch (error) {
+              if (sequence === requestSequence) {
+                console.error("ASMJ Places API (New) autocomplete failed", error);
+                setStatus(statusNode, "Google place search failed. Please retry or enter a more specific place.", true);
+              }
+            }
+          }, 250);
         });
+
+        input.addEventListener("keydown", event => {
+          if (event.key === "Escape") hideSuggestions();
+          if (event.key === "Enter" && !box.hidden) event.preventDefault();
+        });
+        input.addEventListener("blur", () => setTimeout(hideSuggestions, 160));
       }
-      bind(pickup, "pickup"); bind(drop, "drop");
+
+      bindPlaceSearch(pickup, "pickup");
+      bindPlaceSearch(drop, "drop");
+
       form.addEventListener("submit", event => {
         if (!selected.pickup || !selected.drop || !pickupCity.value || !dropCity.value) {
           event.preventDefault();
-          routeStatus.textContent = "Select both pickup and destination from the Google suggestions before searching.";
+          if (routeStatus) routeStatus.textContent = "Select both pickup and destination from Google suggestions before searching.";
           (!selected.pickup ? pickup : drop).focus();
           return;
         }
         if (pickupCity.value === dropCity.value) {
           event.preventDefault();
-          routeStatus.textContent = "Pickup and destination must be in different configured service cities.";
+          if (routeStatus) routeStatus.textContent = "Pickup and destination must be in different configured service cities.";
           return;
         }
         if (!date || !time || !date.value || !time.value) {
-          event.preventDefault(); routeStatus.textContent = "Choose your pickup date and time."; return;
+          event.preventDefault();
+          if (routeStatus) routeStatus.textContent = "Choose your pickup date and time.";
+          return;
         }
         const start = new Date(date.value + "T" + time.value);
         if (start.getTime() < Date.now() - 60000) {
-          event.preventDefault(); routeStatus.textContent = "Pickup date and time must be in the future."; date.focus(); return;
+          event.preventDefault();
+          if (routeStatus) routeStatus.textContent = "Pickup date and time must be in the future.";
+          date.focus();
+          return;
         }
         const end = new Date(start.getTime() + 4 * 60 * 60 * 1000);
-        const fmt = v => {
-          const pad = n => String(n).padStart(2, "0");
-          return v.getFullYear() + "-" + pad(v.getMonth()+1) + "-" + pad(v.getDate()) + "T" + pad(v.getHours()) + ":" + pad(v.getMinutes());
+        const format = value => {
+          const pad = number => String(number).padStart(2, "0");
+          return value.getFullYear() + "-" + pad(value.getMonth() + 1) + "-" + pad(value.getDate()) +
+            "T" + pad(value.getHours()) + ":" + pad(value.getMinutes());
         };
-        if (pickupAt) pickupAt.value = fmt(start);
-        if (returnAt) returnAt.value = fmt(end);
+        if (pickupAt) pickupAt.value = format(start);
+        if (returnAt) returnAt.value = format(end);
       });
     });
-    // Keep the separate exact-address booking map on the customer page working.
+
+    // The customer page has a separate detailed booking map. Keep its original initializer.
     if (typeof window.initAsmjCustomerRouteMap === "function") {
-      try { window.initAsmjCustomerRouteMap(); } catch (error) { console.warn("Customer booking map initialization failed", error); }
+      try { window.initAsmjCustomerRouteMap(); }
+      catch (error) { console.warn("Detailed customer booking map initialization failed", error); }
     }
   }
+
   window.initAsmjPlacesSearch = initPlacesSearch;
+  window.gm_authFailure = function () {
+    document.querySelectorAll(".places-search-form .places-route-heading span").forEach(node => {
+      node.textContent = "Google Maps authorization failed. The existing browser key or its restrictions need checking.";
+    });
+    console.error("Google Maps browser-key authorization failed.");
+  };
   window.addEventListener("load", function () {
     if (window.google && google.maps && google.maps.places) initPlacesSearch();
   });

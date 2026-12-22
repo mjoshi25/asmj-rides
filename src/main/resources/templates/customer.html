@@ -276,7 +276,8 @@ $('pickupPinCode').addEventListener('change',refreshEstimate);$('destinationPinC
  window.refreshAsmjCustomerRouteMap=drawCustomerRoute;
 })();
 </script>
-<script src="/js/places-search.js?v=places-search-20261221" defer></script>\n<script th:if="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}" th:src="|https://maps.googleapis.com/maps/api/js?key=${googleMapsBrowserKey}&amp;libraries=places&amp;callback=initAsmjPlacesSearch&amp;v=weekly|" defer></script>
+<script src="/js/places-search.js?v=places-search-20261221" defer></script>
+<script th:if="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}" th:src="|https://maps.googleapis.com/maps/api/js?key=${googleMapsBrowserKey}&amp;libraries=places&amp;callback=initAsmjPlacesSearch&amp;v=weekly|" defer></script>
 <script th:unless="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}">document.getElementById('customerMapMessage').textContent='Map is not configured yet. Add GOOGLE_MAPS_BROWSER_KEY in Render and enable Maps JavaScript API and Directions API.';document.querySelectorAll(".places-route-preview").forEach(e=>{const st=e.querySelector(".places-route-heading span");if(st)st.textContent="Google Maps browser key is not configured in Render.";const mp=e.querySelector(".places-route-map");if(mp)mp.textContent="Configure GOOGLE_MAPS_BROWSER_KEY to enable location search.";});</script>
 <script>
 document.querySelectorAll('form[action*="/payments/ride/"]').forEach(form=>{const method=form.querySelector('input[name=method]')?.value;const proof=form.querySelector('input[name=proof]');if(proof)proof.required=method==='UPI';});

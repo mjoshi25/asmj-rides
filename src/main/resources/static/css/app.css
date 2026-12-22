@@ -906,3 +906,14 @@ tbody tr:nth-child(even){background:#fbfcfe}tbody tr:hover{background:#f3faf8}td
 .pac-item:hover{background:#f1f8f7}
 .pac-item-query{color:#18364f;font-weight:700}
 @media(max-width:640px){.places-route-map{height:185px;min-height:185px}.places-route-heading{align-items:flex-start;flex-direction:column;gap:4px}.places-route-heading span{text-align:left}}
+
+/* Google Places API (New) suggestions: custom dropdown, no legacy Autocomplete widget */
+.places-search-form label{position:relative}
+.places-suggestions{position:absolute;z-index:10050;left:0;right:0;top:calc(100% - 17px);max-height:280px;overflow-y:auto;background:#fff;border:1px solid #d9e4e9;border-radius:0 0 13px 13px;box-shadow:0 14px 32px rgba(18,45,64,.16);padding:5px}
+.places-suggestions[hidden]{display:none}
+.places-suggestions .place-suggestion{display:block;width:100%;border:0;border-radius:8px;background:#fff;color:#20394f;text-align:left;padding:11px 12px;font:inherit;font-size:.82rem;line-height:1.35;cursor:pointer}
+.places-suggestions .place-suggestion:hover,.places-suggestions .place-suggestion:focus{background:#eef7f6;outline:0}
+.places-search-form .places-status{display:block;margin-top:6px;min-height:16px;font-size:.7rem;line-height:1.35}
+.places-search-form .places-status.is-error{color:#b5473c}
+.places-search-form .places-status.is-success{color:#087b69}
+@media(max-width:640px){.places-suggestions{max-height:230px}.places-suggestions .place-suggestion{padding:10px;font-size:.78rem}}
