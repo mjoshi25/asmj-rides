@@ -1019,3 +1019,14 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
 .home-modern .current-location-icon-btn{border:0;cursor:pointer;transition:background .18s ease,transform .18s ease}
 .home-modern .current-location-icon-btn:hover{background:#d8edf2;transform:translateY(-1px)}
 .home-modern .current-location-icon-btn:focus-visible{outline:3px solid #2b91a6;outline-offset:3px}
+
+
+/* Landing search alignment: keep the current-location action in the pickup label row. */
+.home-modern .simple-search-grid{align-items:start}
+.home-modern .simple-search-grid>.pickup-location-field{align-self:start;gap:8px}
+.home-modern .location-field-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px}
+.home-modern .location-field-heading .field-label{display:block;line-height:1.2}
+.home-modern .places-search-form .current-location-btn{display:inline-flex;align-items:center;justify-content:center;justify-self:auto;width:auto;min-height:27px;margin:0;padding:4px 9px;border:1px solid #d9e8ed;border-radius:8px;background:#f0f7f9;color:#246276;font-size:10px;font-weight:750;line-height:1.1;white-space:nowrap}
+.home-modern .places-search-form .current-location-btn:hover{background:#e2f1f4;border-color:#c6e0e7}
+.home-modern .simple-search-grid .places-status{min-height:32px;margin-top:0}
+@media(max-width:640px){.home-modern .location-field-heading{align-items:center}.home-modern .places-search-form .current-location-btn{width:auto;min-height:30px}.home-modern .simple-search-grid .places-status{min-height:0}}
