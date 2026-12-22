@@ -85,15 +85,23 @@ public class RentalMarketplaceController {
  @PostMapping("/rentals/vouchers/{id}/respond") public String respondAdminCoupon(Authentication a,@PathVariable String id,@RequestParam String response){
   UserAccount u=me(a);
   if(!u.hasGrantedRole("FLEET_OWNER")&&!u.hasGrantedRole("TRAVEL_AGENT")&&!u.hasGrantedRole("DRIVER"))return "access-denied";
-  if(!List.of("ACCEPT","DECLINE").contains(response))return "redirect:/rentals/vouchers?error=response";
-  RentalVoucher campaign=vouchers.findById(id).orElseThrow();
-  if(!campaign.isAdminCampaign()||!campaign.getInvitedProviderIds().contains(u.getId())
+  String decision=response==null?"":response.trim().toUpperCase(Locale.ROOT);
+  if(!List.of("ACCEPT","DECLINE").contains(decision))return "redirect:/rentals/vouchers?error=response";
+  RentalVoucher campaign=vouchers.findById(id).orElse(null);
+  if(campaign==null||!campaign.isAdminCampaign()||campaign.getInvitedProviderIds()==null||!campaign.getInvitedProviderIds().contains(u.getId())
       ||!"ACTIVE".equals(campaign.getStatus())||campaign.getExpiresAt()==null||Instant.now().isAfter(campaign.getExpiresAt()))
     return "redirect:/rentals/vouchers?error=invitation";
-  Map<String,String> responses=new HashMap<>(campaign.getProviderResponses());
-  responses.put(u.getId(),"ACCEPT".equals(response)?"ACCEPTED":"DECLINED");
-  campaign.setProviderResponses(responses);vouchers.save(campaign);
-  return "redirect:/rentals/vouchers?couponResponded";
+  Map<String,String> responses=new HashMap<>();
+  if(campaign.getProviderResponses()!=null)responses.putAll(campaign.getProviderResponses());
+  String savedDecision="ACCEPT".equals(decision)?"ACCEPTED":"DECLINED";
+  responses.put(u.getId(),savedDecision);
+  campaign.setProviderResponses(responses);
+  vouchers.save(campaign);
+  String actionLabel="ACCEPTED".equals(savedDecision)?"accepted":"declined";
+  notifications.notifyAdmins("Festive coupon invitation "+actionLabel,
+      u.getName()+" ("+u.getEmail()+") has "+actionLabel+" campaign "+campaign.getCode()+".",
+      "/admin/rental-coupons",campaign.getId(),"RENTAL_COUPON_RESPONSE");
+  return "redirect:/rentals/vouchers?coupon"+("ACCEPTED".equals(savedDecision)?"Accepted":"Declined");
  }
  @PostMapping("/rentals/vouchers/create") public String createVoucher(Authentication a,@RequestParam String code,@RequestParam String title,@RequestParam String discountType,@RequestParam double discountValue,@RequestParam(defaultValue="0") double minimumBookingAmount,@RequestParam(defaultValue="0") double maximumDiscountAmount,@RequestParam(defaultValue="100") int maximumUses,@RequestParam(defaultValue="1") int maximumUsesPerCustomer,@RequestParam String startsAt,@RequestParam String expiresAt,@RequestParam(required=false) List<String> vehicleIds){UserAccount u=me(a);if(!u.hasGrantedRole("FLEET_OWNER")&&!u.hasGrantedRole("TRAVEL_AGENT"))return "access-denied";String normalized=code.trim().toUpperCase(Locale.ROOT);if(!normalized.matches("[A-Z0-9_-]{4,20}")||vouchers.findByCodeIgnoreCase(normalized).isPresent()||!List.of("PERCENT","FIXED").contains(discountType)||!Double.isFinite(discountValue)||discountValue<=0||("PERCENT".equals(discountType)&&discountValue>100)||minimumBookingAmount<0||maximumDiscountAmount<0||maximumUses<1||maximumUsesPerCustomer<1)return "redirect:/rentals/vouchers?error=validation";List<String> scoped=new ArrayList<>();if(vehicleIds!=null)for(String vid:vehicleIds){Vehicle v=vehicles.findById(vid).orElse(null);if(v==null||!manages(u,v,"MANAGE_LISTING"))return "redirect:/rentals/vouchers?error=vehicle";scoped.add(vid);}Instant start=LocalDateTime.parse(startsAt).atZone(ZoneId.systemDefault()).toInstant(),end=LocalDateTime.parse(expiresAt).atZone(ZoneId.systemDefault()).toInstant();if(!end.isAfter(start))return "redirect:/rentals/vouchers?error=dates";RentalVoucher x=new RentalVoucher();x.setCode(normalized);x.setTitle(title.trim());x.setProviderId(u.getId());x.setProviderRole(u.hasGrantedRole("TRAVEL_AGENT")?"TRAVEL_AGENT":"FLEET_OWNER");x.setDiscountType(discountType);x.setDiscountValue(discountValue);x.setMinimumBookingAmount(minimumBookingAmount);x.setMaximumDiscountAmount(maximumDiscountAmount);x.setMaximumUses(maximumUses);x.setMaximumUsesPerCustomer(maximumUsesPerCustomer);x.setStartsAt(start);x.setExpiresAt(end);x.setVehicleIds(scoped);vouchers.save(x);for(UserAccount c:users.findByRoleIn(List.of("CUSTOMER")))if("APPROVED".equals(c.getStatus()))notifications.notifyUser(c.getId(),"New rental voucher: "+normalized,title+" — "+( "PERCENT".equals(discountType)?discountValue+"% off":"₹"+discountValue+" off")+". Check eligibility and expiry before booking.","/rentals/search",x.getId(),"RENTAL_VOUCHER");return "redirect:/rentals/vouchers?created";}
  @PostMapping("/rentals/vouchers/{id}/disable") public String disableVoucher(Authentication a,@PathVariable String id){UserAccount u=me(a);RentalVoucher x=vouchers.findById(id).orElseThrow();if(!u.getId().equals(x.getProviderId()))return "access-denied";x.setStatus("DISABLED");vouchers.save(x);return "redirect:/rentals/vouchers?disabled";}

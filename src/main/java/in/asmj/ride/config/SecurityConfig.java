@@ -47,6 +47,7 @@ if ("SUSPENDED".equals(user.getStatus())) {
             .requestMatchers("/admin/rides/**","/admin/operations/**","/admin/payments/**").hasRole("ADMIN")
             .requestMatchers("/driver","/driver/**").hasAnyRole("DRIVER","FLEET_OWNER")
             .requestMatchers("/rentals/search","/rentals/book","/rentals/my-bookings","/rentals/resume-search").hasRole("CUSTOMER")
+            .requestMatchers("/rentals/vouchers","/rentals/vouchers/**").hasAnyRole("FLEET_OWNER","TRAVEL_AGENT","DRIVER")
             .requestMatchers("/rentals/provider","/rentals/*/accept","/rentals/*/reject","/rentals/*/driver/reassign","/rentals/*/self-drive/complete","/rentals/*/payment/verify").hasAnyRole("FLEET_OWNER","TRAVEL_AGENT")
             .requestMatchers("/rentals/driver","/rentals/*/driver/respond","/rentals/*/journey/**").hasRole("DRIVER")
             .requestMatchers("/rentals/*/payment/report","/rentals/*/review","/rentals/*/cancel").hasRole("CUSTOMER")
