@@ -5,7 +5,7 @@
 <title>ASMJ Rides | Find your ride, your way</title>
 <meta name="description" content="Discover available vehicles, compare rental options and plan your next journey with ASMJ Rides.">
 <meta name="theme-color" content="#10243c"><link rel="icon" type="image/svg+xml" href="/images/asmj-ride-mark.svg">
-<link rel="stylesheet" href="/css/app.css?v=places-search-20261221-fix2">
+<link rel="stylesheet" href="/css/app.css?v=places-search-server-routes-20261222">
 </head>
 <body class="page-home home-modern">
 <header class="home-nav-header"><a class="header-brand" href="/" aria-label="ASMJ Rides home"><img src="/images/asmj-ride-mark.svg" alt="" class="header-brand-mark"><span>ASMJ <strong>Rides</strong></span></a>
@@ -58,8 +58,8 @@
 </main>
 <footer class="site-footer"><div class="footer-inner"><a class="footer-brand" href="/"><img class="brand-logo brand-logo-light" src="/images/asmj-ride-logo-white.svg" alt="ASMJ Rides"></a><p>Move comfortably. Travel confidently.</p><div class="footer-links"><a href="/">Home</a><a href="#how-it-works">How it works</a><a href="/support">Support</a><a href="/login">Sign in</a><a href="/register">Create account</a></div><small>© 2026 ASMJ Rides. All rights reserved.</small></div></footer>
 
-<script src="/js/places-search.js?v=places-search-20261221" defer></script>
-<script th:if="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}" th:src="|https://maps.googleapis.com/maps/api/js?key=${googleMapsBrowserKey}&amp;libraries=places&amp;callback=initAsmjPlacesSearch&amp;v=weekly|" defer></script>
+<script src="/js/places-search.js?v=places-search-server-routes-20261222" defer></script>
+<script th:if="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}" th:src="|https://maps.googleapis.com/maps/api/js?key=${googleMapsBrowserKey}&amp;libraries=places,geometry&amp;callback=initAsmjPlacesSearch&amp;v=weekly|" defer></script>
 <script th:unless="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}">document.querySelectorAll(".places-route-preview").forEach(e=>{const status=e.querySelector(".places-route-heading span");if(status)status.textContent="Google Maps browser key is not configured in Render.";const map=e.querySelector(".places-route-map");if(map)map.textContent="Configure GOOGLE_MAPS_BROWSER_KEY to enable Google location suggestions and route preview.";});</script>
 <script src="/js/app-ui.js?v=asmj-rides-route-search-20261221" defer></script>
 </body></html>

@@ -99,11 +99,8 @@
         center: { lat: 22.5, lng: 80 }, zoom: 5,
         mapTypeControl: false, streetViewControl: false, fullscreenControl: true
       });
-      const directions = new google.maps.DirectionsService();
-      const renderer = new google.maps.DirectionsRenderer({
-        map, suppressMarkers: true, preserveViewport: false,
-        polylineOptions: { strokeColor: "#0b897f", strokeWeight: 5 }
-      });
+      // Use the server-side Google Routes API for consistent route previews.
+      let routeLine = null;
       const pickupMarker = new google.maps.Marker({ map, label: "P", title: "Pickup", visible: false });
       const dropMarker = new google.maps.Marker({ map, label: "D", title: "Destination", visible: false });
       const selected = { pickup: null, drop: null };
@@ -124,7 +121,7 @@
         if (q) dropMarker.setPosition(q.location);
         if (!p || !q) {
           routeRequest++;
-          renderer.set("directions", null);
+          if (routeLine) { routeLine.setMap(null); routeLine = null; }
           if (distanceEl) distanceEl.textContent = "Road distance —";
           if (durationEl) durationEl.textContent = "Travel time —";
           const one = p || q;
@@ -135,24 +132,41 @@
           return;
         }
         const requestId = ++routeRequest;
+        if (routeLine) { routeLine.setMap(null); routeLine = null; }
         if (routeStatus) routeStatus.textContent = "Calculating driving route…";
-        directions.route({
-          origin: p.location,
-          destination: q.location,
-          travelMode: google.maps.TravelMode.DRIVING
-        }, (result, resultStatus) => {
-          if (requestId !== routeRequest) return;
-          if (resultStatus === "OK" && result.routes && result.routes[0]) {
-            renderer.setDirections(result);
-            const leg = result.routes[0].legs[0];
-            if (distanceEl) distanceEl.textContent = "Road distance " + (leg.distance ? leg.distance.text : "—");
-            if (durationEl) durationEl.textContent = "Travel time " + (leg.duration ? leg.duration.text : "—");
-            if (routeStatus) routeStatus.textContent = "Route found between your selected places.";
-          } else {
-            renderer.set("directions", null);
-            if (routeStatus) routeStatus.textContent = "Google could not calculate a driving route. Your selected places are retained.";
-          }
+        if (distanceEl) distanceEl.textContent = "Road distance —";
+        if (durationEl) durationEl.textContent = "Travel time —";
+        const params = new URLSearchParams({
+          origin: p.formattedAddress,
+          destination: q.formattedAddress,
+          journey: journeySelect && journeySelect.value === "ROUND_TRIP" ? "ROUND_TRIP" : "ONE_WAY"
         });
+        fetch("/api/routes/estimate?" + params.toString(), { headers: { "Accept": "application/json" } })
+          .then(async response => {
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.message || "Route estimate request failed.");
+            return data;
+          })
+          .then(data => {
+            if (requestId !== routeRequest) return;
+            if (!data.available || !data.encodedPolyline) throw new Error(data.message || "Google Routes could not calculate this driving route.");
+            if (!google.maps.geometry || !google.maps.geometry.encoding) throw new Error("Google Maps geometry library is unavailable. Please refresh the page.");
+            const path = google.maps.geometry.encoding.decodePath(data.encodedPolyline);
+            if (!path || path.length < 2) throw new Error("The route returned by Google Maps is incomplete.");
+            routeLine = new google.maps.Polyline({ map, path, geodesic: true, strokeColor: "#0b897f", strokeOpacity: 0.95, strokeWeight: 5 });
+            const bounds = new google.maps.LatLngBounds();
+            path.forEach(point => bounds.extend(point));
+            map.fitBounds(bounds, 36);
+            if (distanceEl) distanceEl.textContent = "Road distance " + Number(data.distanceKm).toFixed(1) + " km";
+            if (durationEl) durationEl.textContent = "Travel time " + data.durationMinutes + " min";
+            if (routeStatus) routeStatus.textContent = "Driving route found between your selected places.";
+          })
+          .catch(error => {
+            if (requestId !== routeRequest) return;
+            if (routeLine) { routeLine.setMap(null); routeLine = null; }
+            console.warn("ASMJ route preview could not be calculated", error);
+            if (routeStatus) routeStatus.textContent = error.message || "Route preview is temporarily unavailable. Your selected places are retained.";
+          });
       }
 
       function bindPlaceSearch(input, side) {
