@@ -16,31 +16,49 @@
     });
     menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => menu.removeAttribute('open')));
   });
-  document.querySelectorAll('.nav-toggle').forEach((toggle) => {
-    toggle.addEventListener('click', () => {
-      const header = toggle.closest('header');
-      const expanded = toggle.getAttribute('aria-expanded') === 'true';
-      toggle.setAttribute('aria-expanded', String(!expanded));
-      header.classList.toggle('nav-open', !expanded);
-    });
+  // Delegated, idempotent navigation handling. This also works when a Thymeleaf
+  // fragment is inserted after the initial page script has loaded.
+  if (!document.documentElement.dataset.asmjNavBound) {
+    document.documentElement.dataset.asmjNavBound = 'true';
     document.addEventListener('click', (event) => {
-      const header = toggle.closest('header');
-      if (header && !header.contains(event.target)) {
-        toggle.setAttribute('aria-expanded', 'false');
-        header.classList.remove('nav-open');
+      const toggle = event.target.closest?.('.nav-toggle');
+      if (toggle) {
+        const header = toggle.closest('header');
+        if (!header) return;
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!expanded));
+        toggle.setAttribute('aria-label', expanded ? 'Open navigation menu' : 'Close navigation menu');
+        header.classList.toggle('nav-open', !expanded);
+        event.preventDefault();
+        return;
       }
-    });
-    toggle.closest('header')?.querySelectorAll('.unified-site-nav a').forEach((link) => {
-      link.addEventListener('click', () => {
-        toggle.setAttribute('aria-expanded', 'false');
-        toggle.closest('header').classList.remove('nav-open');
+
+      document.querySelectorAll('header.nav-open').forEach((header) => {
+        if (!header.contains(event.target)) {
+          header.classList.remove('nav-open');
+          header.querySelectorAll('.nav-toggle').forEach((button) => {
+            button.setAttribute('aria-expanded', 'false');
+            button.setAttribute('aria-label', 'Open navigation menu');
+          });
+        } else if (event.target.closest('.unified-site-nav a, .site-nav a')) {
+          header.classList.remove('nav-open');
+          header.querySelectorAll('.nav-toggle').forEach((button) => {
+            button.setAttribute('aria-expanded', 'false');
+            button.setAttribute('aria-label', 'Open navigation menu');
+          });
+        }
       });
     });
+
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        toggle.setAttribute('aria-expanded', 'false');
-        toggle.closest('header').classList.remove('nav-open');
-      }
+      if (event.key !== 'Escape') return;
+      document.querySelectorAll('header.nav-open').forEach((header) => {
+        header.classList.remove('nav-open');
+        header.querySelectorAll('.nav-toggle').forEach((button) => {
+          button.setAttribute('aria-expanded', 'false');
+          button.setAttribute('aria-label', 'Open navigation menu');
+        });
+      });
     });
-  });
+  }
 })();
