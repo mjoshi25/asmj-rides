@@ -920,3 +920,26 @@ tbody tr:nth-child(even){background:#fbfcfe}tbody tr:hover{background:#f3faf8}td
 
 /* Preserve visual focus on the vehicle selected before customer sign-in. */
 .rental-result-card.resume-selected-vehicle{outline:3px solid rgba(11,137,127,.42);box-shadow:0 16px 42px rgba(11,91,91,.14);scroll-margin-top:24px}
+
+/* Rental results: make journey type and the indicative fare fully transparent. */
+.results-route-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.journey-type-pill{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:#e4f5f1;color:#087d70;font-weight:750;font-size:.78rem}
+.results-date-strip{display:flex;gap:18px;flex-wrap:wrap}
+.results-date-strip>span{display:flex;flex-direction:column;gap:5px}
+.fare-breakdown-card{display:block!important;padding:22px!important}
+.route-estimate-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-bottom:18px;border-bottom:1px solid #dce9e8}
+.route-estimate-metrics>div{display:flex;flex-direction:column;gap:7px}
+.route-estimate-metrics strong{font-size:1.35rem;color:#176f7c}
+.route-estimate-metrics small{font-size:.78rem;color:#71818d}
+.route-estimate-metrics .fare-total{padding:14px 16px;background:#e6f6f2;border-radius:12px}
+.route-estimate-metrics .fare-total strong{font-size:1.65rem;color:#078873}
+.fare-breakdown{margin-top:17px}
+.fare-breakdown h3{margin:0 0 10px;font-size:1rem;color:#19364c}
+.fare-line{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:9px 0;border-bottom:1px solid #e8eeee;color:#405466}
+.fare-line>span{display:flex;flex-direction:column;gap:4px}
+.fare-line small{font-size:.76rem;color:#788994}
+.fare-line strong{white-space:nowrap;color:#19364c}
+.fare-grand-total{border-bottom:0;border-top:1px solid #cbdedb;margin-top:5px;padding-top:14px;font-weight:800}
+.fare-grand-total strong{font-size:1.15rem;color:#078873}
+.fare-disclaimer{margin:14px 0 0;font-size:.78rem;line-height:1.55;color:#758590}
+@media(max-width:680px){.route-estimate-metrics{grid-template-columns:1fr 1fr}.route-estimate-metrics .fare-total{grid-column:1/-1}.fare-line{font-size:.9rem}}
