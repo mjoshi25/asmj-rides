@@ -951,3 +951,26 @@ tbody tr:nth-child(even){background:#fbfcfe}tbody tr:hover{background:#f3faf8}td
 .simple-search-grid select,.simple-market-grid select{width:100%;min-height:48px;border:1px solid #d8e2e7;border-radius:11px;padding:0 13px;background:#fff;color:#19364c;font:inherit}
 .simple-search-grid [hidden],.simple-market-grid [hidden]{display:none!important}
 @media(max-width:720px){.header-logout-button{padding:8px 10px;font-size:.78rem}.unified-app-header .header-logout-form{order:3}.home-nav-header .site-nav{flex-wrap:wrap}}
+
+/* Festive rental coupon campaign UI */
+.festive-coupon-dashboard,.coupon-admin-form,.admin-coupon-invitations{margin:22px 0;padding:22px;border:1px solid #dce9e8;border-radius:18px;background:linear-gradient(135deg,#f1fbf8,#f7faff)}
+.coupon-section-heading h2,.coupon-admin-form h2{margin:.35rem 0}
+.festive-coupon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.festive-coupon-card{position:relative;padding:18px;border:1px dashed #0b9282;border-radius:14px;background:#fff;display:flex;flex-direction:column;gap:7px}
+.coupon-ribbon{font-size:.68rem;letter-spacing:.12em;font-weight:800;color:#078878}
+.coupon-code{font-size:1.35rem;letter-spacing:.08em;color:#15364d}
+.festive-coupon-card h3{margin:0;font-size:1rem}.festive-coupon-card p{margin:0;color:#078878;font-weight:800}
+.festive-coupon-card small{color:#667989}
+.coupon-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.coupon-form-grid label,.coupon-admin-form form>label{display:flex;flex-direction:column;gap:6px}
+.coupon-form-grid input,.coupon-form-grid select,.coupon-admin-form textarea{width:100%;box-sizing:border-box}
+.coupon-admin-form form{display:grid;gap:14px}
+.festive-invitation,.coupon-campaign-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:12px 0;padding:18px;border:1px solid #e0e9ed;border-radius:15px;background:#fff}
+.festive-invitation h3,.coupon-campaign-row h3{margin:6px 0}
+.coupon-response-actions,.coupon-campaign-actions{display:flex;flex-wrap:wrap;gap:8px}
+.coupon-response-actions form,.coupon-campaign-actions form{margin:0}
+.coupon-select-field{display:flex;flex-direction:column;gap:7px;margin:14px 0}
+.rental-coupon-select{width:100%;min-height:46px;border:1px solid #b9d6d2;border-radius:10px;padding:10px;background:#fff}
+.coupon-fare-preview{padding:12px 14px;margin:8px 0 14px;border-radius:12px;background:#f0faf7;border:1px solid #d7ece6}
+.coupon-fare-preview small{color:#637987}
+@media(max-width:680px){.coupon-form-grid{grid-template-columns:1fr}.festive-invitation,.coupon-campaign-row{align-items:stretch;flex-direction:column}.coupon-response-actions{width:100%}.coupon-response-actions form,.coupon-response-actions button{width:100%}}

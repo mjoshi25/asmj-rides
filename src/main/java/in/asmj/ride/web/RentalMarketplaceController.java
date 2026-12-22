@@ -26,13 +26,84 @@ public class RentalMarketplaceController {
  private boolean route(Vehicle v,String from,String to,String journey){String fromCity=from.split("::")[0],toCity=to.split("::")[0];boolean outward=fromCity.equals(toCity)||v.getAllowedRouteKeys().contains(fromCity+">"+toCity);boolean reverse=fromCity.equals(toCity)||v.getAllowedRouteKeys().contains(toCity+">"+fromCity);return v.getPickupLocationKeys().contains(from)&&v.getDropLocationKeys().contains(to)&&outward&&(!"ONE_WAY".equals(journey)||v.isSupportsOneWay())&&(!"ROUND_TRIP".equals(journey)||(v.isSupportsRoundTrip()&&v.getPickupLocationKeys().contains(to)&&v.getDropLocationKeys().contains(from)&&reverse));}
  private boolean overlaps(Vehicle v,LocalDateTime start,LocalDateTime end){return bookings.findByVehicleIdAndStatusIn(v.getId(),List.of("REQUESTED","ACCEPTED","DRIVER_ASSIGNED","DRIVER_DECLINED","DRIVER_ACCEPTED","IN_PROGRESS","COMPLETED_PENDING_PAYMENT")).stream().anyMatch(b->b.getPickupAt()!=null&&b.getReturnAt()!=null&&start.isBefore(b.getReturnAt())&&end.isAfter(b.getPickupAt()));}
 
- private boolean voucherEligible(RentalVoucher x,Vehicle v,UserAccount customer){Instant now=Instant.now();if(x==null||!"ACTIVE".equals(x.getStatus())||x.getStartsAt()==null||x.getExpiresAt()==null||now.isBefore(x.getStartsAt())||now.isAfter(x.getExpiresAt())||x.getRedeemedCount()>=x.getMaximumUses())return false;if(!x.getVehicleIds().isEmpty()&&!x.getVehicleIds().contains(v.getId()))return false;if(!Objects.equals(x.getProviderId(),v.getOwnerId())&&!Objects.equals(x.getProviderId(),v.getManagingAgentId()))return false;return bookings.findByVoucherIdAndCustomerId(x.getId(),customer.getId()).size()<x.getMaximumUsesPerCustomer();}
+ private boolean voucherEligible(RentalVoucher x,Vehicle v,UserAccount customer){
+  Instant now=Instant.now();
+  if(x==null||customer==null||!"ACTIVE".equals(x.getStatus())||x.getStartsAt()==null||x.getExpiresAt()==null
+      ||now.isBefore(x.getStartsAt())||now.isAfter(x.getExpiresAt())||x.getRedeemedCount()>=x.getMaximumUses())return false;
+  if(!x.getVehicleIds().isEmpty()&&!x.getVehicleIds().contains(v.getId()))return false;
+  if(x.isAdminCampaign()){
+   boolean ownerAccepted="ACCEPTED".equals(x.getProviderResponse(v.getOwnerId()));
+   boolean agentAccepted=v.getManagingAgentId()!=null&&"ACCEPTED".equals(x.getProviderResponse(v.getManagingAgentId()));
+   boolean driverAccepted=v.getAssignedDriverId()!=null&&"ACCEPTED".equals(x.getProviderResponse(v.getAssignedDriverId()));
+   if(!ownerAccepted&&!agentAccepted&&!driverAccepted)return false;
+  }else if(!Objects.equals(x.getProviderId(),v.getOwnerId())&&!Objects.equals(x.getProviderId(),v.getManagingAgentId()))return false;
+  return bookings.findByVoucherIdAndCustomerId(x.getId(),customer.getId()).size()<x.getMaximumUsesPerCustomer();
+ }
+ private boolean voucherEligibleForExistingBooking(RentalVoucher x,Vehicle v,UserAccount customer,String bookingId){
+  if(!voucherEligibleBaseAndProvider(x,v))return false;
+  if(customer==null)return false;
+  long prior=bookings.findByVoucherIdAndCustomerId(x.getId(),customer.getId()).stream()
+      .filter(existing->!Objects.equals(existing.getId(),bookingId)).count();
+  return prior<x.getMaximumUsesPerCustomer();
+ }
+ private boolean voucherEligibleBaseAndProvider(RentalVoucher x,Vehicle v){
+  Instant now=Instant.now();
+  if(x==null||!"ACTIVE".equals(x.getStatus())||x.getStartsAt()==null||x.getExpiresAt()==null
+      ||now.isBefore(x.getStartsAt())||now.isAfter(x.getExpiresAt())||x.getRedeemedCount()>=x.getMaximumUses())return false;
+  if(!x.getVehicleIds().isEmpty()&&!x.getVehicleIds().contains(v.getId()))return false;
+  if(x.isAdminCampaign())return "ACCEPTED".equals(x.getProviderResponse(v.getOwnerId()))
+      ||(v.getManagingAgentId()!=null&&"ACCEPTED".equals(x.getProviderResponse(v.getManagingAgentId())))
+      ||(v.getAssignedDriverId()!=null&&"ACCEPTED".equals(x.getProviderResponse(v.getAssignedDriverId())));
+  return Objects.equals(x.getProviderId(),v.getOwnerId())||Objects.equals(x.getProviderId(),v.getManagingAgentId());
+ }
  private double discount(RentalVoucher x,double amount){if(amount<x.getMinimumBookingAmount())return 0;double d="PERCENT".equals(x.getDiscountType())?amount*x.getDiscountValue()/100.0:x.getDiscountValue();if(x.getMaximumDiscountAmount()>0)d=Math.min(d,x.getMaximumDiscountAmount());return Math.max(0,Math.min(amount,d));}
- @GetMapping("/rentals/vouchers") public String voucherPage(Authentication a,Model m){UserAccount u=me(a);if(!u.hasGrantedRole("FLEET_OWNER")&&!u.hasGrantedRole("TRAVEL_AGENT"))return "access-denied";m.addAttribute("vouchers",vouchers.findByProviderIdOrderByCreatedAtDesc(u.getId()));m.addAttribute("vehicles",vehicles.findAll().stream().filter(v->manages(u,v,"MANAGE_LISTING")).toList());return "rental-vouchers";}
+ @GetMapping("/rentals/vouchers") public String voucherPage(Authentication a,Model m){
+  UserAccount u=me(a);
+  if(!u.hasGrantedRole("FLEET_OWNER")&&!u.hasGrantedRole("TRAVEL_AGENT")&&!u.hasGrantedRole("DRIVER"))return "access-denied";
+  m.addAttribute("vouchers",u.hasGrantedRole("DRIVER")?List.of():vouchers.findByProviderIdOrderByCreatedAtDesc(u.getId()));
+  m.addAttribute("vehicles",vehicles.findAll().stream().filter(v->manages(u,v,"MANAGE_LISTING")).toList());
+  m.addAttribute("currentProviderId",u.getId());
+  m.addAttribute("adminCoupons",vouchers.findAll().stream().filter(RentalVoucher::isAdminCampaign)
+      .filter(x->x.getInvitedProviderIds().contains(u.getId()))
+      .sorted(Comparator.comparing(RentalVoucher::getCreatedAt,Comparator.nullsLast(Comparator.reverseOrder()))).toList());
+  return "rental-vouchers";
+ }
+ @PostMapping("/rentals/vouchers/{id}/respond") public String respondAdminCoupon(Authentication a,@PathVariable String id,@RequestParam String response){
+  UserAccount u=me(a);
+  if(!u.hasGrantedRole("FLEET_OWNER")&&!u.hasGrantedRole("TRAVEL_AGENT")&&!u.hasGrantedRole("DRIVER"))return "access-denied";
+  if(!List.of("ACCEPT","DECLINE").contains(response))return "redirect:/rentals/vouchers?error=response";
+  RentalVoucher campaign=vouchers.findById(id).orElseThrow();
+  if(!campaign.isAdminCampaign()||!campaign.getInvitedProviderIds().contains(u.getId())
+      ||!"ACTIVE".equals(campaign.getStatus())||campaign.getExpiresAt()==null||Instant.now().isAfter(campaign.getExpiresAt()))
+    return "redirect:/rentals/vouchers?error=invitation";
+  Map<String,String> responses=new HashMap<>(campaign.getProviderResponses());
+  responses.put(u.getId(),"ACCEPT".equals(response)?"ACCEPTED":"DECLINED");
+  campaign.setProviderResponses(responses);vouchers.save(campaign);
+  return "redirect:/rentals/vouchers?couponResponded";
+ }
  @PostMapping("/rentals/vouchers/create") public String createVoucher(Authentication a,@RequestParam String code,@RequestParam String title,@RequestParam String discountType,@RequestParam double discountValue,@RequestParam(defaultValue="0") double minimumBookingAmount,@RequestParam(defaultValue="0") double maximumDiscountAmount,@RequestParam(defaultValue="100") int maximumUses,@RequestParam(defaultValue="1") int maximumUsesPerCustomer,@RequestParam String startsAt,@RequestParam String expiresAt,@RequestParam(required=false) List<String> vehicleIds){UserAccount u=me(a);if(!u.hasGrantedRole("FLEET_OWNER")&&!u.hasGrantedRole("TRAVEL_AGENT"))return "access-denied";String normalized=code.trim().toUpperCase(Locale.ROOT);if(!normalized.matches("[A-Z0-9_-]{4,20}")||vouchers.findByCodeIgnoreCase(normalized).isPresent()||!List.of("PERCENT","FIXED").contains(discountType)||!Double.isFinite(discountValue)||discountValue<=0||("PERCENT".equals(discountType)&&discountValue>100)||minimumBookingAmount<0||maximumDiscountAmount<0||maximumUses<1||maximumUsesPerCustomer<1)return "redirect:/rentals/vouchers?error=validation";List<String> scoped=new ArrayList<>();if(vehicleIds!=null)for(String vid:vehicleIds){Vehicle v=vehicles.findById(vid).orElse(null);if(v==null||!manages(u,v,"MANAGE_LISTING"))return "redirect:/rentals/vouchers?error=vehicle";scoped.add(vid);}Instant start=LocalDateTime.parse(startsAt).atZone(ZoneId.systemDefault()).toInstant(),end=LocalDateTime.parse(expiresAt).atZone(ZoneId.systemDefault()).toInstant();if(!end.isAfter(start))return "redirect:/rentals/vouchers?error=dates";RentalVoucher x=new RentalVoucher();x.setCode(normalized);x.setTitle(title.trim());x.setProviderId(u.getId());x.setProviderRole(u.hasGrantedRole("TRAVEL_AGENT")?"TRAVEL_AGENT":"FLEET_OWNER");x.setDiscountType(discountType);x.setDiscountValue(discountValue);x.setMinimumBookingAmount(minimumBookingAmount);x.setMaximumDiscountAmount(maximumDiscountAmount);x.setMaximumUses(maximumUses);x.setMaximumUsesPerCustomer(maximumUsesPerCustomer);x.setStartsAt(start);x.setExpiresAt(end);x.setVehicleIds(scoped);vouchers.save(x);for(UserAccount c:users.findByRoleIn(List.of("CUSTOMER")))if("APPROVED".equals(c.getStatus()))notifications.notifyUser(c.getId(),"New rental voucher: "+normalized,title+" — "+( "PERCENT".equals(discountType)?discountValue+"% off":"₹"+discountValue+" off")+". Check eligibility and expiry before booking.","/rentals/search",x.getId(),"RENTAL_VOUCHER");return "redirect:/rentals/vouchers?created";}
  @PostMapping("/rentals/vouchers/{id}/disable") public String disableVoucher(Authentication a,@PathVariable String id){UserAccount u=me(a);RentalVoucher x=vouchers.findById(id).orElseThrow();if(!u.getId().equals(x.getProviderId()))return "access-denied";x.setStatus("DISABLED");vouchers.save(x);return "redirect:/rentals/vouchers?disabled";}
  private String supportedKey(Vehicle v,String cityId,boolean pickup){List<String> keys=pickup?v.getPickupLocationKeys():v.getDropLocationKeys();return keys.stream().filter(k->k!=null&&k.startsWith(cityId+"::")).findFirst().orElse(null);}
  private void addRouteKeyMaps(Model m,List<Vehicle> found,String pickupKey,String dropKey){Map<String,String> p=new HashMap<>(),d=new HashMap<>();for(Vehicle v:found){p.put(v.getId(),pickupKey);d.put(v.getId(),dropKey);}m.addAttribute("pickupKeys",p);m.addAttribute("dropKeys",d);}
+ private void addAvailableCoupons(Model m,List<Vehicle> found){
+  Instant now=Instant.now();
+  List<RentalVoucher> active=vouchers.findAll().stream()
+      .filter(x->"ACTIVE".equals(x.getStatus())&&x.getStartsAt()!=null&&x.getExpiresAt()!=null
+          &&!now.isBefore(x.getStartsAt())&&!now.isAfter(x.getExpiresAt())&&x.getRedeemedCount()<x.getMaximumUses())
+      .filter(x->found.stream().anyMatch(v->couponAcceptedForVehicle(x,v)))
+      .toList();
+  Map<String,List<RentalVoucher>> byVehicle=new HashMap<>();
+  for(Vehicle v:found)byVehicle.put(v.getId(),active.stream().filter(x->couponAcceptedForVehicle(x,v)).toList());
+  m.addAttribute("availableVouchers",active);
+  m.addAttribute("vehicleCoupons",byVehicle);
+ }
+ private boolean couponAcceptedForVehicle(RentalVoucher x,Vehicle v){
+  if(!x.getVehicleIds().isEmpty()&&!x.getVehicleIds().contains(v.getId()))return false;
+  if(x.isAdminCampaign())return "ACCEPTED".equals(x.getProviderResponse(v.getOwnerId()))
+      ||(v.getManagingAgentId()!=null&&"ACCEPTED".equals(x.getProviderResponse(v.getManagingAgentId())))
+      ||(v.getAssignedDriverId()!=null&&"ACCEPTED".equals(x.getProviderResponse(v.getAssignedDriverId())));
+  return Objects.equals(x.getProviderId(),v.getOwnerId())||Objects.equals(x.getProviderId(),v.getManagingAgentId());
+ }
  private void addRentalEstimate(Model m,String pickupKey,String dropKey,String journey){try{String fromId=pickupKey.split("::",2)[0],toId=dropKey.split("::",2)[0];ServiceCity from=cities.findById(fromId).orElse(null),to=cities.findById(toId).orElse(null);if(from==null||to==null)return;var estimate=googleRoutes.estimate(from.getCity()+", "+from.getState()+", India",to.getCity()+", "+to.getState()+", India");if(estimate.isPresent()){boolean roundTrip="ROUND_TRIP".equals(journey);double multiplier=roundTrip?2.0:1.0;double oneWayKm=estimate.get().distanceKm();double km=oneWayKm*multiplier;double includedKm=rentalFares.includedKm();double baseFare=rentalFares.baseFare();double distanceCharge=Math.max(0,km-includedKm)*rentalFares.ratePerKm();double calculated=baseFare+distanceCharge;double total=rentalFares.estimate(km);double minimumAdjustment=Math.max(0,total-calculated);m.addAttribute("estimatedDistanceKm",km);m.addAttribute("estimatedFare",total);m.addAttribute("rentalBaseFare",baseFare);m.addAttribute("rentalIncludedKm",includedKm);m.addAttribute("rentalDistanceCharge",distanceCharge);m.addAttribute("rentalMinimumAdjustment",minimumAdjustment);m.addAttribute("rentalPerKmRate",rentalFares.ratePerKm());m.addAttribute("routeDurationMinutes",estimate.get().durationMinutes()*multiplier);m.addAttribute("routeEstimateAvailable",true);}else m.addAttribute("routeEstimateAvailable",false);}catch(Exception ignored){m.addAttribute("routeEstimateAvailable",false);}}
  private String safeMapAddress(String value){if(value==null)return "";String cleaned=value.trim();return cleaned.length()>300?cleaned.substring(0,300):cleaned;}
  @PostMapping("/vehicles/search") public String publicCitySearch(@RequestParam String pickupCityId,@RequestParam String dropCityId,@RequestParam String pickupAt,@RequestParam String returnAt,@RequestParam(defaultValue="ONE_WAY") String journey,@RequestParam(defaultValue="WITH_DRIVER") String mode,@RequestParam(required=false) String pickupAddress,@RequestParam(required=false) String dropAddress,Model m,HttpSession session){
@@ -52,7 +123,7 @@ public class RentalMarketplaceController {
   if(!end.isAfter(start)||start.isBefore(LocalDateTime.now()))return "redirect:/?error=dates";
   Map<String,String> pickupMap=new HashMap<>(),dropMap=new HashMap<>();List<Vehicle> found=new ArrayList<>();
   for(Vehicle v:vehicles.findByStatus("APPROVED")){if(!"ACTIVE".equals(v.getOperationalStatus())||("WITH_DRIVER".equals(mode)?!v.isSupportsWithDriver():!v.isSupportsSelfDrive())||overlaps(v,start,end))continue;String pk=supportedKey(v,from.getId(),true),dk=supportedKey(v,to.getId(),false);if(pk==null||dk==null||!route(v,pk,dk,journey))continue;found.add(v);pickupMap.put(v.getId(),pk);dropMap.put(v.getId(),dk);}
-  m.addAttribute("vehicles",found);m.addAttribute("pickupKeys",pickupMap);m.addAttribute("dropKeys",dropMap);m.addAttribute("pickupKey",from.getCity());m.addAttribute("dropKey",to.getCity());m.addAttribute("pickupAt",pickupAt);m.addAttribute("returnAt",returnAt);m.addAttribute("journey",journey);m.addAttribute("mode",mode);m.addAttribute("pickupAddress",safeMapAddress(pickupAddress));m.addAttribute("dropAddress",safeMapAddress(dropAddress));m.addAttribute("availableVouchers",List.of());
+  m.addAttribute("vehicles",found);m.addAttribute("pickupKeys",pickupMap);m.addAttribute("dropKeys",dropMap);m.addAttribute("pickupKey",from.getCity());m.addAttribute("dropKey",to.getCity());m.addAttribute("pickupAt",pickupAt);m.addAttribute("returnAt",returnAt);m.addAttribute("journey",journey);m.addAttribute("mode",mode);m.addAttribute("pickupAddress",safeMapAddress(pickupAddress));m.addAttribute("dropAddress",safeMapAddress(dropAddress));addAvailableCoupons(m,found);
   String estimatePickup=from.getId()+"::"+(from.getPinCodes().isEmpty()?"":from.getPinCodes().get(0));String estimateDrop=to.getId()+"::"+(to.getPinCodes().isEmpty()?"":to.getPinCodes().get(0));addRentalEstimate(m,estimatePickup,estimateDrop,journey);return "rental-results";
  }
  @GetMapping("/rentals/resume-search") public String resumeSearch(Authentication authentication, Model model, HttpSession session, @RequestParam(required=false) String vehicleId){
@@ -91,7 +162,8 @@ public class RentalMarketplaceController {
   String estimatePickup=found.isEmpty()?from.getId()+"::"+(from.getPinCodes().isEmpty()?"":from.getPinCodes().get(0)):pickupMap.get(found.get(0).getId());
   String estimateDrop=found.isEmpty()?to.getId()+"::"+(to.getPinCodes().isEmpty()?"":to.getPinCodes().get(0)):dropMap.get(found.get(0).getId());
   addRentalEstimate(m,estimatePickup,estimateDrop,journey);
-  m.addAttribute("availableVouchers",vouchers.findAll().stream().filter(x->x.getExpiresAt()!=null&&x.getStartsAt()!=null&&Instant.now().compareTo(x.getStartsAt())>=0&&Instant.now().compareTo(x.getExpiresAt())<=0&&"ACTIVE".equals(x.getStatus())&&x.getRedeemedCount()<x.getMaximumUses()).filter(x->found.stream().anyMatch(v->(Objects.equals(x.getProviderId(),v.getOwnerId())||Objects.equals(x.getProviderId(),v.getManagingAgentId()))&&(x.getVehicleIds().isEmpty()||x.getVehicleIds().contains(v.getId())))).toList());
+  UserAccount customer= aCustomerOrNull();
+  addAvailableCoupons(m,found);
   return "rental-results";
  }
  @PostMapping("/rentals/book") public String requestBooking(Authentication a,@RequestParam String vehicleId,@RequestParam String pickupKey,@RequestParam String dropKey,@RequestParam String pickupAt,@RequestParam String returnAt,@RequestParam(defaultValue="ONE_WAY") String journey,@RequestParam(defaultValue="WITH_DRIVER") String mode,@RequestParam(required=false) String note,@RequestParam(required=false) String voucherCode,@RequestParam(required=false) String pickupAddress,@RequestParam(required=false) String dropAddress){UserAccount customer=me(a);Vehicle v=vehicles.findById(vehicleId).orElseThrow();LocalDateTime start=LocalDateTime.parse(pickupAt),end=LocalDateTime.parse(returnAt);
@@ -117,7 +189,7 @@ public class RentalMarketplaceController {
     b.setAssignedVehicleId(v.getId());b.setAssignedVehicleNumber(v.getRegistrationNumber());
     notifications.notifyUser(d.getId(),"Rental assignment","A rental booking has been assigned to you. Please accept or decline.","/rentals/driver",b.getId(),"RENTAL_DRIVER_ASSIGNMENT");
    } else {b.setAssignedVehicleId(v.getId());b.setAssignedVehicleNumber(v.getRegistrationNumber());b.setStatus("ACCEPTED");}
-   b.setOriginalQuotedAmount(quotedAmount);payable=quotedAmount;if(!List.of("NONE","PERCENT","FIXED").contains(providerDiscountType)||!Double.isFinite(providerDiscountValue)||providerDiscountValue<0||("PERCENT".equals(providerDiscountType)&&providerDiscountValue>100))return "redirect:/rentals/provider?error=discount";double providerOff="PERCENT".equals(providerDiscountType)?quotedAmount*providerDiscountValue/100.0:("FIXED".equals(providerDiscountType)?providerDiscountValue:0);providerOff=Math.min(quotedAmount,Math.max(0,providerOff));b.setProviderDiscountAmount(providerOff);payable-=providerOff;if(b.getVoucherId()!=null){RentalVoucher vx=vouchers.findById(b.getVoucherId()).orElse(null);if(vx==null||!"ACTIVE".equals(vx.getStatus())||vx.getExpiresAt()==null||Instant.now().isAfter(vx.getExpiresAt())||vx.getRedeemedCount()>=vx.getMaximumUses()||(!vx.getVehicleIds().isEmpty()&&!vx.getVehicleIds().contains(v.getId()))||(!Objects.equals(vx.getProviderId(),v.getOwnerId())&&!Objects.equals(vx.getProviderId(),v.getManagingAgentId())))return "redirect:/rentals/provider?error=voucher";double off=discount(vx,payable);if(off<=0)return "redirect:/rentals/provider?error=voucher";b.setDiscountAmount(off);payable-=off;vx.setRedeemedCount(vx.getRedeemedCount()+1);vouchers.save(vx);}b.setDiscountAmount(b.getDiscountAmount()+providerOff);b.setQuotedAmount(payable);if(b.getEstimatedDistanceKm()!=null&&b.getEstimatedDistanceKm()>0){b.setAgreedPerKmRate(rentalFares.ratePerKm());b.setIncludedKmSnapshot(rentalFares.includedKm());b.setMinimumFareSnapshot(rentalFares.minimumFare());b.setFareBaseComponent(rentalFares.baseComponentForAgreedQuote(payable,b.getEstimatedDistanceKm()));}else{b.setAgreedPerKmRate(0);b.setFareBaseComponent(payable);}String paymentInfo=paymentInstructions==null||paymentInstructions.isBlank()?v.getPaymentInstructions():paymentInstructions.trim();b.setProviderPaymentInstructions(paymentInfo==null?null:paymentInfo.substring(0,Math.min(1000,paymentInfo.length())));b.setBookingAcceptedById(u.getId());b.setBookingAcceptedByRole(u.hasGrantedRole("TRAVEL_AGENT")?"TRAVEL_AGENT":"VEHICLE_OWNER");bookings.save(b);
+   b.setOriginalQuotedAmount(quotedAmount);payable=quotedAmount;if(!List.of("NONE","PERCENT","FIXED").contains(providerDiscountType)||!Double.isFinite(providerDiscountValue)||providerDiscountValue<0||("PERCENT".equals(providerDiscountType)&&providerDiscountValue>100))return "redirect:/rentals/provider?error=discount";double providerOff="PERCENT".equals(providerDiscountType)?quotedAmount*providerDiscountValue/100.0:("FIXED".equals(providerDiscountType)?providerDiscountValue:0);providerOff=Math.min(quotedAmount,Math.max(0,providerOff));b.setProviderDiscountAmount(providerOff);payable-=providerOff;if(b.getVoucherId()!=null){RentalVoucher vx=vouchers.findById(b.getVoucherId()).orElse(null);UserAccount couponCustomer=users.findById(b.getCustomerId()).orElse(null);if(!voucherEligibleForExistingBooking(vx,v,couponCustomer,b.getId()))return "redirect:/rentals/provider?error=voucher";double off=discount(vx,payable);if(off<=0)return "redirect:/rentals/provider?error=voucher";b.setDiscountAmount(off);payable-=off;vx.setRedeemedCount(vx.getRedeemedCount()+1);vouchers.save(vx);}b.setDiscountAmount(b.getDiscountAmount()+providerOff);b.setQuotedAmount(payable);if(b.getEstimatedDistanceKm()!=null&&b.getEstimatedDistanceKm()>0){b.setAgreedPerKmRate(rentalFares.ratePerKm());b.setIncludedKmSnapshot(rentalFares.includedKm());b.setMinimumFareSnapshot(rentalFares.minimumFare());b.setFareBaseComponent(rentalFares.baseComponentForAgreedQuote(payable,b.getEstimatedDistanceKm()));}else{b.setAgreedPerKmRate(0);b.setFareBaseComponent(payable);}String paymentInfo=paymentInstructions==null||paymentInstructions.isBlank()?v.getPaymentInstructions():paymentInstructions.trim();b.setProviderPaymentInstructions(paymentInfo==null?null:paymentInfo.substring(0,Math.min(1000,paymentInfo.length())));b.setBookingAcceptedById(u.getId());b.setBookingAcceptedByRole(u.hasGrantedRole("TRAVEL_AGENT")?"TRAVEL_AGENT":"VEHICLE_OWNER");bookings.save(b);
   } finally {reservationLocks.release(v.getId(),lock);}
   notifications.notifyUser(b.getCustomerId(),"Rental request accepted","Your rental request was accepted. Original fare: ₹"+quotedAmount+", discount: ₹"+b.getDiscountAmount()+", payable: ₹"+payable,"/rentals/my-bookings",b.getId(),"RENTAL_ACCEPTED");return "redirect:/rentals/provider?accepted";
  }
