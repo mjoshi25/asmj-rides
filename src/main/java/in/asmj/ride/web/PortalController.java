@@ -128,11 +128,10 @@ public class PortalController {
         return new ArrayList<>(clean);
     }
     private void applyCoverage(Vehicle v,List<String> pickupInput,List<String> dropInput,List<String> routeInput,boolean oneWay,boolean roundTrip){
-        List<String> pickups=validateLocationKeys(pickupInput),drops=validateLocationKeys(dropInput);
         if(!oneWay&&!roundTrip)throw new IllegalArgumentException("Enable at least one journey type.");
-        v.setPickupLocationKeys(pickups);v.setDropLocationKeys(drops);v.setAllowedRouteKeys(validateRouteKeys(routeInput,pickups,drops));
+        v.setPickupLocationKeys(new ArrayList<>());v.setDropLocationKeys(new ArrayList<>());v.setAllowedRouteKeys(new ArrayList<>());
         v.setSupportsOneWay(oneWay);v.setSupportsRoundTrip(roundTrip);
-        String firstCityId=pickups.get(0).split("::",2)[0];ServiceCity first=cities.findById(firstCityId).orElseThrow();v.setBaseCityId(first.getId());v.setBaseCity(first.getCity());
+        // Base city is optional; current journey map and active service-city validation determine coverage.
     }
 
     private void applyRentalModes(Vehicle vehicle, boolean withDriver, boolean selfDrive){
@@ -225,7 +224,7 @@ public class PortalController {
         users.save(user);
         return "redirect:/admin?agentProfileUpdated";
     }
-    @PostMapping("/admin/vehicle/{id}")String vehicle(@PathVariable String id,@RequestParam String status){var v=vehicles.findById(id).orElseThrow();if(!List.of("APPROVED","REJECTED","PENDING").contains(status))throw new IllegalArgumentException();if("APPROVED".equals(status)){if(!documentRequirements.verifiedVehicleDocuments(v))return "redirect:/admin/uploads?vehicleDocumentsRequired";if(v.getPickupLocationKeys()==null||v.getPickupLocationKeys().isEmpty()||v.getDropLocationKeys()==null||v.getDropLocationKeys().isEmpty()||v.getAllowedRouteKeys()==null||v.getAllowedRouteKeys().isEmpty())return "redirect:/admin/uploads?vehicleCoverageRequired";}v.setStatus(status);vehicles.save(v);return "redirect:/admin";}
+    @PostMapping("/admin/vehicle/{id}")String vehicle(@PathVariable String id,@RequestParam String status){var v=vehicles.findById(id).orElseThrow();if(!List.of("APPROVED","REJECTED","PENDING").contains(status))throw new IllegalArgumentException();if("APPROVED".equals(status)){if(!documentRequirements.verifiedVehicleDocuments(v))return "redirect:/admin/uploads?vehicleDocumentsRequired";}v.setStatus(status);vehicles.save(v);return "redirect:/admin";}
 
     @GetMapping("/admin/document-requirements") String documentRequirements(Model model){model.addAttribute("catalog",documentRequirements.allDefinitions());model.addAttribute("auditLog",documentRequirements.auditLog());return "admin-document-requirements";}
     @PostMapping("/admin/document-requirements/add") String addDocument(@RequestParam String role,@RequestParam String code,@RequestParam String name,@RequestParam(required=false)String description,@RequestParam(defaultValue="false")boolean mandatory,@RequestParam(defaultValue="false")boolean expiryDateRequired,Authentication a){try{documentRequirements.add(role,code,name,description,mandatory,expiryDateRequired,a.getName());return "redirect:/admin/document-requirements?saved";}catch(IllegalArgumentException ex){return "redirect:/admin/document-requirements?error="+enc(ex.getMessage());}}

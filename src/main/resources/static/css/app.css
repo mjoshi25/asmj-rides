@@ -1003,3 +1003,15 @@ tbody tr:nth-child(even){background:#fbfcfe}tbody tr:hover{background:#f3faf8}td
 .places-search-form .current-location-btn{justify-self:start;min-height:36px;margin-top:2px;padding:8px 13px;border-radius:10px;font-size:11px}
 .places-search-form .current-location-btn:disabled{opacity:.65;cursor:wait;transform:none}
 @media(max-width:640px){.places-search-form .current-location-btn{width:100%;min-height:42px}}
+
+/* ASMJ Rides marketplace-wide visual system refresh */
+:root{--ride-ink:#10243d;--ride-muted:#65768b;--ride-line:#e2eaf1;--ride-panel:#fff;--ride-bg:#f4f7fb;--ride-accent:#0b927e;--ride-accent-dark:#087663;--ride-radius:20px}
+body{background:var(--ride-bg);color:var(--ride-ink)}
+main,.page,.dashboard,.container,.content-wrap{max-width:1240px}
+main>h1,.page>h1,.dashboard>h1{font-weight:900;letter-spacing:-.8px;color:var(--ride-ink)}
+main>section,.page>section,.dashboard>section,.panel,.surface,.form-card,.dashboard-card,.stat-card,.booking-card,.vehicle-card,.result-card{border:1px solid var(--ride-line);border-radius:var(--ride-radius);background:var(--ride-panel);box-shadow:0 10px 30px rgba(19,42,70,.045)}
+input,select,textarea{border-color:#d8e2ec!important;border-radius:11px!important;min-height:43px}input:focus,select:focus,textarea:focus{outline:3px solid rgba(11,146,126,.13)!important;border-color:var(--ride-accent)!important}
+button,.btn,.button{border-radius:11px;font-weight:800;transition:transform .16s,box-shadow .16s}button:hover,.btn:hover,.button:hover{transform:translateY(-1px)}
+table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;border:1px solid var(--ride-line);border-radius:15px;background:#fff}th{background:#f1f6f9;color:#43566d;font-size:11px;text-transform:uppercase;letter-spacing:.5px}td,th{padding:12px 14px;border-bottom:1px solid #e9eef3}tr:last-child td{border-bottom:0}
+.site-footer{margin-top:48px}
+@media(max-width:720px){main,.page,.dashboard,.container,.content-wrap{width:calc(100% - 24px);padding-left:0;padding-right:0}.table-wrap{overflow-x:auto}table{min-width:650px}button,.btn,.button{min-height:42px}.dashboard-grid,.stats-grid,.card-grid{grid-template-columns:1fr!important}}

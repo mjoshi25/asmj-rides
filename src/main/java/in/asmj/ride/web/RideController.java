@@ -49,11 +49,9 @@ public class RideController {
   if(!List.of("CAR","AUTO","BIKE","OTHER").contains(category)||!List.of("ONE_WAY","ROUND_TRIP").contains(journeyType))return ResponseEntity.badRequest().body(Map.of("configured",false,"message","Invalid journey details."));
   ServiceCity from=cities.findById(pickupCityId).filter(ServiceCity::isActive).orElse(null),to=cities.findById(destinationCityId).filter(ServiceCity::isActive).orElse(null);
   if(from==null||to==null||!from.getPinCodes().contains(pickupPinCode)||!to.getPinCodes().contains(destinationPinCode))return ResponseEntity.badRequest().body(Map.of("configured",false,"message","Select valid service cities and PIN codes."));
-  RouteDistance route=findRoute(pickupCityId,pickupPinCode,destinationCityId,destinationPinCode);
-  double multiplier="ROUND_TRIP".equals(journeyType)?2:1;
-  double oneWay;String sourceNote;
-  if(route!=null){oneWay=route.getDistanceKm();sourceNote=route.getSourceNote();}
-  else {var google=googleRoutes.estimate(from.getCity()+" "+pickupPinCode+", "+from.getState()+", India",to.getCity()+" "+destinationPinCode+", "+to.getState()+", India");if(google.isEmpty()){data.put("configured",false);data.put("message","Automatic road distance is unavailable. Configure Google Routes API or add this route in Admin → Locations.");return ResponseEntity.ok(data);}oneWay=google.get().distanceKm();sourceNote="Google Maps Routes API";}
+  var google=googleRoutes.estimate(from.getCity()+" "+pickupPinCode+", "+from.getState()+", India",to.getCity()+" "+destinationPinCode+", "+to.getState()+", India");
+  if(google.isEmpty()){data.put("configured",false);data.put("message","Google Maps could not calculate this route. Please adjust the pickup or destination on the map and try again.");return ResponseEntity.ok(data);}
+  double oneWay=google.get().distanceKm();String sourceNote="Google Maps Routes API";
   double total=oneWay*multiplier;
   data.put("configured",true);data.put("oneWayDistanceKm",oneWay);data.put("distanceKm",total);data.put("fare",fareCalculator.estimate(fare(),category,oneWay)*multiplier);data.put("roundTrip",multiplier==2);data.put("sourceNote",sourceNote);
   return ResponseEntity.ok(data);
@@ -77,20 +75,11 @@ public class RideController {
  }
  private String locationKey(String cityId,String pin){return cityId+"::"+pin;}
  private boolean coversRoute(Vehicle v,String pickupCityId,String pickupPin,String destinationCityId,String destinationPin,String journeyType){
-  if("ROUND_TRIP".equals(journeyType)?!v.isSupportsRoundTrip():!v.isSupportsOneWay())return false;
-  if(v.getPickupLocationKeys()==null||v.getPickupLocationKeys().isEmpty()||v.getDropLocationKeys()==null||v.getDropLocationKeys().isEmpty())return false;
-  if(!v.getPickupLocationKeys().contains(locationKey(pickupCityId,pickupPin))||!v.getDropLocationKeys().contains(locationKey(destinationCityId,destinationPin)))return false;
-  List<String> routes=v.getAllowedRouteKeys();if(routes==null||routes.isEmpty()||!routes.contains(pickupCityId+">"+destinationCityId))return false;
-  if("ROUND_TRIP".equals(journeyType))return v.getPickupLocationKeys().contains(locationKey(destinationCityId,destinationPin))&&v.getDropLocationKeys().contains(locationKey(pickupCityId,pickupPin))&&routes.contains(destinationCityId+">"+pickupCityId);
-  return true;
+  // Providers no longer maintain route lists. Any approved, available vehicle may accept a journey.
+  return "ROUND_TRIP".equals(journeyType)?v.isSupportsRoundTrip():v.isSupportsOneWay();
  }
  private boolean documentsApproved(Vehicle v){ return documentRequirements.verifiedVehicleDocuments(v); }
- private boolean coversReturnRoute(Vehicle v,RideBooking r){
-  return v.isSupportsRoundTrip()&&v.getPickupLocationKeys()!=null&&v.getDropLocationKeys()!=null
-   &&v.getPickupLocationKeys().contains(locationKey(r.getDestinationCityId(),r.getDestinationPinCode()))
-   &&v.getDropLocationKeys().contains(locationKey(r.getPickupCityId(),r.getPickupPinCode()))
-   &&v.getAllowedRouteKeys()!=null&&v.getAllowedRouteKeys().contains(r.getDestinationCityId()+">"+r.getPickupCityId());
- }
+ private boolean coversReturnRoute(Vehicle v,RideBooking r){ return v.isSupportsRoundTrip(); }
  @GetMapping("/rides/available-vehicles") @ResponseBody ResponseEntity<List<Map<String,Object>>> availableVehicles(Authentication a,@RequestParam String category,@RequestParam String pickupCityId,@RequestParam String pickupPinCode,@RequestParam String destinationCityId,@RequestParam String destinationPinCode,@RequestParam(defaultValue="ONE_WAY") String journeyType,@RequestParam(defaultValue="IMMEDIATE") String tripType,@RequestParam(required=false) String scheduledAt,@RequestParam(required=false) String returnAt){
   me(a);
   if(cities.findById(pickupCityId).filter(ServiceCity::isActive).isEmpty()||cities.findById(destinationCityId).filter(ServiceCity::isActive).isEmpty()||!List.of("CAR","AUTO","BIKE","OTHER").contains(category)||!List.of("IMMEDIATE","SCHEDULED").contains(tripType)||!List.of("ONE_WAY","ROUND_TRIP").contains(journeyType))return ResponseEntity.badRequest().body(List.of());
@@ -139,11 +128,8 @@ public class RideController {
     if(!"ACTIVE".equals(v.getOperationalStatus()))reasons.add("Operational status is "+v.getOperationalStatus());
     if(!documentsApproved(v))reasons.add("Verified photo, RC and insurance requirements are not all satisfied");
     String pk=locationKey(pickupCityId,pickupPinCode),dk=locationKey(destinationCityId,destinationPinCode);
-    if(v.getPickupLocationKeys()==null||!v.getPickupLocationKeys().contains(pk))reasons.add("Pickup coverage missing: "+pk);
-    if(v.getDropLocationKeys()==null||!v.getDropLocationKeys().contains(dk))reasons.add("Drop-off coverage missing: "+dk);
-    if(v.getAllowedRouteKeys()==null||!v.getAllowedRouteKeys().contains(pickupCityId+">"+destinationCityId))reasons.add("Forward permitted route missing: "+pickupCityId+">"+destinationCityId);
-    if("ROUND_TRIP".equals(journeyType)){if(!v.isSupportsRoundTrip())reasons.add("Round-trip disabled");if(v.getPickupLocationKeys()==null||!v.getPickupLocationKeys().contains(dk))reasons.add("Return pickup coverage missing");if(v.getDropLocationKeys()==null||!v.getDropLocationKeys().contains(pk))reasons.add("Return drop-off coverage missing");if(v.getAllowedRouteKeys()==null||!v.getAllowedRouteKeys().contains(destinationCityId+">"+pickupCityId))reasons.add("Reverse permitted route missing");}
-    else if(!v.isSupportsOneWay())reasons.add("One-way disabled");
+    if("ROUND_TRIP".equals(journeyType)&&!v.isSupportsRoundTrip())reasons.add("Round-trip disabled");
+    else if(!"ROUND_TRIP".equals(journeyType)&&!v.isSupportsOneWay())reasons.add("One-way disabled");
     if(!vehicleAvailable(v,start,end))reasons.add("Conflicting booking in immediate four-hour window");
     UserAccount owner=users.findById(v.getOwnerId()).orElse(null);if(owner==null)reasons.add("Owner account not found");else{if(!"APPROVED".equals(owner.getStatus()))reasons.add("Owner status is "+owner.getStatus());if(!owner.isMobileVerified())reasons.add("Owner mobile is not verified");if(!(owner.hasGrantedRole("DRIVER")||owner.hasGrantedRole("FLEET_OWNER")))reasons.add("Owner role is "+owner.getRole());
      UserAccount driver=v.getAssignedDriverId()==null?(owner.hasGrantedRole("DRIVER")?owner:null):users.findById(v.getAssignedDriverId()).orElse(null);
@@ -163,10 +149,10 @@ public class RideController {
   ServiceCity pc=cities.findById(pickupCityId).filter(ServiceCity::isActive).orElse(null), dc=cities.findById(destinationCityId).filter(ServiceCity::isActive).orElse(null);if(pc==null||dc==null||!pc.getPinCodes().contains(pickupPinCode)||!dc.getPinCodes().contains(destinationPinCode))return "redirect:/customer?error=locationPin";
   if(pc.getId().equals(dc.getId())&&pickupPinCode.equals(destinationPinCode)&&pickup.trim().equalsIgnoreCase(destination.trim()))return "redirect:/customer?error=locations";
   RideBooking r=new RideBooking();r.setCustomerId(u.getId());r.setCustomerName(u.getName());r.setCustomerMobile(u.getMobile());r.setPickup(pickup.trim());r.setDestination(destination.trim());r.setPickupCityId(pc.getId());r.setPickupCity(pc.getCity());r.setPickupPinCode(pickupPinCode);r.setDestinationCityId(dc.getId());r.setDestinationCity(dc.getCity());r.setDestinationPinCode(destinationPinCode);r.setJourneyType(journeyType);r.setReturnLegStatus("ROUND_TRIP".equals(journeyType)?"REQUESTED":"NOT_APPLICABLE");r.setCategory(category);r.setTripType(tripType);r.setPaymentMethod(paymentMethod);
-  RouteDistance configuredRoute=findRoute(pickupCityId,pickupPinCode,destinationCityId,destinationPinCode);
   double journeyMultiplier="ROUND_TRIP".equals(journeyType)?2:1;
-  double oneWayDistance=configuredRoute!=null?configuredRoute.getDistanceKm():distanceKm/journeyMultiplier;
-  if(configuredRoute==null){var google=googleRoutes.estimate(pc.getCity()+" "+pickupPinCode+", "+pc.getState()+", India",dc.getCity()+" "+destinationPinCode+", "+dc.getState()+", India");if(google.isPresent())oneWayDistance=google.get().distanceKm();}
+  var googleEstimate=googleRoutes.estimate(pc.getCity()+" "+pickupPinCode+", "+pc.getState()+", India",dc.getCity()+" "+destinationPinCode+", "+dc.getState()+", India");
+  if(googleEstimate.isEmpty())return "redirect:/customer?error=distance";
+  double oneWayDistance=googleEstimate.get().distanceKm();
   double acceptedDistance=oneWayDistance*journeyMultiplier;
   if(acceptedDistance<=0||acceptedDistance>6000)return "redirect:/customer?error=distance";
   r.setEstimatedDistanceKm(acceptedDistance);r.setEstimatedFare(fareCalculator.estimate(fare(),category,oneWayDistance)*journeyMultiplier);r.setFareEstimateAccepted(true);r.setFareEstimateAcceptedAt(Instant.now());
@@ -213,14 +199,14 @@ public class RideController {
   LocalDateTime assignStart=r.getScheduledAt()!=null?r.getScheduledAt():LocalDateTime.now(),assignEnd=r.getReturnAt()!=null?r.getReturnAt():assignStart.plusHours(4);
   String vehicleLock=reservationLocks.tryAcquire(v.getId());if(vehicleLock==null)return "redirect:/driver?error=vehicleBusy";
   if(!vehicleAvailable(v,assignStart,assignEnd,r.getId())){reservationLocks.release(v.getId(),vehicleLock);return "redirect:/driver?error=vehicleBusy";}
-  r.setAssignedDriverId(u.getId());r.setAssignedDriverName(u.getName());r.setAssignedVehicleId(v.getId());r.setAssignedVehicleNumber(v.getRegistrationNumber());if("ROUND_TRIP".equals(r.getJourneyType())&&r.getReturnAssignedDriverId()==null){r.setReturnAssignedDriverId(u.getId());r.setReturnAssignedDriverName(u.getName());r.setReturnAssignedVehicleId(v.getId());r.setReturnAssignedVehicleNumber(v.getRegistrationNumber());}r.setPickupOtp(String.format("%06d",random.nextInt(1_000_000)));r.addStatusEvent("REQUESTED","ACCEPTED",u.getName(),"Driver accepted ride");r.setStatus("ACCEPTED");try{rides.save(r);}finally{reservationLocks.release(v.getId(),vehicleLock);}notifications.notifyUser(r.getCustomerId(),"Driver assigned",u.getName()+" accepted your ride. Vehicle: "+v.getRegistrationNumber()+".","/customer",r.getId(),"RIDE_ASSIGNED");return "redirect:/driver?accepted";
+  r.setAssignedDriverId(u.getId());r.setAssignedDriverName(u.getName());r.setAssignedVehicleId(v.getId());r.setAssignedVehicleNumber(v.getRegistrationNumber());if("ROUND_TRIP".equals(r.getJourneyType())&&r.getReturnAssignedDriverId()==null){r.setReturnAssignedDriverId(u.getId());r.setReturnAssignedDriverName(u.getName());r.setReturnAssignedVehicleId(v.getId());r.setReturnAssignedVehicleNumber(v.getRegistrationNumber());}r.setPickupOtp(String.format("%06d",random.nextInt(1_000_000)));r.addStatusEvent("REQUESTED","ACCEPTED",u.getName(),"Driver accepted ride");r.setStatus("ACCEPTED");try{rides.save(r);}finally{reservationLocks.release(v.getId(),vehicleLock);}notifications.notifyUser(r.getCustomerId(),"Driver assigned",u.getName()+" accepted your ride. Vehicle: "+v.getRegistrationNumber()+".","/customer",r.getId(),"RIDE_ASSIGNED");notifications.notifyAdmins("Ride booking accepted",""+u.getName()+" accepted booking "+r.getId()+" for "+r.getPickup()+" to "+r.getDestination()+".","/admin/rides",r.getId(),"RIDE_ACCEPTED");return "redirect:/driver?accepted";
  }
 
  @PostMapping("/rides/{id}/assignment/respond") String respondFleetRideAssignment(Authentication a,@PathVariable String id,@RequestParam String decision){
   UserAccount u=me(a);if(u.hasGrantedRole("FLEET_OWNER")&&!fleetOwnerCanDrive(u))return "redirect:/fleet?selfDriverDisabled"; RideBooking r=rides.findById(id).orElseThrow();
   if(!u.hasGrantedRole("DRIVER") || !u.getId().equals(r.getAssignedDriverId()) || !"ASSIGNED".equals(r.getStatus()) || !u.isMobileVerified() || !"APPROVED".equals(u.getStatus())) return "redirect:/driver?error=assignment";
   if("ACCEPT".equals(decision)){r.setStatus("ACCEPTED");r.addStatusEvent("ASSIGNED","ACCEPTED",u.getName(),"Driver accepted fleet owner assignment");rides.save(r);notifications.notifyUser(r.getCustomerId(),"Driver assigned",u.getName()+" accepted your ride. Vehicle: "+r.getAssignedVehicleNumber()+".","/customer",r.getId(),"RIDE_ASSIGNED");return "redirect:/driver?accepted";}
-  if("DECLINE".equals(decision)){String oldDriver=r.getAssignedDriverId();r.setAssignedDriverId(null);r.setAssignedDriverName(null);r.setAssignedVehicleId(null);r.setAssignedVehicleNumber(null);r.setPickupOtp(null);if(u.getId().equals(r.getReturnAssignedDriverId())){r.setReturnAssignedDriverId(null);r.setReturnAssignedDriverName(null);r.setReturnAssignedVehicleId(null);r.setReturnAssignedVehicleNumber(null);r.setReturnPickupOtp(null);}r.setStatus("REQUESTED");r.addStatusEvent("ASSIGNED","REQUESTED",u.getName(),"Driver declined fleet owner assignment");rides.save(r);notifications.notifyUser(r.getCustomerId(),"Driver assignment declined","The assigned driver declined. The fleet owner or admin will arrange another driver.","/customer",r.getId(),"RIDE_ASSIGNMENT_DECLINED");return "redirect:/driver?declined";}
+  if("DECLINE".equals(decision)){String oldDriver=r.getAssignedDriverId();r.setAssignedDriverId(null);r.setAssignedDriverName(null);r.setAssignedVehicleId(null);r.setAssignedVehicleNumber(null);r.setPickupOtp(null);if(u.getId().equals(r.getReturnAssignedDriverId())){r.setReturnAssignedDriverId(null);r.setReturnAssignedDriverName(null);r.setReturnAssignedVehicleId(null);r.setReturnAssignedVehicleNumber(null);r.setReturnPickupOtp(null);}r.setStatus("REQUESTED");r.addStatusEvent("ASSIGNED","REQUESTED",u.getName(),"Driver declined fleet owner assignment");rides.save(r);notifications.notifyUser(r.getCustomerId(),"Driver assignment declined","The assigned driver declined. The request is available for another eligible provider.","/customer",r.getId(),"RIDE_ASSIGNMENT_DECLINED");notifications.notifyAdmins("Ride assignment declined",u.getName()+" declined booking "+r.getId()+". It is available for another provider.","/admin/rides",r.getId(),"RIDE_DECLINED");return "redirect:/driver?declined";}
   return "redirect:/driver?error=assignment";
  }
  @PostMapping("/rides/{id}/status") String updateStatus(Authentication a,@PathVariable String id,@RequestParam String status,@RequestParam(required=false) String pickupOtp,@RequestParam(required=false,defaultValue="0") double actualDistanceKm,@RequestParam(required=false,defaultValue="0") double meterKm,@RequestParam(required=false,defaultValue="0") int actualDurationMinutes,@RequestParam(required=false,defaultValue="0") int waitingMinutes){UserAccount u=me(a);if(u.hasGrantedRole("FLEET_OWNER")&&!fleetOwnerCanDrive(u))return "redirect:/fleet?selfDriverDisabled";RideBooking r=rides.findById(id).orElseThrow();if(!u.getId().equals(r.getAssignedDriverId()))return "redirect:/driver?error=denied";
