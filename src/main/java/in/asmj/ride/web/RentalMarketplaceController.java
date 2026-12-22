@@ -142,8 +142,20 @@ public class RentalMarketplaceController {
        .filter(a->vehicle.getId().equals(a.getVehicleId()))
        .map(AgentVehicleAuthorization::getAgentId).filter(Objects::nonNull).forEach(associatedIds::add);
   }
-  return associatedIds.stream().anyMatch(id->campaign.getInvitedProviderIds().contains(id)
-      &&"ACCEPTED".equalsIgnoreCase(Objects.toString(campaign.getProviderResponse(id),"")));
+  // The response itself is the durable consent record. Do not require the old
+  // invitation snapshot to still contain the provider: legacy campaigns and
+  // changed vehicle associations can make that snapshot stale after acceptance.
+  return associatedIds.stream().anyMatch(id->hasAcceptedCampaignResponse(campaign,id));
+ }
+ private boolean hasAcceptedCampaignResponse(RentalVoucher campaign,String providerId){
+  if(campaign==null||providerId==null||providerId.isBlank())return false;
+  if("ACCEPTED".equalsIgnoreCase(Objects.toString(campaign.getProviderResponse(providerId),"")))return true;
+  // Support legacy response maps whose key was saved as the provider email.
+  UserAccount provider=users.findById(providerId).orElse(null);
+  if(provider==null||provider.getEmail()==null||campaign.getProviderResponses()==null)return false;
+  return campaign.getProviderResponses().entrySet().stream().anyMatch(e->
+      e.getKey()!=null&&e.getKey().equalsIgnoreCase(provider.getEmail())
+      &&"ACCEPTED".equalsIgnoreCase(Objects.toString(e.getValue(),"")));
  }
  private void addRentalEstimate(Model m,String pickupKey,String dropKey,String journey){try{String fromId=pickupKey.split("::",2)[0],toId=dropKey.split("::",2)[0];ServiceCity from=cities.findById(fromId).orElse(null),to=cities.findById(toId).orElse(null);if(from==null||to==null)return;var estimate=googleRoutes.estimate(from.getCity()+", "+from.getState()+", India",to.getCity()+", "+to.getState()+", India");if(estimate.isPresent()){boolean roundTrip="ROUND_TRIP".equals(journey);double multiplier=roundTrip?2.0:1.0;double oneWayKm=estimate.get().distanceKm();double km=oneWayKm*multiplier;double includedKm=rentalFares.includedKm();double baseFare=rentalFares.baseFare();double distanceCharge=Math.max(0,km-includedKm)*rentalFares.ratePerKm();double calculated=baseFare+distanceCharge;double total=rentalFares.estimate(km);double minimumAdjustment=Math.max(0,total-calculated);m.addAttribute("estimatedDistanceKm",km);m.addAttribute("estimatedFare",total);m.addAttribute("rentalBaseFare",baseFare);m.addAttribute("rentalIncludedKm",includedKm);m.addAttribute("rentalDistanceCharge",distanceCharge);m.addAttribute("rentalMinimumAdjustment",minimumAdjustment);m.addAttribute("rentalPerKmRate",rentalFares.ratePerKm());m.addAttribute("routeDurationMinutes",estimate.get().durationMinutes()*multiplier);m.addAttribute("routeEstimateAvailable",true);}else m.addAttribute("routeEstimateAvailable",false);}catch(Exception ignored){m.addAttribute("routeEstimateAvailable",false);}}
  @PostMapping("/locations/resolve") @ResponseBody public Map<String,Object> resolveIndiaLocation(@RequestBody Map<String,String> payload){

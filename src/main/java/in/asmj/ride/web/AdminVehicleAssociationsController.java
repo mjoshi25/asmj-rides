@@ -84,7 +84,7 @@ public class AdminVehicleAssociationsController {
                 // Admin campaigns are provider-consent based, not tied to a frozen vehicle-ID snapshot.
                 // This keeps existing accepted campaigns valid when a vehicle record is re-saved or associations change.
                 List<String> acceptedBy = participantIds.stream()
-                        .filter(id -> "ACCEPTED".equalsIgnoreCase(campaign.getProviderResponse(id))).toList();
+                        .filter(id -> hasAcceptedCampaignResponse(campaign, id, accountCache)).toList();
                 if (acceptedBy.isEmpty()) continue;
                 Map<String, Object> coupon = new LinkedHashMap<>();
                 coupon.put("code", campaign.getCode());
@@ -109,6 +109,18 @@ public class AdminVehicleAssociationsController {
         model.addAttribute("linkedDrivers", allVehicles.stream().filter(v -> v.getAssignedDriverId() != null && !v.getAssignedDriverId().isBlank()).count());
         model.addAttribute("linkedAgents", rows.stream().filter(r -> !((List<?>) r.get("agents")).isEmpty()).count());
         return "admin-vehicle-associations";
+    }
+
+
+    private boolean hasAcceptedCampaignResponse(RentalVoucher campaign, String providerId,
+            Map<String, UserAccount> accountCache) {
+        if (providerId == null || providerId.isBlank()) return false;
+        if ("ACCEPTED".equalsIgnoreCase(Objects.toString(campaign.getProviderResponse(providerId), ""))) return true;
+        UserAccount provider = account(providerId, accountCache);
+        if (provider == null || provider.getEmail() == null || campaign.getProviderResponses() == null) return false;
+        return campaign.getProviderResponses().entrySet().stream().anyMatch(entry ->
+                entry.getKey() != null && entry.getKey().equalsIgnoreCase(provider.getEmail())
+                        && "ACCEPTED".equalsIgnoreCase(Objects.toString(entry.getValue(), "")));
     }
 
     private UserAccount account(String id, Map<String, UserAccount> cache) {
