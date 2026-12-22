@@ -52,6 +52,7 @@ public class RideController {
   var google=googleRoutes.estimate(from.getCity()+" "+pickupPinCode+", "+from.getState()+", India",to.getCity()+" "+destinationPinCode+", "+to.getState()+", India");
   if(google.isEmpty()){data.put("configured",false);data.put("message","Google Maps could not calculate this route. Please adjust the pickup or destination on the map and try again.");return ResponseEntity.ok(data);}
   double oneWay=google.get().distanceKm();String sourceNote="Google Maps Routes API";
+  double multiplier="ROUND_TRIP".equals(journeyType)?2.0:1.0;
   double total=oneWay*multiplier;
   data.put("configured",true);data.put("oneWayDistanceKm",oneWay);data.put("distanceKm",total);data.put("fare",fareCalculator.estimate(fare(),category,oneWay)*multiplier);data.put("roundTrip",multiplier==2);data.put("sourceNote",sourceNote);
   return ResponseEntity.ok(data);
