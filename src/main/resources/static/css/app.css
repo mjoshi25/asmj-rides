@@ -1303,3 +1303,82 @@ pre{max-width:100%;overflow:auto}
     overflow-x: hidden !important;
   }
 }
+
+
+/* ASMJ Rides landing page: compact, full-width brand header and balanced hero. */
+.page-home.home-modern{padding-top:0!important;}
+.page-home .home-nav-header{
+  box-sizing:border-box!important;width:100%!important;max-width:none!important;
+  min-height:72px!important;height:auto!important;margin:0!important;
+  padding:10px max(24px,calc((100vw - 1240px)/2))!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:space-between!important;gap:24px!important;
+  background:linear-gradient(108deg,#10243d 0%,#173957 68%,#11645f 120%)!important;
+  border-bottom:1px solid rgba(255,255,255,.12)!important;
+  box-shadow:0 5px 22px rgba(14,35,56,.12)!important;
+}
+.page-home .home-nav-header>.header-brand{
+  flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;
+  gap:10px!important;margin:0!important;padding:0!important;
+  color:#f5fbff!important;font-size:20px!important;line-height:1!important;
+  letter-spacing:-.045em!important;
+}
+.page-home .home-nav-header .header-brand-mark{
+  display:block!important;flex:0 0 42px!important;width:42px!important;height:42px!important;
+  max-width:42px!important;object-fit:contain!important;margin:0!important;
+}
+.page-home .home-nav-header .header-brand strong{color:#59dfbd!important;}
+.page-home .home-nav-header .site-nav{
+  position:static!important;inset:auto!important;display:flex!important;flex:1 1 auto!important;
+  flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;
+  gap:clamp(12px,2vw,26px)!important;width:auto!important;max-width:none!important;
+  max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+.page-home .home-nav-header .site-nav>span{display:contents!important;}
+.page-home .home-nav-header .site-nav a{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-height:40px!important;padding:8px 10px!important;
+  border:0!important;border-radius:9px!important;background:transparent!important;
+  color:#e6f0f8!important;font-size:13px!important;font-weight:700!important;
+  line-height:1.25!important;white-space:nowrap!important;text-decoration:none!important;
+}
+.page-home .home-nav-header .site-nav a:hover{background:rgba(255,255,255,.1)!important;color:#75e5c6!important;}
+.page-home .home-nav-header .site-nav a[href="/register"]{
+  padding:10px 16px!important;border:1px solid rgba(94,226,190,.5)!important;
+  border-radius:10px!important;background:linear-gradient(135deg,#5ce0ba,#20b995)!important;
+  color:#092f35!important;
+}
+.page-home .home-nav-header .nav-toggle{display:none!important;}
+.page-home .rides-hero{
+  width:min(1240px,calc(100% - 48px))!important;max-width:1240px!important;
+  margin:28px auto 0!important;padding:clamp(28px,4vw,54px)!important;
+  border:1px solid #e3edf3!important;border-radius:28px!important;
+  box-shadow:0 18px 55px rgba(27,61,88,.07)!important;
+}
+.page-home main{margin-top:0!important;padding-top:0!important;}
+@media(max-width:900px){
+ .page-home .home-nav-header{min-height:64px!important;padding:9px 16px!important;gap:12px!important;}
+ .page-home .home-nav-header>.header-brand{font-size:18px!important;}
+ .page-home .home-nav-header .header-brand-mark{flex-basis:36px!important;width:36px!important;height:36px!important;}
+ .page-home .home-nav-header .nav-toggle{display:flex!important;flex:0 0 42px!important;width:42px!important;height:42px!important;margin-left:auto!important;}
+ .page-home .home-nav-header .site-nav{
+   position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 72px)!important;
+   right:12px!important;left:auto!important;display:none!important;flex-direction:column!important;
+   align-items:stretch!important;justify-content:flex-start!important;gap:5px!important;
+   width:min(340px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;
+   max-height:calc(100dvh - 88px)!important;overflow-x:hidden!important;overflow-y:auto!important;
+   padding:12px!important;border:1px solid rgba(221,234,243,.2)!important;border-radius:16px!important;
+   background:#10243d!important;box-shadow:0 20px 50px rgba(7,24,43,.35)!important;
+ }
+ .page-home .home-nav-header.nav-open .site-nav{display:flex!important;}
+ .page-home .home-nav-header .site-nav a{display:flex!important;width:100%!important;min-height:44px!important;justify-content:flex-start!important;white-space:normal!important;}
+ .page-home .home-nav-header .site-nav a[href="/register"]{justify-content:center!important;}
+ .page-home .rides-hero{width:calc(100% - 28px)!important;margin:16px auto 0!important;padding:24px!important;}
+}
+@media(max-width:640px){
+ .page-home .home-nav-header{min-height:60px!important;padding:8px 13px!important;}
+ .page-home .home-nav-header>.header-brand{font-size:17px!important;}
+ .page-home .home-nav-header .header-brand-mark{flex-basis:34px!important;width:34px!important;height:34px!important;}
+ .page-home .rides-hero{width:calc(100% - 20px)!important;margin:12px auto 0!important;padding:18px 14px!important;border-radius:19px!important;}
+}
