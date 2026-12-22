@@ -162,7 +162,6 @@ public class RentalMarketplaceController {
   String estimatePickup=found.isEmpty()?from.getId()+"::"+(from.getPinCodes().isEmpty()?"":from.getPinCodes().get(0)):pickupMap.get(found.get(0).getId());
   String estimateDrop=found.isEmpty()?to.getId()+"::"+(to.getPinCodes().isEmpty()?"":to.getPinCodes().get(0)):dropMap.get(found.get(0).getId());
   addRentalEstimate(m,estimatePickup,estimateDrop,journey);
-  UserAccount customer= aCustomerOrNull();
   addAvailableCoupons(m,found);
   return "rental-results";
  }
