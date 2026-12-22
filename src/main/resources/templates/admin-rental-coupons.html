@@ -1,6 +1,6 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Festive rental coupons · ASMJ Rides</title><link rel="stylesheet" href="/css/app.css?v=nav-menu-reliability-20261222"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Festive rental coupons · ASMJ Rides</title><link rel="stylesheet" href="/css/app.css?v=coupon-invitee-ledger-20261222"></head>
 <body><header th:replace="~{fragments/navigation :: authenticatedHeader('FESTIVE COUPONS')}"></header>
 <main class="panel festive-admin-shell">
  <p class="eyebrow">ADMIN CAMPAIGN MANAGEMENT</p><h1>Festive rental coupons</h1>
@@ -31,7 +31,27 @@
    <div><span class="eyebrow" th:text="${c.status}">ACTIVE</span><h3 th:text="${c.title+' · '+c.code}"></h3>
    <p th:text="${c.discountType=='PERCENT'?c.discountValue+'% off':'₹'+c.discountValue+' off'}"></p>
    <small th:text="|Provider responses: ${#maps.size(c.providerResponses)} invited · ${#lists.size(c.invitedProviderIds)} total invited · ${c.redeemedCount}/${c.maximumUses} redeemed|"></small>
-   <div class="coupon-response-summary"><span th:each="entry:${c.providerResponses}" th:text="|${entry.value} |"></span></div></div>
+   <div class="coupon-response-summary"><span th:each="entry:${c.providerResponses}" th:text="|${entry.value} |"></span></div>
+   <details class="coupon-invitee-details">
+    <summary>View invited users (<span th:text="${#lists.size(campaignInvitees[c.id])}">0</span>)</summary>
+    <div class="table-scroll">
+     <table class="data-table coupon-invitee-table">
+      <thead><tr><th>Invited user</th><th>Role</th><th>Contact</th><th>Linked vehicle(s)</th><th>Account</th><th>Response</th></tr></thead>
+      <tbody>
+       <tr th:each="recipient:${campaignInvitees[c.id]}">
+        <td><strong th:text="${recipient.name}">Name</strong><small th:text="${recipient.id}">Account ID</small></td>
+        <td th:text="${recipient.roles}">DRIVER</td>
+        <td><span th:text="${recipient.email}">email</span><small th:text="${recipient.mobile}">mobile</small></td>
+        <td th:text="${recipient.vehicles}">Vehicle</td>
+        <td th:text="${recipient.accountStatus}">APPROVED</td>
+        <td><span class="coupon-invitee-status" th:text="${recipient.response}" th:classappend="${recipient.response=='ACCEPTED'?' is-accepted':(recipient.response=='DECLINED'?' is-declined':' is-pending')}">PENDING</span></td>
+       </tr>
+       <tr th:if="${#lists.isEmpty(campaignInvitees[c.id])}"><td colspan="6">No invitation recipients were recorded for this campaign.</td></tr>
+      </tbody>
+     </table>
+    </div>
+   </details>
+  </div>
    <div class="coupon-campaign-actions">
     <form method="post" th:action="@{'/admin/rental-coupons/'+${c.id}+'/status'}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="status" value="PAUSED"><button class="btn secondary" th:if="${c.status=='ACTIVE'}" type="submit">Pause</button></form>
     <form method="post" th:action="@{'/admin/rental-coupons/'+${c.id}+'/status'}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="status" value="ACTIVE"><button class="btn secondary" th:if="${c.status=='PAUSED'}" type="submit">Resume</button></form>

@@ -39,8 +39,41 @@ public class AdminFestiveCouponController {
     @GetMapping("/admin/rental-coupons")
     public String page(Authentication auth, Model model) {
         admin(auth);
-        model.addAttribute("campaigns", vouchers.findAll().stream().filter(RentalVoucher::isAdminCampaign)
-                .sorted(Comparator.comparing(RentalVoucher::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder()))).toList());
+        List<RentalVoucher> campaigns = vouchers.findAll().stream().filter(RentalVoucher::isAdminCampaign)
+                .sorted(Comparator.comparing(RentalVoucher::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder()))).toList();
+        model.addAttribute("campaigns", campaigns);
+
+        // Build an admin-only recipient ledger from the exact IDs persisted on each campaign.
+        // This shows who was actually invited, their account role, linked eligible vehicles and response.
+        Map<String, List<Map<String, Object>>> campaignInvitees = new LinkedHashMap<>();
+        Map<String, UserAccount> userCache = new HashMap<>();
+        Map<String, Vehicle> vehicleCache = new HashMap<>();
+        for (RentalVoucher campaign : campaigns) {
+            List<Map<String, Object>> rows = new ArrayList<>();
+            List<Vehicle> campaignVehicles = campaign.getVehicleIds() == null ? List.of() : campaign.getVehicleIds().stream()
+                    .filter(Objects::nonNull).map(id -> vehicleCache.computeIfAbsent(id, key -> vehicles.findById(key).orElse(null)))
+                    .filter(Objects::nonNull).toList();
+            for (String inviteeId : campaign.getInvitedProviderIds()) {
+                UserAccount invitee = userCache.computeIfAbsent(inviteeId, key -> users.findById(key).orElse(null));
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("id", inviteeId);
+                row.put("name", invitee == null || invitee.getName() == null || invitee.getName().isBlank() ? "Account no longer available" : invitee.getName());
+                row.put("email", invitee == null ? "—" : Objects.toString(invitee.getEmail(), "—"));
+                row.put("mobile", invitee == null ? "—" : Objects.toString(invitee.getMobile(), "—"));
+                row.put("roles", invitee == null ? "Unknown" : String.join(", ", invitee.getGrantedRoles().stream()
+                        .filter(role -> List.of("FLEET_OWNER", "TRAVEL_AGENT", "DRIVER").contains(role)).toList()));
+                row.put("accountStatus", invitee == null ? "NOT FOUND" : Objects.toString(invitee.getStatus(), "UNKNOWN"));
+                row.put("response", Objects.toString(campaign.getProviderResponse(inviteeId), "PENDING"));
+                List<String> linkedVehicles = campaignVehicles.stream().filter(v -> inviteeId.equals(v.getOwnerId())
+                        || inviteeId.equals(v.getManagingAgentId()) || inviteeId.equals(v.getAssignedDriverId()))
+                        .map(v -> Objects.toString(v.getModel(), "Vehicle") + " · " + Objects.toString(v.getCategory(), ""))
+                        .distinct().toList();
+                row.put("vehicles", linkedVehicles.isEmpty() ? "—" : String.join("; ", linkedVehicles));
+                rows.add(row);
+            }
+            campaignInvitees.put(campaign.getId(), rows);
+        }
+        model.addAttribute("campaignInvitees", campaignInvitees);
         model.addAttribute("eligibleProviderCount", users.findAll().stream()
                 .filter(u -> "APPROVED".equals(u.getStatus()) && (u.hasGrantedRole("FLEET_OWNER") || u.hasGrantedRole("TRAVEL_AGENT") || u.hasGrantedRole("DRIVER"))).count());
         return "admin-rental-coupons";
