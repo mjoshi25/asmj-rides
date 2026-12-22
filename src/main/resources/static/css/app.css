@@ -1382,3 +1382,100 @@ pre{max-width:100%;overflow:auto}
  .page-home .home-nav-header .header-brand-mark{flex-basis:34px!important;width:34px!important;height:34px!important;}
  .page-home .rides-hero{width:calc(100% - 20px)!important;margin:12px auto 0!important;padding:18px 14px!important;border-radius:19px!important;}
 }
+
+
+/* ASMJ Rides landing page — vibrant, modern colour refresh (scoped to home only). */
+.page-home.home-modern{
+  background:
+    radial-gradient(ellipse at 7% 15%,rgba(91,92,246,.13),transparent 31%),
+    radial-gradient(ellipse at 92% 24%,rgba(20,184,166,.14),transparent 29%),
+    radial-gradient(ellipse at 54% 92%,rgba(249,115,22,.07),transparent 30%),
+    #f5f7ff!important;
+}
+.page-home .home-nav-header{
+  background:linear-gradient(108deg,#111b42 0%,#243b78 48%,#087f8c 100%)!important;
+  border-bottom:1px solid rgba(255,255,255,.18)!important;
+  box-shadow:0 10px 30px rgba(31,43,99,.22)!important;
+}
+.page-home .home-nav-header .header-brand strong{color:#67f0d0!important}
+.page-home .home-nav-header .header-brand-mark{
+  filter:drop-shadow(0 5px 12px rgba(32,211,190,.28));
+}
+.page-home .home-nav-header .site-nav a:hover,
+.page-home .home-nav-header .site-nav a:focus-visible{
+  background:rgba(255,255,255,.16)!important;color:#fff!important;
+}
+.page-home .home-nav-header .home-register-link{
+  background:linear-gradient(110deg,#ff8a5b,#ff5f8f)!important;
+  color:#fff!important;border:0!important;
+  box-shadow:0 8px 20px rgba(255,95,143,.24)!important;
+}
+.page-home .rides-hero{
+  background:
+    radial-gradient(circle at 4% 4%,rgba(99,102,241,.17),transparent 38%),
+    radial-gradient(circle at 95% 92%,rgba(20,184,166,.19),transparent 40%),
+    linear-gradient(130deg,#f0f2ff 0%,#effaff 52%,#effcf8 100%)!important;
+  border:1px solid rgba(129,140,248,.23)!important;
+  box-shadow:0 24px 65px rgba(57,73,145,.12)!important;
+}
+.page-home .rides-hero h1{color:#18264b!important}
+.page-home .rides-hero h1 em{
+  background:linear-gradient(95deg,#5b5ce2 0%,#168fc0 48%,#079b83 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent!important;
+}
+.page-home .hero-kicker,.page-home .eyebrow{color:#267c91!important}
+.page-home .hero-kicker i{background:#14b8a6!important;box-shadow:0 0 0 5px rgba(20,184,166,.16)!important}
+.page-home .hero-proof{color:#405875!important}
+.page-home .hero-account-actions .hero-create-account,
+.page-home .search-submit{
+  background:linear-gradient(105deg,#0e9f91 0%,#168bd0 55%,#6658d8 100%)!important;
+  color:#fff!important;border:0!important;
+  box-shadow:0 11px 24px rgba(34,127,184,.23)!important;
+}
+.page-home .hero-account-actions .hero-create-account:hover,
+.page-home .search-submit:hover{filter:saturate(1.15) brightness(1.04)}
+.page-home .search-card-wrap{
+  border:1px solid rgba(99,102,241,.17)!important;
+  box-shadow:0 22px 58px rgba(49,67,130,.13)!important;
+  background:rgba(255,255,255,.96)!important;
+}
+.page-home .search-card-heading .eyebrow{color:#0e9387!important}
+.page-home .search-card-icon{
+  background:linear-gradient(145deg,#e7e9ff,#dcfbf5)!important;color:#2867b2!important;
+}
+.page-home .home-vehicle-search input:focus,
+.page-home .home-vehicle-search select:focus{
+  border-color:#5b75e8!important;box-shadow:0 0 0 4px rgba(91,117,232,.14)!important;
+}
+.page-home .current-location-btn{background:#e6f7f5!important;border-color:#c4ebe4!important;color:#087f78!important}
+.page-home .places-route-preview{border-color:#d9e4fa!important;background:linear-gradient(135deg,#f5f6ff,#effbfa)!important}
+.page-home .home-benefits .section-heading h2,
+.page-home .coupon-section-copy h2{color:#1b2c55!important}
+.page-home .benefit-grid article{
+  border:1px solid #e2e7fb!important;
+  box-shadow:0 12px 30px rgba(53,69,133,.07)!important;
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.page-home .benefit-grid article:nth-child(1){border-top:4px solid #6266e8!important}
+.page-home .benefit-grid article:nth-child(2){border-top:4px solid #0ea5a4!important}
+.page-home .benefit-grid article:nth-child(3){border-top:4px solid #f08a55!important}
+.page-home .benefit-grid article:hover{transform:translateY(-4px);box-shadow:0 18px 38px rgba(53,69,133,.13)!important}
+.page-home .benefit-number{color:#5366d8!important}
+.page-home .coupon-how-card{
+  border:1px solid #dfe3fb!important;
+  background:linear-gradient(140deg,#f7f5ff 0%,#f1fbff 55%,#effcf8 100%)!important;
+  box-shadow:0 16px 42px rgba(72,75,160,.1)!important;
+}
+.page-home .coupon-how-icon{background:linear-gradient(140deg,#e8e8ff,#d8fbf2)!important;color:#575bd1!important}
+.page-home .coupon-how-card li:before{background:linear-gradient(145deg,#e7e8ff,#d9f8f1)!important;color:#4058bd!important}
+.page-home .coupon-signin-cta{
+  background:linear-gradient(105deg,#625de0,#168fbc)!important;color:#fff!important;
+  border-radius:12px;box-shadow:0 9px 20px rgba(82,91,205,.2);
+}
+.page-home .partner-banner{
+  background:linear-gradient(110deg,#20265f 0%,#3454a2 48%,#078d8c 100%)!important;
+  box-shadow:0 18px 42px rgba(37,56,123,.18)!important;
+}
+.page-home .partner-banner .btn{background:#fff!important;color:#3151a0!important;border:0!important}
+.page-home .site-footer{background:linear-gradient(105deg,#111b42,#203b70 58%,#075f6b)!important}
+@media(prefers-reduced-motion:reduce){.page-home .benefit-grid article{transition:none}}
