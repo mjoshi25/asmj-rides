@@ -1241,3 +1241,65 @@ pre{max-width:100%;overflow:auto}
   .home-nav-header .site-nav a:hover,.home-nav-header .site-nav .header-logout-button:hover{background:rgba(255,255,255,.12)!important;color:#7ce6c8!important}
   .home-nav-header .site-nav .header-logout-form{width:100%!important;margin:4px 0 0!important;padding-top:7px!important;border-top:1px solid rgba(255,255,255,.15)!important}
 }
+
+/* Mobile navigation alignment correction: keep the home drawer inside the visual viewport. */
+@media (max-width: 900px) {
+  .page-home .home-nav-header {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 1240px !important;
+    margin-inline: auto !important;
+    padding-inline: 16px !important;
+    overflow: visible !important;
+  }
+  .page-home .home-nav-header .header-brand {
+    min-width: 0 !important;
+    margin-right: auto !important;
+    flex: 0 1 auto !important;
+  }
+  .page-home .home-nav-header .nav-toggle {
+    flex: 0 0 43px !important;
+    margin-left: 12px !important;
+  }
+  .page-home .home-nav-header .site-nav {
+    position: fixed !important;
+    top: calc(env(safe-area-inset-top, 0px) + 72px) !important;
+    right: 12px !important;
+    left: auto !important;
+    bottom: auto !important;
+    box-sizing: border-box !important;
+    width: min(340px, calc(100vw - 24px)) !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 88px) !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    transform: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+  }
+  .page-home .home-nav-header .site-nav > span {
+    display: contents !important;
+    min-width: 0 !important;
+  }
+  .page-home .home-nav-header .site-nav a,
+  .page-home .home-nav-header .site-nav button,
+  .page-home .home-nav-header .site-nav form {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+  }
+  .page-home .home-nav-header .site-nav a {
+    padding-inline: 13px !important;
+    text-align: left !important;
+  }
+  .unified-app-header .unified-site-nav {
+    box-sizing: border-box !important;
+    right: 12px !important;
+    left: auto !important;
+    width: min(340px, calc(100vw - 24px)) !important;
+    max-width: calc(100vw - 24px) !important;
+    overflow-x: hidden !important;
+  }
+}
