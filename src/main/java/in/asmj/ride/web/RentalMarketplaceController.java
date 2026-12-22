@@ -72,13 +72,20 @@ public class RentalMarketplaceController {
       .toList();
   // Older campaign records may contain the invitee ID but lack an initialized response entry.
   // Treat that state as PENDING so the recipient can still accept or decline.
+  Map<String,String> campaignResponseStatuses=new HashMap<>();
   for(RentalVoucher campaign:invitedCampaigns){
    Map<String,String> responseMap=new HashMap<>(campaign.getProviderResponses());
-   if(responseMap.get(u.getId())==null||responseMap.get(u.getId()).isBlank()){
-    responseMap.put(u.getId(),"PENDING");
+   String savedResponse=responseMap.get(u.getId());
+   if(savedResponse==null||savedResponse.isBlank()){
+    savedResponse="PENDING";
+    responseMap.put(u.getId(),savedResponse);
     campaign.setProviderResponses(responseMap);
+    // Persist legacy invitations that predate per-recipient response initialization.
+    vouchers.save(campaign);
    }
+   campaignResponseStatuses.put(campaign.getId(),savedResponse);
   }
+  m.addAttribute("campaignResponseStatuses",campaignResponseStatuses);
   m.addAttribute("adminCoupons",invitedCampaigns);
   return "rental-vouchers";
  }
@@ -96,7 +103,11 @@ public class RentalMarketplaceController {
   String savedDecision="ACCEPT".equals(decision)?"ACCEPTED":"DECLINED";
   responses.put(u.getId(),savedDecision);
   campaign.setProviderResponses(responses);
-  vouchers.save(campaign);
+  RentalVoucher savedCampaign=vouchers.save(campaign);
+  String persistedDecision=savedCampaign.getProviderResponse(u.getId());
+  if(!savedDecision.equals(persistedDecision)){
+   return "redirect:/rentals/vouchers?error=response";
+  }
   String actionLabel="ACCEPTED".equals(savedDecision)?"accepted":"declined";
   notifications.notifyAdmins("Festive coupon invitation "+actionLabel,
       u.getName()+" ("+u.getEmail()+") has "+actionLabel+" campaign "+campaign.getCode()+".",

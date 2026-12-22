@@ -1084,3 +1084,138 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
 .coupon-invitee-status.is-accepted{background:#e4f6ed;color:#137347}
 .coupon-invitee-status.is-declined{background:#fff0ed;color:#a23d32}
 .coupon-invitee-status.is-pending{background:#fff7df;color:#8a6411}
+
+/* ASMJ Rides: device-compatibility pass (phones, tablets, laptops and wide screens).
+   Layout-only overrides; booking, pricing, map and authentication behaviour is unchanged. */
+:root{--device-gutter:clamp(12px,2.4vw,30px)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:84px}
+body{width:100%;min-width:320px;overflow-x:clip}
+main,.panel,.page,.dashboard,.container,.content-wrap,.management-wrap,.finance-wrap{min-width:0}
+main{width:min(1240px,calc(100% - 2*var(--device-gutter)))}
+main.panel{width:min(1240px,calc(100% - 2*var(--device-gutter)))}
+input,select,textarea,button{max-width:100%;touch-action:manipulation}
+input,select,textarea{font-size:max(16px,1rem)}
+button,.btn,.button,a{ -webkit-tap-highlight-color:transparent }
+img,svg,video,iframe,canvas{max-width:100%}
+pre{max-width:100%;overflow:auto}
+.panel,.auth,.ride,.booking,.surface,.form-card,.dashboard-card,.stat-card,.booking-card,.vehicle-card,.result-card{min-width:0}
+/* Long values, IDs, addresses and status text must wrap instead of widening a page. */
+.panel p,.panel small,.ride p,.ride small,.ride strong,.coupon-code,.coupon-invitee-table td,.fare-line>span{overflow-wrap:anywhere;word-break:normal}
+/* Search and booking layouts should collapse cleanly when their content no longer fits. */
+.rides-hero,.rental-search-hero,.simple-rental-hero,.route-preview-section,.home-coupon-section{min-width:0}
+.rental-search-card,.search-card-wrap,.coupon-admin-form,.festive-coupon-dashboard{min-width:0;max-width:100%}
+.city-search-grid,.journey-date-grid,.simple-search-grid,.simple-market-grid,.coupon-form-grid{min-width:0}
+.city-search-grid>* ,.journey-date-grid>* ,.simple-search-grid>* ,.simple-market-grid>*{min-width:0}
+/* Cards and action groups may wrap; never force a narrow screen into a desktop row. */
+.ride,.festive-invitation,.coupon-campaign-row,.management-actions,.actions,.inline{min-width:0;flex-wrap:wrap}
+.ride form,.ride .actions form,.actions form{min-width:0;max-width:100%}
+.ride form .btn,.actions form .btn{max-width:100%;white-space:normal}
+/* Tables remain readable inside a horizontal scroll container. */
+.table-wrap,.admin-table-wrap,.management-table-wrap,.finance-table-wrap,.coupon-invitee-details .table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.table-wrap table,.admin-table-wrap table,.management-table,.finance-table,.coupon-invitee-table{width:max-content;min-width:100%}
+/* Header menu stays reachable on touch devices, with a viewport-bounded menu. */
+.unified-site-nav,.home-nav-header .site-nav{max-width:calc(100vw - 24px);max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}
+.unified-header-actions{flex-shrink:0}
+@media (min-width:1200px){
+  main,main.panel{width:min(1240px,calc(100% - 64px))}
+  .rides-hero{margin-inline:auto}
+}
+@media (max-width:1024px){
+  main{margin-top:24px;margin-bottom:36px}
+  .rides-hero{width:calc(100% - 32px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:28px}
+  .search-card-wrap,.rental-search-card{padding:21px}
+  .route-preview-section{padding-inline:18px;gap:22px}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .portal-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .management-table,.finance-table{min-width:760px}
+}
+@media (max-width:900px){
+  .rides-hero,.simple-rental-hero,.rental-search-hero{grid-template-columns:minmax(0,1fr);width:calc(100% - 28px);padding:24px;gap:20px}
+  .rides-hero-copy{padding:0}
+  .rides-hero h1{font-size:clamp(2.35rem,7vw,3.8rem)}
+  .route-preview-section{grid-template-columns:minmax(0,1fr)}
+  .home-coupon-section{grid-template-columns:minmax(0,1fr)}
+  .rental-location-pair{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr)}
+  .unified-app-header{gap:8px}
+}
+@media (max-width:700px){
+  :root{--device-gutter:12px}
+  main,main.panel,.page,.dashboard,.container,.content-wrap{width:calc(100% - 24px);margin:14px auto 28px}
+  .panel,.auth{padding:18px 14px;border-radius:17px}
+  .panel h1{font-size:clamp(23px,6vw,29px);line-height:1.18;overflow-wrap:anywhere}
+  .panel h2{font-size:18px;line-height:1.25}
+  .hero{width:calc(100% - 24px);margin:14px auto 28px;padding:24px 18px;border-radius:21px;grid-template-columns:minmax(0,1fr);gap:20px}
+  .hero h1{font-size:clamp(2.1rem,9vw,3.4rem);letter-spacing:-1.5px}
+  .rides-hero,.simple-rental-hero,.rental-search-hero{width:calc(100% - 20px);padding:18px 14px;border-radius:19px}
+  .rides-hero h1{font-size:clamp(2.15rem,9vw,3.2rem);letter-spacing:-.045em}
+  .search-card-wrap,.rental-search-card{padding:17px 13px;border-radius:17px}
+  .city-search-grid,.journey-date-grid,.simple-search-grid,.simple-market-grid,.coupon-form-grid,.rental-location-pair,.rental-dates-pair,.rental-preference-pair,.rental-search-steps{grid-template-columns:minmax(0,1fr)!important}
+  .city-search-grid .route-swap{height:28px;transform:rotate(90deg)}
+  .search-card-bottom{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
+  .journey-type-label{width:100%}
+  .search-submit,.hero-account-actions .hero-create-account,.coupon-signin-cta{width:100%;min-width:0}
+  .hero-account-actions{align-items:stretch;flex-direction:column}
+  .ride{align-items:stretch;flex-direction:column;padding:15px;gap:12px}
+  .ride form,.ride .actions,.ride .actions form,.actions form{width:100%;max-width:100%}
+  .ride .actions .btn,.ride form .btn,.actions form .btn{width:100%}
+  .booking{grid-template-columns:minmax(0,1fr);padding:15px;gap:12px}
+  .booking button,.booking #scheduleWrap{grid-column:auto}
+  .stats-grid,.portal-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .portal-quick-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .route-estimate-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fare-line{gap:10px}
+  .festive-coupon-dashboard,.coupon-admin-form,.admin-coupon-invitations{padding:15px;margin:15px 0}
+  .festive-coupon-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+  .festive-invitation,.coupon-campaign-row{padding:14px}
+  .coupon-response-actions{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
+  .coupon-response-actions form,.coupon-response-actions button{width:100%}
+  .management-wrap,.finance-wrap{padding-inline:0!important}
+  .management-hero,.finance-head{align-items:flex-start;flex-direction:column;gap:12px}
+  .management-actions form{min-width:0;width:100%}
+  .management-filters,.finance-form{grid-template-columns:minmax(0,1fr)}
+  .management-filters>* ,.finance-form>*{min-width:0;width:100%}
+  .table-wrap,.admin-table-wrap,.management-table-wrap,.finance-table-wrap{width:100%;max-width:100%}
+  .table-wrap table,.admin-table-wrap table{min-width:680px}
+  .coupon-invitee-table{min-width:720px}
+  .site-footer{padding:24px 16px}
+  .site-footer .footer-links{justify-content:flex-start;flex-wrap:wrap}
+}
+@media (max-width:420px){
+  main,main.panel,.page,.dashboard,.container,.content-wrap{width:calc(100% - 18px);margin:10px auto 22px}
+  .panel,.auth{padding:15px 11px;border-radius:14px}
+  .panel h1{font-size:23px}
+  .unified-app-header{padding:7px 9px;min-height:58px}
+  .unified-app-header .header-brand{font-size:14px;gap:6px}
+  .unified-app-header .header-brand-mark{width:30px;height:30px}
+  .unified-header-actions{gap:5px}
+  .unified-header-actions .header-icon-link,.unified-profile-trigger,.unified-nav-toggle{width:35px;height:35px;border-radius:10px}
+  .header-logout-button{padding:7px 8px;font-size:11px}
+  .rides-hero,.simple-rental-hero,.rental-search-hero{width:calc(100% - 16px);padding:15px 11px}
+  .search-card-wrap,.rental-search-card{padding:14px 10px}
+  .search-card-heading{gap:8px}
+  .search-card-heading h2{font-size:1.16rem;line-height:1.25}
+  .search-card-heading .current-location-icon-btn{width:40px;height:40px;flex-basis:40px}
+  .stats-grid,.portal-kpis{grid-template-columns:minmax(0,1fr)}
+  .portal-quick-actions{grid-template-columns:minmax(0,1fr)}
+  .route-estimate-metrics{grid-template-columns:minmax(0,1fr)}
+  .route-estimate-metrics .fare-total{grid-column:auto}
+  .fare-line{flex-direction:column;gap:4px}
+  .fare-line strong{white-space:normal}
+  .actions{align-items:stretch;flex-direction:column}
+  .actions>* ,.actions form,.actions .btn{width:100%;max-width:100%}
+  .inline{align-items:stretch;flex-direction:column}
+  .inline select{max-width:100%;width:100%}
+  .coupon-code{font-size:1.1rem;letter-spacing:.04em}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .unified-site-nav,.home-nav-header .site-nav{max-height:calc(100dvh - 72px)}
+  .auth{margin:14px auto 24px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Final reliability override: authenticated navigation dropdown on desktop, tablet and touch devices. */
+.unified-app-header{position:sticky!important;overflow:visible!important}
+.unified-app-header .unified-site-nav{display:none!important;position:absolute!important;top:calc(100% + 8px)!important;right:clamp(10px,3vw,42px)!important;left:auto!important;z-index:1500!important;width:min(330px,calc(100vw - 24px))!important;max-height:min(76vh,620px)!important;overflow-y:auto!important;flex-direction:column!important;align-items:stretch!important;padding:10px!important;border:1px solid rgba(221,234,243,.2)!important;border-radius:16px!important;background:#10243d!important;box-shadow:0 20px 50px rgba(7,24,43,.3)!important}
+.unified-app-header.nav-open .unified-site-nav{display:flex!important}
+.unified-app-header .unified-nav-toggle{display:flex!important;visibility:visible!important;opacity:1!important;cursor:pointer!important;touch-action:manipulation!important;pointer-events:auto!important}
+@media(max-width:900px){.unified-app-header .unified-site-nav{right:10px!important;left:auto!important;width:min(360px,calc(100vw - 20px))!important;max-height:calc(100dvh - 78px)!important}}
