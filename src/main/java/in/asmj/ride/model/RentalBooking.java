@@ -43,7 +43,7 @@ public class RentalBooking {
     private String routeDistanceSource;
     private Instant journeyStartedAt, journeyCompletedAt;
     private String invoiceNumber, invoiceStatus = "NOT_ISSUED";
-    private String paymentMethod, paymentReference, paymentProofUrl, paymentNote, providerPaymentInstructions;
+    private String paymentMethod, paymentReference, paymentProofUrl, paymentNote, providerPaymentInstructions; private UploadedAsset paymentProof;
     private Instant paymentReportedAt, paymentVerifiedAt;
     private String paymentVerifiedById, paymentDisputeReason;
     private String reviewStatus = "NOT_REVIEWED";
@@ -103,7 +103,7 @@ public class RentalBooking {
     public String getInvoiceStatus(){return invoiceStatus;} public void setInvoiceStatus(String v){invoiceStatus=v;}
     public String getPaymentMethod(){return paymentMethod;} public void setPaymentMethod(String v){paymentMethod=v;}
     public String getPaymentReference(){return paymentReference;} public void setPaymentReference(String v){paymentReference=v;}
-    public String getPaymentProofUrl(){return paymentProofUrl;} public void setPaymentProofUrl(String v){paymentProofUrl=v;}
+    public String getPaymentProofUrl(){return paymentProofUrl;} public void setPaymentProofUrl(String v){paymentProofUrl=v;} public UploadedAsset getPaymentProof(){return paymentProof;} public void setPaymentProof(UploadedAsset v){paymentProof=v;}
     public String getPaymentNote(){return paymentNote;} public void setPaymentNote(String v){paymentNote=v;}
     public String getProviderPaymentInstructions(){return providerPaymentInstructions;} public void setProviderPaymentInstructions(String v){providerPaymentInstructions=v;}
     public Instant getPaymentReportedAt(){return paymentReportedAt;} public void setPaymentReportedAt(Instant v){paymentReportedAt=v;}
