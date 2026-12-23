@@ -46,7 +46,8 @@
    </section>
 
     <div class="simple-market-submit"><span id="rentalSearchMessage" aria-live="polite">Exact pickup and drop addresses will be requested after vehicle selection.</span><button class="btn search-submit" type="submit">Search available vehicles →</button></div>
-    <p class="error" th:if="${param.error != null}">Please check the selected locations and pickup date/time.</p>
+    <p class="error" th:if="${param.error != null and param.error[0] == 'voucher'}">That coupon is no longer eligible for this booking. It may have reached its usage limit or its provider participation may have changed. Please return to the vehicle results and select another available offer, or continue without a coupon.</p>
+    <p class="error" th:if="${param.error != null and param.error[0] != 'voucher'}">Please check the selected locations and pickup date/time.</p>
    </form>
   </section>
  </section>

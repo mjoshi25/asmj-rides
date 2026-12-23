@@ -124,3 +124,15 @@ For MongoDB Atlas network access, prefer fixed-egress or private networking wher
 - Review Render logs after deployment and verify the exact deployed commit/build.
 - Google Maps browser keys must be restricted by allowed production HTTP referrers and only the required APIs.
 - Never treat a successful frontend render as proof that a booking, payment, coupon or notification workflow has passed end-to-end testing.
+
+## Consolidated fixes — 23 December 2026
+
+- Coupon usage limits now count only bookings where a positive coupon discount was actually redeemed. Pending, cancelled, rejected, or otherwise non-discounted requests do not consume a customer's per-coupon allowance.
+- The same per-customer redemption rule is used when coupons are listed and when a booking request is validated, reducing cases where a coupon is displayed but rejected at submission.
+- Coupon validation errors now have a specific explanation on the rental-search page instead of a misleading generic location/date message.
+- The public landing page now switches its hero, festive-offer, partner and footer actions based on authentication and role. Signed-in users are directed to their dashboard/bookings rather than shown guest Login/Register calls to action.
+- The landing-page header remains on one row on wide desktop screens. At compact widths it uses the responsive menu, with the sign-out action aligned inside the menu.
+
+### Verification status
+
+Static source, template and stylesheet checks were performed for this release. Maven compilation, database-backed coupon tests, browser automation and live Render/mobile-device testing were not available in this environment; verify those after deployment.

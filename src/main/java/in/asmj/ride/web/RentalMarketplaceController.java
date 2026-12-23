@@ -23,6 +23,11 @@ public class RentalMarketplaceController {
  private final RentalBookingRepository bookings; private final VehicleRepository vehicles; private final UserAccountRepository users; private final RideNotificationService notifications; private final RentalReviewRepository reviews; private final AgentVehicleAuthorizationRepository authorizations; private final AgentVehicleAuthorizationService authorizationService; private final ServiceCityRepository cities; private final VehicleReservationLockService reservationLocks; private final RentalVoucherRepository vouchers; private final GoogleRoutesService googleRoutes; private final RentalFareService rentalFares; private final CloudinaryUploadService uploads;
  public RentalMarketplaceController(RentalBookingRepository b,VehicleRepository v,UserAccountRepository u,RideNotificationService n,RentalReviewRepository r,AgentVehicleAuthorizationRepository ar,AgentVehicleAuthorizationService as,ServiceCityRepository c,VehicleReservationLockService locks,RentalVoucherRepository vr,GoogleRoutesService gr,RentalFareService rf,CloudinaryUploadService up){bookings=b;vehicles=v;users=u;notifications=n;reviews=r;authorizations=ar;authorizationService=as;cities=c;reservationLocks=locks;vouchers=vr;googleRoutes=gr;rentalFares=rf;uploads=up;}
  private UserAccount me(Authentication a){return users.findByEmailIgnoreCase(a.getName()).orElseThrow();}
+ private UserAccount authenticatedCustomer(Authentication a){
+  if(a==null||!a.isAuthenticated()||"anonymousUser".equals(a.getPrincipal()))return null;
+  UserAccount u=users.findByEmailIgnoreCase(a.getName()).orElse(null);
+  return u!=null&&u.hasGrantedRole("CUSTOMER")?u:null;
+ }
  private boolean providerOwns(UserAccount u,Vehicle v){return v.getOwnerId()!=null&&v.getOwnerId().equals(u.getId());}
  private boolean manages(UserAccount u,Vehicle v,String permission){return providerOwns(u,v)||(u.hasGrantedRole("TRAVEL_AGENT")&&authorizationService.canManage(u.getId(),v.getId(),permission));}
  private boolean route(Vehicle v,String from,String to,String journey){return supportsJourney(v,journey);}
@@ -37,13 +42,22 @@ public class RentalMarketplaceController {
   if(x.isAdminCampaign()){
    if(!acceptedProviderForVehicle(x,v))return false;
   }else if(!Objects.equals(x.getProviderId(),v.getOwnerId())&&!Objects.equals(x.getProviderId(),v.getManagingAgentId()))return false;
-  return bookings.findByVoucherIdAndCustomerId(x.getId(),customer.getId()).size()<x.getMaximumUsesPerCustomer();
+  return customerVoucherRedemptions(x,customer.getId(),null)<x.getMaximumUsesPerCustomer();
+ }
+ private long customerVoucherRedemptions(RentalVoucher voucher,String customerId,String excludeBookingId){
+  if(voucher==null||customerId==null)return 0;
+  // A coupon is consumed only after the provider confirms the quote and a real
+  // discount is applied. Pending, cancelled or rejected requests must not use
+  // up a customer's per-coupon allowance.
+  return bookings.findByVoucherIdAndCustomerId(voucher.getId(),customerId).stream()
+      .filter(existing->!Objects.equals(existing.getId(),excludeBookingId))
+      .filter(existing->existing.getDiscountAmount()>0.009)
+      .count();
  }
  private boolean voucherEligibleForExistingBooking(RentalVoucher x,Vehicle v,UserAccount customer,String bookingId){
   if(!voucherEligibleBaseAndProvider(x,v))return false;
   if(customer==null)return false;
-  long prior=bookings.findByVoucherIdAndCustomerId(x.getId(),customer.getId()).stream()
-      .filter(existing->!Objects.equals(existing.getId(),bookingId)).count();
+  long prior=customerVoucherRedemptions(x,customer.getId(),bookingId);
   return prior<x.getMaximumUsesPerCustomer();
  }
  private boolean voucherEligibleBaseAndProvider(RentalVoucher x,Vehicle v){
@@ -113,11 +127,12 @@ public class RentalMarketplaceController {
  @PostMapping("/rentals/vouchers/{id}/disable") public String disableVoucher(Authentication a,@PathVariable String id){UserAccount u=me(a);RentalVoucher x=vouchers.findById(id).orElseThrow();if(!u.getId().equals(x.getProviderId()))return "access-denied";x.setStatus("DISABLED");vouchers.save(x);return "redirect:/rentals/vouchers?disabled";}
  private String supportedKey(Vehicle v,String cityId,boolean pickup){ServiceCity city=cities.findById(cityId).filter(ServiceCity::isActive).orElse(null);if(city==null||city.getPinCodes()==null||city.getPinCodes().isEmpty())return null;return city.getId()+"::"+city.getPinCodes().get(0);}
  private void addRouteKeyMaps(Model m,List<Vehicle> found,String pickupKey,String dropKey){Map<String,String> p=new HashMap<>(),d=new HashMap<>();for(Vehicle v:found){p.put(v.getId(),pickupKey);d.put(v.getId(),dropKey);}m.addAttribute("pickupKeys",p);m.addAttribute("dropKeys",d);}
- private void addAvailableCoupons(Model m,List<Vehicle> found){
+ private void addAvailableCoupons(Model m,List<Vehicle> found,UserAccount customer){
   Instant now=Instant.now();
   List<RentalVoucher> active=vouchers.findAll().stream()
       .filter(x->"ACTIVE".equals(x.getStatus())&&x.getStartsAt()!=null&&x.getExpiresAt()!=null
           &&!now.isBefore(x.getStartsAt())&&!now.isAfter(x.getExpiresAt())&&x.getRedeemedCount()<x.getMaximumUses())
+      .filter(x->customer==null||customerVoucherRedemptions(x,customer.getId(),null)<x.getMaximumUsesPerCustomer())
       .filter(x->found.stream().anyMatch(v->couponAcceptedForVehicle(x,v)))
       .toList();
   Map<String,List<RentalVoucher>> byVehicle=new HashMap<>();
@@ -168,7 +183,7 @@ public class RentalMarketplaceController {
   Map<String,Object> result=new LinkedHashMap<>();result.put("id",record.getId());result.put("city",record.getCity());result.put("state",record.getState());result.put("pinCode",pin);return result;
  }
  private String safeMapAddress(String value){if(value==null)return "";String cleaned=value.trim();return cleaned.length()>300?cleaned.substring(0,300):cleaned;}
- @PostMapping("/vehicles/search") public String publicCitySearch(@RequestParam String pickupCityId,@RequestParam String dropCityId,@RequestParam String pickupAt,@RequestParam String returnAt,@RequestParam(defaultValue="ONE_WAY") String journey,@RequestParam(defaultValue="WITH_DRIVER") String mode,@RequestParam(required=false) String pickupAddress,@RequestParam(required=false) String dropAddress,Model m,HttpSession session){
+ @PostMapping("/vehicles/search") public String publicCitySearch(@RequestParam String pickupCityId,@RequestParam String dropCityId,@RequestParam String pickupAt,@RequestParam String returnAt,@RequestParam(defaultValue="ONE_WAY") String journey,@RequestParam(defaultValue="WITH_DRIVER") String mode,@RequestParam(required=false) String pickupAddress,@RequestParam(required=false) String dropAddress,Model m,HttpSession session,Authentication authentication){
   // Keep the exact search context in the session so an anonymous customer can sign in
   // and return to the same available-vehicle results instead of starting over.
   session.setAttribute("asmjRentalSearchPickupCityId", pickupCityId);
@@ -185,7 +200,7 @@ public class RentalMarketplaceController {
   if(!end.isAfter(start)||start.isBefore(LocalDateTime.now()))return "redirect:/?error=dates";
   Map<String,String> pickupMap=new HashMap<>(),dropMap=new HashMap<>();List<Vehicle> found=new ArrayList<>();
   for(Vehicle v:vehicles.findByStatus("APPROVED")){if(!"ACTIVE".equals(v.getOperationalStatus())||("WITH_DRIVER".equals(mode)?!v.isSupportsWithDriver():!v.isSupportsSelfDrive())||!supportsJourney(v,journey)||overlaps(v,start,end))continue;String pk=from.getId()+"::",dk=to.getId()+"::";found.add(v);pickupMap.put(v.getId(),pk);dropMap.put(v.getId(),dk);}
-  m.addAttribute("vehicles",found);m.addAttribute("pickupKeys",pickupMap);m.addAttribute("dropKeys",dropMap);m.addAttribute("pickupKey",from.getCity());m.addAttribute("dropKey",to.getCity());m.addAttribute("pickupAt",pickupAt);m.addAttribute("returnAt",returnAt);m.addAttribute("journey",journey);m.addAttribute("mode",mode);m.addAttribute("pickupAddress",safeMapAddress(pickupAddress));m.addAttribute("dropAddress",safeMapAddress(dropAddress));addAvailableCoupons(m,found);
+  m.addAttribute("vehicles",found);m.addAttribute("pickupKeys",pickupMap);m.addAttribute("dropKeys",dropMap);m.addAttribute("pickupKey",from.getCity());m.addAttribute("dropKey",to.getCity());m.addAttribute("pickupAt",pickupAt);m.addAttribute("returnAt",returnAt);m.addAttribute("journey",journey);m.addAttribute("mode",mode);m.addAttribute("pickupAddress",safeMapAddress(pickupAddress));m.addAttribute("dropAddress",safeMapAddress(dropAddress));addAvailableCoupons(m,found,authenticatedCustomer(authentication));
   String estimatePickup=from.getId()+"::"+(from.getPinCodes().isEmpty()?"":from.getPinCodes().get(0));String estimateDrop=to.getId()+"::"+(to.getPinCodes().isEmpty()?"":to.getPinCodes().get(0));addRentalEstimate(m,estimatePickup,estimateDrop,journey);return "rental-results";
  }
  @GetMapping("/rentals/resume-search") public String resumeSearch(Authentication authentication, Model model, HttpSession session, @RequestParam(required=false) String vehicleId){
@@ -202,10 +217,10 @@ public class RentalMarketplaceController {
   model.addAttribute("resumeVehicleId", vehicleId==null?"":vehicleId);
   return publicCitySearch(pickupCityId,dropCityId,pickupAt,returnAt,
     journey==null?"ONE_WAY":journey,mode==null?"WITH_DRIVER":mode,
-    pickupAddress,dropAddress,model,session);
+    pickupAddress,dropAddress,model,session,authentication);
  }
  @GetMapping("/rentals/search") public String searchPage(Model m){m.addAttribute("cities",cities.findByActiveTrueOrderByCityAsc());m.addAttribute("googleMapsBrowserKey",googleMapsBrowserKey);return "rental-search";}
- @PostMapping("/rentals/search") public String search(@RequestParam String pickupCityId,@RequestParam String dropCityId,@RequestParam String pickupAt,@RequestParam String returnAt,@RequestParam(defaultValue="ONE_WAY") String journey,@RequestParam(defaultValue="WITH_DRIVER") String mode,@RequestParam(required=false) String pickupAddress,@RequestParam(required=false) String dropAddress,Model m){
+ @PostMapping("/rentals/search") public String search(@RequestParam String pickupCityId,@RequestParam String dropCityId,@RequestParam String pickupAt,@RequestParam String returnAt,@RequestParam(defaultValue="ONE_WAY") String journey,@RequestParam(defaultValue="WITH_DRIVER") String mode,@RequestParam(required=false) String pickupAddress,@RequestParam(required=false) String dropAddress,Model m,Authentication authentication){
   ServiceCity from=cities.findById(pickupCityId).filter(ServiceCity::isActive).orElse(null),to=cities.findById(dropCityId).filter(ServiceCity::isActive).orElse(null);
   if(from==null||to==null||!List.of("ONE_WAY","ROUND_TRIP").contains(journey)||!"WITH_DRIVER".equals(mode))return "redirect:/rentals/search?error=locations";
   LocalDateTime start,end;try{start=LocalDateTime.parse(pickupAt);end=LocalDateTime.parse(returnAt);}catch(Exception ex){return "redirect:/rentals/search?error=dates";}
@@ -223,7 +238,7 @@ public class RentalMarketplaceController {
   String estimatePickup=found.isEmpty()?from.getId()+"::"+(from.getPinCodes().isEmpty()?"":from.getPinCodes().get(0)):pickupMap.get(found.get(0).getId());
   String estimateDrop=found.isEmpty()?to.getId()+"::"+(to.getPinCodes().isEmpty()?"":to.getPinCodes().get(0)):dropMap.get(found.get(0).getId());
   addRentalEstimate(m,estimatePickup,estimateDrop,journey);
-  addAvailableCoupons(m,found);
+  addAvailableCoupons(m,found,authenticatedCustomer(authentication));
   return "rental-results";
  }
  @PostMapping("/rentals/book") public String requestBooking(Authentication a,@RequestParam String vehicleId,@RequestParam String pickupKey,@RequestParam String dropKey,@RequestParam String pickupAt,@RequestParam String returnAt,@RequestParam(defaultValue="ONE_WAY") String journey,@RequestParam(defaultValue="WITH_DRIVER") String mode,@RequestParam(required=false) String note,@RequestParam(required=false) String voucherCode,@RequestParam(required=false) String pickupAddress,@RequestParam(required=false) String dropAddress){UserAccount customer=me(a);Vehicle v=vehicles.findById(vehicleId).orElseThrow();LocalDateTime start=LocalDateTime.parse(pickupAt),end=LocalDateTime.parse(returnAt);

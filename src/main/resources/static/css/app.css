@@ -1616,3 +1616,27 @@ main.panel>.eyebrow,.panel .eyebrow{color:#078f86;letter-spacing:1.2px;font-weig
 @keyframes asmj-spark-float{0%,100%{transform:translateY(0) rotate(0);opacity:.45}50%{transform:translateY(-5px) rotate(18deg);opacity:1}}
 @media(max-width:640px){.global-vehicle-motion{height:34px}.global-vehicle-motion .motion-car{font-size:21px;bottom:7px;animation-duration:14s}.global-vehicle-motion .motion-car-two{font-size:18px;animation-duration:19s}.global-vehicle-motion .motion-route-spark{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.global-vehicle-motion .motion-car,.global-vehicle-motion .motion-route-spark{animation:none!important}.global-vehicle-motion .motion-car-one{left:38%}.global-vehicle-motion .motion-car-two{left:58%}}
+
+
+/* Consolidated navigation alignment and authenticated landing-page actions. */
+@media(min-width:1101px){
+ .page-home .home-nav-header{width:100%!important;max-width:none!important;min-height:72px!important;padding:10px clamp(22px,4vw,68px)!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:24px!important;box-sizing:border-box!important}
+ .page-home .home-nav-header>.header-brand{flex:0 0 auto!important}
+ .page-home .home-nav-header .nav-toggle{display:none!important}
+ .page-home .home-nav-header .site-nav{position:static!important;display:flex!important;flex:1 1 auto!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:clamp(10px,1.4vw,24px)!important;width:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;white-space:nowrap!important}
+ .page-home .home-nav-header .site-nav>span{display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;gap:clamp(8px,1vw,16px)!important;white-space:nowrap!important}
+ .page-home .home-nav-header .site-nav a{width:auto!important;min-height:40px!important;padding:9px 10px!important;white-space:nowrap!important}
+ .page-home .home-nav-header .site-nav .header-logout-form{display:inline-flex!important;flex:0 0 auto!important;margin:0!important;padding:0!important;border:0!important;white-space:nowrap!important}
+ .page-home .home-nav-header .site-nav .header-logout-button{min-height:40px!important;padding:9px 13px!important;white-space:nowrap!important}
+}
+@media(max-width:1100px){
+ .page-home .home-nav-header{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
+ .page-home .home-nav-header .nav-toggle{display:flex!important;flex:0 0 44px!important;margin-left:auto!important}
+ .page-home .home-nav-header .site-nav{display:none!important;position:absolute!important;top:calc(100% + 8px)!important;right:10px!important;left:auto!important;z-index:1500!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:5px!important;width:min(360px,calc(100vw - 20px))!important;max-height:calc(100dvh - 84px)!important;overflow-y:auto!important;padding:12px!important;border:1px solid rgba(220,237,247,.2)!important;border-radius:16px!important;background:#10243d!important;box-shadow:0 20px 50px rgba(7,24,43,.35)!important}
+ .page-home .home-nav-header.nav-open .site-nav{display:flex!important}
+ .page-home .home-nav-header .site-nav>span{display:contents!important}
+ .page-home .home-nav-header .site-nav a,.page-home .home-nav-header .site-nav .header-logout-button{display:flex!important;width:100%!important;min-height:44px!important;align-items:center!important;justify-content:flex-start!important;white-space:normal!important}
+ .page-home .home-nav-header .site-nav .header-logout-form{display:block!important;width:100%!important;margin:5px 0 0!important;padding-top:7px!important;border-top:1px solid rgba(255,255,255,.15)!important}
+}
+.page-home .hero-authenticated-actions{margin-top:26px}
+.page-home .hero-authenticated-actions .hero-create-account{background:linear-gradient(105deg,#0e9f91 0%,#168bd0 55%,#6658d8 100%)!important}
