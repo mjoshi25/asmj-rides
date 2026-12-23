@@ -136,3 +136,13 @@ For MongoDB Atlas network access, prefer fixed-egress or private networking wher
 ### Verification status
 
 Static source, template and stylesheet checks were performed for this release. Maven compilation, database-backed coupon tests, browser automation and live Render/mobile-device testing were not available in this environment; verify those after deployment.
+
+
+## Rental fare consistency and driver start-time handling (23 Dec 2026)
+
+- Customer, vehicle provider/fleet owner, and assigned driver views now show the same provider-confirmed fare breakdown: original quote, provider discount, coupon discount, and agreed customer payable. The route estimate is labelled indicative and is not confused with the accepted quote.
+- Rental pickup-time comparisons use `Asia/Kolkata`, matching the India-local date/time values entered by customers and avoiding server-UTC timezone drift.
+- A driver attempting to start before the scheduled pickup time receives a clear `early` message rather than the generic `start` error. The start action remains blocked until the scheduled pickup time.
+- Driver workspace status/error notices and fare cards have responsive layout rules.
+
+Verification in this source package: source assertions, HTML tokenization, CSS structure and ZIP integrity are checked. A Maven build and live Render/database/browser end-to-end test have not been run in this environment.

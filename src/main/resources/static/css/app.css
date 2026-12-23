@@ -1640,3 +1640,21 @@ main.panel>.eyebrow,.panel .eyebrow{color:#078f86;letter-spacing:1.2px;font-weig
 }
 .page-home .hero-authenticated-actions{margin-top:26px}
 .page-home .hero-authenticated-actions .hero-create-account{background:linear-gradient(105deg,#0e9f91 0%,#168bd0 55%,#6658d8 100%)!important}
+
+
+/* One fare breakdown across customer, provider and driver workspaces. */
+.shared-rental-fare{margin:16px 0;padding:16px 18px;border:1px solid #d8e9e7;border-radius:15px;background:linear-gradient(135deg,#f2fbf8,#f3f7ff);display:grid;gap:10px;max-width:100%;box-sizing:border-box}
+.shared-rental-fare h3{margin:0 0 2px;color:#183650;font-size:1rem}
+.shared-rental-fare>div{display:flex;align-items:center;justify-content:space-between;gap:14px;color:#52677a;font-size:.9rem}
+.shared-rental-fare>div strong{color:#1a526c;text-align:right;font-variant-numeric:tabular-nums}
+.shared-rental-fare .shared-rental-fare-total{padding-top:10px;border-top:1px solid #d5e5e7;color:#173b53;font-weight:800}
+.shared-rental-fare .shared-rental-fare-total strong{color:#078b7c;font-size:1.12rem}
+.shared-rental-fare small{color:#718294;line-height:1.5}
+.driver-rentals-panel .notice{margin:14px 0;padding:13px 16px;border-radius:12px}
+.driver-rentals-panel .notice.error{background:#fff2f0;border:1px solid #f3d0ca;color:#9a433b}
+.driver-rentals-panel .notice.success{background:#eaf8f1;border:1px solid #c9ead9;color:#21734f}
+.driver-trip-card{min-width:0;box-sizing:border-box}
+.driver-trip-heading>div{min-width:0;overflow-wrap:anywhere}
+.driver-trip-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.driver-trip-stats>div{min-width:0}
+@media(max-width:640px){.shared-rental-fare{padding:14px}.shared-rental-fare>div{align-items:flex-start;font-size:.84rem}.shared-rental-fare>div strong{max-width:48%;overflow-wrap:anywhere}.driver-trip-stats{grid-template-columns:1fr 1fr}.driver-trip-heading{gap:10px}}
