@@ -5,7 +5,7 @@
 <title>ASMJ Rides | Find your ride, your way</title>
 <meta name="description" content="Discover available vehicles, compare rental options and plan your next journey with ASMJ Rides.">
 <meta name="theme-color" content="#10243c"><link rel="icon" type="image/svg+xml" href="/images/asmj-ride-mark.svg">
-<link rel="stylesheet" href="/css/app.css?v=reference-video-choreography-20261223-1">
+<link rel="stylesheet" href="/css/app.css?v=app-route-animation-20261223-1">
 </head>
 <body class="page-home home-modern">
 <header class="home-nav-header"><a class="header-brand" href="/" aria-label="ASMJ Rides home"><img src="/images/asmj-ride-mark.svg" alt="" class="header-brand-mark"><span>ASMJ <strong>Rides</strong></span></a>
@@ -54,14 +54,22 @@
 </section>
 
 <section class="journey-motion" aria-labelledby="journey-motion-title">
- <div class="journey-motion-heading"><span class="eyebrow">FROM BOOKING TO HAPPY JOURNEY</span><h2 id="journey-motion-title">Your ride is ready. Let the journey begin!</h2><p>Book with confidence, meet your ride and enjoy every mile.</p></div>
- <div class="journey-reference-video" aria-label="ASMJ Rides journey animation: customers book a ride, wait on a bench, board an arriving car and travel away with a Happy Journey message.">
-  <video class="journey-reference-video-player" autoplay muted loop playsinline preload="auto" poster="/images/asmj-happy-journey-poster.jpg" aria-label="Customers book a ride, an arriving car picks them up, and the car drives away with a Happy Journey message.">
-   <source src="/videos/asmj-happy-journey-reference.mp4" type="video/mp4">
-   Your browser does not support the video element.
-  </video>
+ <div class="journey-motion-heading"><span class="eyebrow">YOUR JOURNEY, MADE SIMPLE</span><h2 id="journey-motion-title">From pickup to destination, ride with confidence.</h2><p>Choose your locations. We connect you with a ride and help you reach your destination.</p></div>
+ <div class="ride-route-animation" role="img" aria-label="Animated route map showing a vehicle travelling from the pickup point to the destination.">
+  <div class="route-map-grid" aria-hidden="true"></div>
+  <div class="route-map-topline"><span class="route-live-dot"></span><span>YOUR RIDE AT A GLANCE</span><span class="route-map-status">On the way</span></div>
+  <svg class="route-map-svg" viewBox="0 0 1000 330" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+   <path class="route-road route-road-wide" d="M92 244 C205 242 205 100 365 108 S535 276 670 210 S795 88 908 88"/>
+   <path class="route-road route-road-center" d="M92 244 C205 242 205 100 365 108 S535 276 670 210 S795 88 908 88"/>
+   <circle class="route-pulse pickup-pulse" cx="92" cy="244" r="22"/><circle class="route-pin pickup-pin" cx="92" cy="244" r="10"/>
+   <circle class="route-pulse destination-pulse" cx="908" cy="88" r="22"/><path class="destination-flag" d="M908 68v-23h24l-6 8 6 8h-24"/>
+   <g class="route-car-marker"><rect x="-30" y="-15" width="60" height="30" rx="10"/><path d="M-17 -11l7 -10h20l9 10"/><rect class="route-car-window" x="-12" y="-17" width="24" height="9" rx="3"/><circle cx="-18" cy="14" r="5"/><circle cx="18" cy="14" r="5"/><path class="route-car-light" d="M28 -4h5M-28 -4h-5"/></g>
+  </svg>
+  <div class="route-location pickup-label"><span class="route-label-icon">A</span><span><strong>Pickup point</strong><small>Your starting location</small></span></div>
+  <div class="route-location destination-label"><span class="route-label-icon">B</span><span><strong>Destination</strong><small>Your journey ends here</small></span></div>
+  <div class="route-map-bottom"><span class="route-bottom-icon">⌖</span><span>Verified vehicle partners</span><span class="route-bottom-divider"></span><span>Comfortable rides across India</span></div>
  </div>
- <div class="journey-steps"><article><span class="journey-step-icon step-search">⌕</span><div><strong>1. Book your ride</strong><p>Choose your pickup, destination and travel date.</p></div></article><article><span class="journey-step-icon step-book">✓</span><div><strong>2. Your car arrives</strong><p>Your confirmed driver comes to your pickup point.</p></div></article><article><span class="journey-step-icon step-go">➜</span><div><strong>3. Happy journey!</strong><p>Get comfortable and enjoy the road ahead.</p></div></article></div>
+ <div class="journey-steps"><article><span class="journey-step-icon step-search">⌕</span><div><strong>1. Find your ride</strong><p>Enter pickup, destination and travel date.</p></div></article><article><span class="journey-step-icon step-book">✓</span><div><strong>2. Confirm your booking</strong><p>Choose a suitable vehicle and confirm.</p></div></article><article><span class="journey-step-icon step-go">➜</span><div><strong>3. Enjoy the journey</strong><p>Your driver picks you up and you're on your way.</p></div></article></div>
 </section>
 <section class="home-benefits" id="how-it-works"><div class="section-heading"><span class="eyebrow">THE ASMJ RIDES EXPERIENCE</span><h2>A simpler way to travel</h2><p>From finding a vehicle to completing your trip, everything stays connected.</p></div><div class="benefit-grid"><article><span class="benefit-number">01</span><h3>Search anywhere in India</h3><p>Choose any pickup and destination location in India, travel dates and journey type.</p></article><article><span class="benefit-number">02</span><h3>Choose your vehicle</h3><p>Explore available vehicles from approved individual owners and fleet partners.</p></article><article><span class="benefit-number">03</span><h3>Travel confidently</h3><p>Your provider confirms the fare and driver. Actual trip distance is recorded at journey completion.</p></article></div></section>
 <section class="home-coupon-section" id="festive-offers"><div class="coupon-section-copy"><span class="eyebrow">SAVE ON YOUR NEXT JOURNEY</span><h2>Festive offers on eligible rides</h2><p>ASMJ Rides features special discount coupons during festive campaigns. Sign in to see the offers available to you and the vehicles that accept them.</p><a sec:authorize="isAnonymous()" class="btn coupon-signin-cta" href="/login">Login to view available coupons <span>→</span></a><a sec:authorize="hasAnyAuthority('CUSTOMER','ROLE_CUSTOMER')" class="btn coupon-signin-cta" href="/customer">View my available coupons <span>→</span></a></div><div class="coupon-how-card"><div class="coupon-how-icon">%</div><h3>How coupon discounts work</h3><ol><li><strong>Sign in</strong><span>Available coupons are shown in your customer dashboard.</span></li><li><strong>Choose an eligible vehicle</strong><span>An offer appears only when the vehicle's participating owner, agent or assigned driver has accepted it.</span></li><li><strong>See your savings</strong><span>Select the coupon while booking. The discount and payable amount appear in the fare details and are recalculated when the provider confirms the quote.</span></li></ol><p class="coupon-terms-note">Offers are subject to campaign dates, minimum booking value, usage limits and provider participation. Not every vehicle will have a coupon.</p></div></section>
@@ -69,41 +77,7 @@
 </main>
 <footer class="site-footer"><div class="footer-inner"><a class="footer-brand" href="/"><img class="brand-logo brand-logo-light" src="/images/asmj-ride-logo-white.svg" alt="ASMJ Rides"></a><p>Move comfortably. Travel confidently.</p><div class="footer-links"><a href="/">Home</a><a href="#how-it-works">How it works</a><a href="/support">Support</a><span sec:authorize="isAnonymous()"><a href="/login">Sign in</a><a href="/register">Create account</a></span><span sec:authorize="isAuthenticated()"><a href="/dashboard">Dashboard</a><a href="/rentals/my-bookings">My bookings</a></span></div><small>© 2026 ASMJ Rides. All rights reserved.</small></div></footer>
 
-<script>
-(() => {
-  const video = document.querySelector('.journey-reference-video-player');
-  if (!video) return;
-  // Treat this as a decorative, silent homepage animation rather than a media player.
-  video.autoplay = true;
-  video.muted = true;
-  video.defaultMuted = true;
-  video.loop = true;
-  video.playsInline = true;
-  video.controls = false;
-  video.removeAttribute('controls');
-  const startPlayback = () => {
-    if (document.visibilityState === 'hidden') return;
-    video.muted = true;
-    const attempt = video.play();
-    if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
-  };
-  if (video.readyState >= 2) startPlayback();
-  else video.addEventListener('canplay', startPlayback, { once: true });
-  video.addEventListener('loadeddata', startPlayback, { once: true });
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && video.paused) startPlayback();
-  });
-  window.addEventListener('pageshow', () => { if (video.paused) startPlayback(); });
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting && video.paused) startPlayback();
-      }
-    }, { threshold: 0.15 });
-    observer.observe(video);
-  }
-})();
-</script>
+
 <script src="/js/places-search.js?v=current-location-display-fix-20261222" defer></script>
 <script th:if="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}" th:src="|https://maps.googleapis.com/maps/api/js?key=${googleMapsBrowserKey}&amp;libraries=places,geometry&amp;callback=initAsmjPlacesSearch&amp;v=weekly|" defer></script>
 <script th:unless="${googleMapsBrowserKey != null and !#strings.isEmpty(googleMapsBrowserKey)}">document.querySelectorAll(".places-route-preview").forEach(e=>{const status=e.querySelector(".places-route-heading span");if(status)status.textContent="Google Maps browser key is not configured in Render.";const map=e.querySelector(".places-route-map");if(map)map.textContent="Configure GOOGLE_MAPS_BROWSER_KEY to enable Google location suggestions and route preview.";});</script>
