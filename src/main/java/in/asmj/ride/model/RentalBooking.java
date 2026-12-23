@@ -45,7 +45,7 @@ public class RentalBooking {
     private String invoiceNumber, invoiceStatus = "NOT_ISSUED";
     private String paymentMethod, paymentReference, paymentProofUrl, paymentNote, providerPaymentInstructions; private UploadedAsset paymentProof;
     private Instant paymentReportedAt, paymentVerifiedAt;
-    private String paymentVerifiedById, paymentDisputeReason;
+    private String paymentVerifiedById, paymentDisputeReason; private java.util.List<PaymentStatusEvent> paymentStatusHistory=new java.util.ArrayList<>();
     private String reviewStatus = "NOT_REVIEWED";
     private Instant createdAt = Instant.now();
     private Instant updatedAt = Instant.now();
@@ -64,7 +64,7 @@ public class RentalBooking {
     public String getPickupAddress(){return pickupAddress;} public void setPickupAddress(String v){pickupAddress=v;}
     public String getDropAddress(){return dropAddress;} public void setDropAddress(String v){dropAddress=v;}
     public String getStatus(){return status;} public void setStatus(String v){status=v;updatedAt=Instant.now();}
-    public String getPaymentStatus(){return paymentStatus;} public void setPaymentStatus(String v){paymentStatus=v;}
+    public String getPaymentStatus(){return paymentStatus;} public void setPaymentStatus(String v){paymentStatus=v;} public java.util.List<PaymentStatusEvent> getPaymentStatusHistory(){return paymentStatusHistory;} public void setPaymentStatusHistory(java.util.List<PaymentStatusEvent> v){paymentStatusHistory=v==null?new java.util.ArrayList<>():v;} public void addPaymentStatusEvent(String from,String to,String actor,String note){if(paymentStatusHistory==null)paymentStatusHistory=new java.util.ArrayList<>();paymentStatusHistory.add(new PaymentStatusEvent(from,to,actor,note));}
     public String getVoucherId(){return voucherId;} public void setVoucherId(String v){voucherId=v;}
     public String getVoucherCode(){return voucherCode;} public void setVoucherCode(String v){voucherCode=v;}
     public double getProviderDiscountAmount(){return providerDiscountAmount;} public void setProviderDiscountAmount(double v){providerDiscountAmount=v;}

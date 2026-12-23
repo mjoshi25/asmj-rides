@@ -40,6 +40,7 @@
       <span class="nav-group-title">Payments &amp; settings</span>
       <a href="/admin/finance/rentals">Rental finance</a>
       <a href="/payments">Payments &amp; settlements</a>
+      <a href="/bills">Bills &amp; invoices</a>
       <a href="/admin/rental-coupons">Coupons &amp; offers</a>
       <a href="/admin/document-requirements">Document requirements</a>
       <a href="/admin/mobility-config">Vehicle &amp; fare settings</a>
@@ -52,6 +53,7 @@
       <a href="/partner#add-vehicle">Add vehicle / documents</a>
       <a href="/fleet">Drivers &amp; assignments</a>
       <a href="/rentals/provider">Bookings</a>
+      <a href="/bills">Bills &amp; invoices</a>
       <a href="/fleet/authorizations">Agent access</a>
     </div>
 
@@ -59,17 +61,20 @@
       <span class="nav-group-title">My driving</span>
       <a href="/rentals/driver">My trips &amp; assignments</a>
       <a href="/driver">Availability &amp; profile</a>
+      <a href="/bills">Bills &amp; invoices</a>
     </div>
     <div class="nav-group" sec:authorize="hasAnyAuthority('TRAVEL_AGENT','ROLE_TRAVEL_AGENT')">
       <span class="nav-group-title">My agency</span>
       <a href="/partner">Agency profile &amp; documents</a>
       <a href="/rentals/provider">Bookings</a>
       <a href="/agent/authorizations">Vehicle access</a>
+      <a href="/bills">Bills &amp; invoices</a>
     </div>
     <div class="nav-group" sec:authorize="hasAnyAuthority('CUSTOMER','ROLE_CUSTOMER')">
       <span class="nav-group-title">My rides</span>
       <a href="/rentals/search">Find a vehicle</a>
       <a href="/rentals/my-bookings">My bookings</a>
+      <a href="/bills">Bills &amp; invoices</a>
     </div>
 
     <a sec:authorize="!hasAnyAuthority('ADMIN','ROLE_ADMIN')" href="/support">Chat with Admin</a>

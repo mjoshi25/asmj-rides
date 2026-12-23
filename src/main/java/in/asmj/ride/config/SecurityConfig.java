@@ -54,6 +54,7 @@ if ("SUSPENDED".equals(user.getStatus())) {
             .requestMatchers("/customer","/customer/**","/rides/book","/rides/*/cancel").hasRole("CUSTOMER")
             .requestMatchers("/rides/*/accept","/rides/*/status","/rides/*/location","/rides/*/return/**","/rides/*/assignment/respond").hasAnyRole("DRIVER","FLEET_OWNER")
             .requestMatchers("/locations/**","/rides/estimate","/rides/available-vehicles").hasRole("CUSTOMER")
+            .requestMatchers("/bills").hasAnyRole("CUSTOMER","DRIVER","FLEET_OWNER","TRAVEL_AGENT","ADMIN")
             .requestMatchers("/notifications","/notifications/**").hasAnyRole("CUSTOMER","DRIVER","FLEET_OWNER","TRAVEL_AGENT","ADMIN")
             .requestMatchers("/payments","/payments/**").hasAnyRole("CUSTOMER","DRIVER","FLEET_OWNER","ADMIN")
             .requestMatchers("/support","/support/**","/rides/*/review","/rides/*/sos","/rides/*/complaint").hasAnyRole("CUSTOMER","DRIVER","FLEET_OWNER","TRAVEL_AGENT","ADMIN")

@@ -146,3 +146,14 @@ Static source, template and stylesheet checks were performed for this release. M
 - Driver workspace status/error notices and fare cards have responsive layout rules.
 
 Verification in this source package: source assertions, HTML tokenization, CSS structure and ZIP integrity are checked. A Maven build and live Render/database/browser end-to-end test have not been run in this environment.
+
+
+## Bills, invoices and payment-status visibility (23 December 2026)
+
+- Added a role-filtered **Bills & invoices** page at `/bills` for customers, drivers, fleet owners, travel agents and administrators. It brings issued rental invoices and completed ride invoices into one place without exposing other users' bookings.
+- Added payment-state labels that distinguish not-yet-due, payment due, payment reported/under review, disputed, cash to collect, UPI verification pending, paid/verified, rejected and refunded states.
+- Rental payment transitions now retain an embedded audit history (`PENDING → REPORTED → VERIFIED` or `DISPUTED`) with actor, timestamp and note. Disputes require a reason.
+- Rental invoice PDFs include payment method, reference, reported/verified timestamps, verifier and current payment status. Ride invoice PDFs include the associated payment record status.
+- Added Bills & invoices navigation links to each authenticated role menu. Existing payment submission and verification workflows remain the source of truth; invoice issuance does not itself mark a payment as paid.
+
+Verification for this update: ZIP integrity, source assertions, template tokenization and stylesheet checks were run. Maven compilation, MongoDB integration, payment-provider verification, and live browser/Render tests were not run in this environment.

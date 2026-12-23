@@ -1772,3 +1772,13 @@ main.panel>.eyebrow,.panel .eyebrow{color:#078f86;letter-spacing:1.2px;font-weig
 @keyframes route-car-travel{0%{offset-distance:0%}8%{offset-distance:0%}82%{offset-distance:100%}92%{offset-distance:100%}100%{offset-distance:0%}}@keyframes route-dash{to{stroke-dashoffset:-58}}@keyframes route-pulse{0%{transform:scale(.7);opacity:.8}100%{transform:scale(1.9);opacity:0}}@keyframes route-live{50%{box-shadow:0 0 0 8px rgba(24,184,138,.04);opacity:.65}}
 @media(max-width:760px){.page-home .ride-route-animation{height:270px;border-radius:16px}.page-home .route-map-svg{inset:12% -12% 5%;width:124%;height:82%}.page-home .route-map-topline{left:13px;right:13px;top:13px;font-size:.62rem}.page-home .route-map-status{padding:6px 9px}.page-home .pickup-label{left:3%;bottom:14%}.page-home .destination-label{right:3%;top:25%}.page-home .route-location{gap:7px;padding:7px 9px}.page-home .route-location strong{font-size:.72rem}.page-home .route-location small{font-size:.62rem}.page-home .route-label-icon{width:25px;height:25px}.page-home .route-map-bottom{left:12px;bottom:10px;gap:6px;font-size:.61rem}.page-home .route-bottom-icon{width:23px;height:23px}.page-home .journey-steps{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.page-home .route-live-dot,.page-home .route-road-center,.page-home .route-pulse,.page-home .route-car-marker{animation:none!important}.page-home .route-car-marker{offset-distance:52%}}
+
+/* Bills and invoices */
+.bills-page{max-width:1120px;margin:28px auto;padding:clamp(18px,3vw,32px)}
+.bills-page .page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:26px}
+.bills-page .page-heading h1{margin:4px 0 8px}.bills-page .eyebrow{letter-spacing:.14em;font-size:.72rem;font-weight:800;color:#278b91;margin:0}
+.bill-section{margin:26px 0}.bill-section h2{font-size:1.2rem;margin-bottom:12px}.bill-card{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.bill-main{min-width:0;flex:1}.bill-status{display:inline-flex;align-items:center;border-radius:999px;padding:5px 10px;margin:3px 6px 3px 0;background:#eef2f7;color:#34445a;font-size:.78rem;font-weight:750}
+.bill-status.is-paid{background:#e4f7ed;color:#17663d}.bill-status.is-review{background:#fff4d8;color:#805b0b}.bill-status.is-disputed{background:#fde8e8;color:#9d2525}.bill-status.is-pending{background:#edf1f6;color:#536174}
+.bill-card .actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:640px){.bills-page{margin:12px auto;padding:16px}.bill-card{display:block}.bill-card .actions{margin-top:14px}.bill-card .actions .btn{flex:1;text-align:center}}
