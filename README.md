@@ -183,3 +183,12 @@ The Admin Mobility Configuration page now persists the agreed dispatch policy in
 - Fare mode: FIXED by default; provider negotiation remains disabled unless Admin selects NEGOTIABLE and enables counteroffers.
 
 Bounds are validated server-side before saving. Existing driver location capture and online-availability checks remain in place. These settings establish the persisted policy/configuration layer; they do not by themselves activate the complete sequential dispatch lifecycle, timeout scheduler, customer progress screen, or GPS pickup-coordinate matching. Those runtime workflows must be integrated and tested before production dispatch is switched over.
+
+
+## Seeded test fleet data (Admin controlled)
+
+For a non-production test deployment, set `DEMO_SEED_ENABLED=true` and set `DEMO_SEED_PASSWORD` to a strong password of at least 12 characters. The seeder creates or repairs four fictional fleet-owner accounts, four fictional driver accounts, three sample customer accounts, and eight sample vehicles. All demo owner, driver and vehicle records are explicitly marked as seeded demo data. Existing demo account passwords are not reset on repeat runs, and records deliberately suspended by Admin remain suspended. The original five demo vehicle registration identifiers are reused so upgrading an existing test database does not create duplicate copies of those vehicles.
+
+Demo sign-in emails are `demo.fleetowner1@example.invalid` through `demo.fleetowner4@example.invalid` and `demo.driver1@example.invalid` through `demo.driver4@example.invalid`; all use the configured `DEMO_SEED_PASSWORD`. These are fictional test accounts and must not be used as real customer identities.
+
+Admin can manage these records at `/admin/demo-data`: activate or deactivate individual seeded accounts and vehicles, or use the bulk controls to deactivate/reactivate all seeded records. Deactivation suspends accounts and blocks vehicles without deleting their records. Real accounts and vehicles are not affected. Drivers must still sign in and share a current device location to qualify for location-aware dispatch; the seeder does not fabricate GPS coordinates. Disable `DEMO_SEED_ENABLED` after initial test setup if you do not want the seeder to run on subsequent application starts.

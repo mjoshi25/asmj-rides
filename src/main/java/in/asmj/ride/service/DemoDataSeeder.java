@@ -38,24 +38,26 @@ public class DemoDataSeeder implements CommandLineRunner {
         seedRoute(junagarh,"766014",bhubaneswar,"751001",380);
         seedRoute(bhawanipatna,"766001",sambalpur,"768001",180);
 
-        UserAccount fleet1=user("Demo Fleet Owner 1","demo.fleetowner1@example.invalid","0000000001","FLEET_OWNER",null,List.of("IDENTITY","BUSINESS_REGISTRATION"));
-        UserAccount fleet2=user("Demo Fleet Owner 2","demo.fleetowner2@example.invalid","0000000002","FLEET_OWNER",null,List.of("IDENTITY","BUSINESS_REGISTRATION"));
-        UserAccount driver1=user("Demo Driver 1","demo.driver1@example.invalid","0000000003","DRIVER",fleet1.getId(),List.of("IDENTITY","DRIVING_LICENCE"));
-        UserAccount driver2=user("Demo Driver 2","demo.driver2@example.invalid","0000000004","DRIVER",fleet1.getId(),List.of("IDENTITY","DRIVING_LICENCE"));
-        UserAccount driver3=user("Demo Driver 3","demo.driver3@example.invalid","0000000005","DRIVER",fleet1.getId(),List.of("IDENTITY","DRIVING_LICENCE"));
-        UserAccount driver4=user("Demo Driver 4","demo.driver4@example.invalid","0000000006","DRIVER",fleet2.getId(),List.of("IDENTITY","DRIVING_LICENCE"));
+        List<UserAccount> owners=new ArrayList<>();
+        for(int i=1;i<=4;i++) owners.add(user("Demo Fleet Owner "+i,"demo.fleetowner"+i+"@example.invalid",String.format("00000000%02d",i),"FLEET_OWNER",null,List.of("IDENTITY","BUSINESS_REGISTRATION")));
+        List<UserAccount> drivers=new ArrayList<>();
+        for(int i=1;i<=4;i++) drivers.add(user("Demo Driver "+i,"demo.driver"+i+"@example.invalid",String.format("00000000%02d",i+10),"DRIVER",owners.get(i-1).getId(),List.of("IDENTITY","DRIVING_LICENCE")));
         user("Demo Customer 1","demo.customer1@example.invalid","0000000007","CUSTOMER",null,List.of());
         user("Demo Customer 2","demo.customer2@example.invalid","0000000008","CUSTOMER",null,List.of());
         user("Demo Customer 3","demo.customer3@example.invalid","0000000009","CUSTOMER",null,List.of());
 
-        List<String> pickups=List.of(key(bhawanipatna,"766001"),key(kesinga,"766012"),key(junagarh,"766014"),key(bhubaneswar,"751001"),key(brahmapur,"760004"),key(sambalpur,"768001"));
-        List<String> drops=List.of(key(bhawanipatna,"766001"),key(kesinga,"766012"),key(junagarh,"766014"),key(bhubaneswar,"751001"),key(brahmapur,"760004"),key(sambalpur,"768001"));
-        vehicle(fleet1,driver1,"CAR","OD08DEMO001","Demo Compact Sedan",pickups,drops,List.of(route(bhawanipatna,brahmapur),route(brahmapur,bhawanipatna),route(bhawanipatna,bhubaneswar),route(bhubaneswar,bhawanipatna)),"demo-car-01");
-        vehicle(fleet1,driver2,"CAR","OD08DEMO002","Demo Family Sedan",pickups,drops,List.of(route(bhawanipatna,brahmapur),route(brahmapur,bhawanipatna),route(kesinga,sambalpur),route(sambalpur,kesinga)),"demo-car-02");
-        vehicle(fleet1,driver3,"CAR","OD08DEMO003","Demo SUV",pickups,drops,List.of(route(junagarh,bhubaneswar),route(bhubaneswar,junagarh),route(bhawanipatna,sambalpur),route(sambalpur,bhawanipatna)),"demo-car-03");
-        vehicle(fleet2,driver4,"AUTO","OD08DEMO004","Demo Passenger Auto",pickups,drops,List.of(route(bhawanipatna,kesinga),route(kesinga,bhawanipatna)),"demo-auto-04");
-        vehicle(fleet2,null,"BIKE","OD08DEMO005","Demo Commuter Bike",pickups,drops,List.of(route(junagarh,kesinga),route(kesinga,junagarh),route(bhawanipatna,kesinga),route(kesinga,bhawanipatna)),"demo-bike-05");
-        System.out.println("ASMJ Ride demo seed completed. Demo accounts: 2 fleet owners, 4 drivers, 3 customers; 5 sample vehicles.");
+        List<String> coverage=List.of(key(bhawanipatna,"766001"),key(kesinga,"766012"),key(junagarh,"766014"),key(bhubaneswar,"751001"),key(brahmapur,"760004"),key(sambalpur,"768001"));
+        List<String> allRoutes=List.of(route(bhawanipatna,brahmapur),route(brahmapur,bhawanipatna),route(bhawanipatna,bhubaneswar),route(bhubaneswar,bhawanipatna),route(bhawanipatna,kesinga),route(kesinga,bhawanipatna),route(kesinga,sambalpur),route(sambalpur,kesinga),route(junagarh,bhubaneswar),route(bhubaneswar,junagarh),route(bhawanipatna,sambalpur),route(sambalpur,bhawanipatna),route(junagarh,kesinga),route(kesinga,junagarh));
+        String[][] categories={{"CAR","Demo Compact Sedan"},{"CAR","Demo Family Sedan"},{"CAR","Demo SUV"},{"AUTO","Demo Passenger Auto"},{"BIKE","Demo Commuter Bike"},{"CAR","Demo Executive Sedan"},{"VAN","Demo Passenger Van"},{"BIKE","Demo City Scooter"}};
+        String[] stems={"demo-car-01","demo-car-02","demo-car-03","demo-auto-04","demo-bike-05","demo-car-01","demo-car-02","demo-bike-05"};
+        for(int i=0;i<8;i++){
+            UserAccount owner=owners.get(i/2);
+            UserAccount assignedDriver=(i%2==0)?drivers.get(i/2):null;
+            List<String> routesForVehicle=(i==3||i==6)?List.of(route(bhawanipatna,kesinga),route(kesinga,bhawanipatna),route(junagarh,kesinga),route(kesinga,junagarh)):allRoutes;
+            String registration = i < 5 ? String.format("OD08DEMO%03d", i+1) : String.format("OD08DM%04d", i+1);
+            vehicle(owner,assignedDriver,categories[i][0],registration,categories[i][1],coverage,coverage,routesForVehicle,stems[i]);
+        }
+        System.out.println("ASMJ Ride demo seed completed. Demo accounts: 4 fleet owners, 4 drivers, 3 customers; 8 sample vehicles.");
     }
 
     private ServiceCity city(String name,String district,String state,List<String> pins){
@@ -68,17 +70,22 @@ public class DemoDataSeeder implements CommandLineRunner {
         if(exists)return;RouteDistance r=new RouteDistance();r.setSourceCityId(from.getId());r.setSourceCity(from.getCity());r.setSourcePinCode(fromPin);r.setDestinationCityId(to.getId());r.setDestinationCity(to.getCity());r.setDestinationPinCode(toPin);r.setDistanceKm(km);r.setSourceNote("DEMO SAMPLE DISTANCE — verify with a current road-distance source before production use.");r.setActive(true);routes.save(r);
     }
     private UserAccount user(String name,String email,String mobile,String role,String fleetOwnerId,List<String> documentTypes){
-        UserAccount u=users.findByEmailIgnoreCase(email).orElse(null);
+        UserAccount u=users.findByEmailIgnoreCase(email).orElse(null);boolean fresh=u==null;
         if(u!=null&&!role.equals(u.getRole()))throw new IllegalStateException("Demo email already belongs to a different role: "+email);
-        if(u==null){u=new UserAccount();u.setName(name);u.setEmail(email);u.setMobile(mobile);u.setPasswordHash(encoder.encode(password));u.setRole(role);}
-        // Repair reserved demo accounts on repeat runs; do not reset existing demo passwords.
-        if(u.getDocuments()==null)u.setDocuments(new ArrayList<>());u.setStatus("APPROVED");u.setMobileVerified(true);if(u.getMobileVerifiedAt()==null)u.setMobileVerifiedAt(java.time.Instant.now());u.setMobileVerificationMethod("DEMO_SEED");u.setAvailable("DRIVER".equals(role));if(fleetOwnerId!=null)u.setFleetOwnerId(fleetOwnerId);
+        if(fresh){u=new UserAccount();u.setName(name);u.setEmail(email);u.setMobile(mobile);u.setPasswordHash(encoder.encode(password));u.setRole(role);u.setStatus("APPROVED");u.setAvailable("DRIVER".equals(role));}
+        // Mark reserved demo records, but never reactivate an account that Admin deliberately suspended.
+        u.setSeededDemoData(true);u.setMobileVerified(true);if(u.getMobileVerifiedAt()==null)u.setMobileVerifiedAt(java.time.Instant.now());u.setMobileVerificationMethod("DEMO_SEED");
+        if(fleetOwnerId!=null){u.setFleetOwnerId(fleetOwnerId);u.setFleetAssociationStatus("APPROVED");}
+        if(u.getDocuments()==null)u.setDocuments(new ArrayList<>());
         for(String type:documentTypes){boolean exists=u.getDocuments().stream().anyMatch(d->type.equals(d.getCategory()));if(!exists){String file=email.substring(0,email.indexOf('@')).replaceFirst("^demo\\.","")+"-"+type.toLowerCase(Locale.ROOT).replace('_','-')+"-sample.pdf";u.getDocuments().add(asset(type,file,"application/pdf"));}}
         return users.save(u);
     }
     private void vehicle(UserAccount owner,UserAccount driver,String category,String reg,String model,List<String> pickups,List<String> drops,List<String> routeKeys,String imageStem){
-        Vehicle v=vehicles.findAll().stream().filter(x->reg.equalsIgnoreCase(x.getRegistrationNumber())).findFirst().orElse(null);if(v==null)v=new Vehicle();
-        if(v.getPhotos()==null)v.setPhotos(new ArrayList<>());if(v.getDocuments()==null)v.setDocuments(new ArrayList<>());v.setOwnerId(owner.getId());v.setCategory(category);v.setRegistrationNumber(reg);v.setModel(model);v.setStatus("APPROVED");v.setOperationalStatus("ACTIVE");v.setAssignedDriverId(driver==null?null:driver.getId());v.setPickupLocationKeys(pickups);v.setDropLocationKeys(drops);v.setAllowedRouteKeys(routeKeys);v.setSupportsOneWay(true);v.setSupportsRoundTrip(true);
+        Vehicle v=vehicles.findAll().stream().filter(x->reg.equalsIgnoreCase(x.getRegistrationNumber())).findFirst().orElse(null);boolean fresh=v==null;if(fresh)v=new Vehicle();
+        if(v.getPhotos()==null)v.setPhotos(new ArrayList<>());if(v.getDocuments()==null)v.setDocuments(new ArrayList<>());v.setSeededDemoData(true);v.setOwnerId(owner.getId());v.setCategory(category);v.setRegistrationNumber(reg);v.setModel(model);
+        if(fresh){v.setStatus("APPROVED");v.setOperationalStatus("ACTIVE");}
+        if(driver!=null)v.setAssignedDriverId(driver.getId());else if(fresh)v.setAssignedDriverId(null);
+        v.setPickupLocationKeys(pickups);v.setDropLocationKeys(drops);v.setAllowedRouteKeys(routeKeys);v.setSupportsOneWay(true);v.setSupportsRoundTrip(true);v.setSupportsWithDriver(true);
         ServiceCity base=cities.findAllByOrderByCityAsc().stream().filter(c->"Bhawanipatna".equals(c.getCity())).findFirst().orElse(null);if(base!=null){v.setBaseCityId(base.getId());v.setBaseCity(base.getCity());}
         if(v.getPhotos().stream().noneMatch(p->"VEHICLE_PHOTO".equals(p.getCategory())))v.getPhotos().add(asset("VEHICLE_PHOTO",imageStem+".svg","image/svg+xml"));
         if(v.getDocuments().stream().noneMatch(d->"RC".equals(d.getCategory())))v.getDocuments().add(asset("RC",imageStem+"-rc-sample.pdf","application/pdf"));

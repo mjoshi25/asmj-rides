@@ -20,7 +20,7 @@ public class UserAccount {
     private List<String> roles = new ArrayList<>();
     // Additional roles have independent approval states; legacy primary role keeps legacy status semantics.
     private Map<String, String> roleStatuses = new LinkedHashMap<>();
-    private boolean mobileVerified, available, fleetOwnerDriverEnabled;
+    private boolean mobileVerified, available, fleetOwnerDriverEnabled, seededDemoData;
     private double currentLatitude, currentLongitude, locationAccuracyMeters;
     private Instant locationUpdatedAt;
     private String fleetOwnerId;
@@ -126,6 +126,8 @@ public class UserAccount {
     public Instant getLocationUpdatedAt() { return locationUpdatedAt; }
     public void setLocationUpdatedAt(Instant value) { locationUpdatedAt = value; }
     public boolean hasFreshLocation(java.time.Duration maxAge, double maxAccuracyMeters) { return locationUpdatedAt != null && locationUpdatedAt.isAfter(Instant.now().minus(maxAge)) && locationAccuracyMeters > 0 && locationAccuracyMeters <= maxAccuracyMeters && Double.isFinite(currentLatitude) && Double.isFinite(currentLongitude) && currentLatitude >= -90 && currentLatitude <= 90 && currentLongitude >= -180 && currentLongitude <= 180; }
+    public boolean isSeededDemoData() { return seededDemoData; }
+    public void setSeededDemoData(boolean value) { seededDemoData = value; }
     public boolean isAvailable() { return available; }
     public void setAvailable(boolean value) { available = value; }
     public boolean isFleetOwnerDriverEnabled() { return fleetOwnerDriverEnabled; }

@@ -15,7 +15,7 @@ public class Vehicle {
     private List<String> pickupLocationKeys = new ArrayList<>();
     private List<String> dropLocationKeys = new ArrayList<>();
     private List<String> allowedRouteKeys = new ArrayList<>();
-    private boolean supportsOneWay = true, supportsRoundTrip = true;
+    private boolean supportsOneWay = true, supportsRoundTrip = true, seededDemoData;
     // Marketplace rental modes; legacy vehicles default to with-driver only until owner enables self-drive.
     private boolean supportsWithDriver = true, supportsSelfDrive = false;
     // Owner-managed rental listing state; operationalStatus controls temporary availability.
@@ -25,6 +25,7 @@ public class Vehicle {
     private List<UploadedAsset> photos = new ArrayList<>(), documents = new ArrayList<>();
 
     public String getId(){return id;}
+    public boolean isSeededDemoData(){return seededDemoData;} public void setSeededDemoData(boolean v){seededDemoData=v;}
     public String getOwnerId(){return ownerId;} public void setOwnerId(String v){ownerId=v;}
     public String getCategory(){return category;} public void setCategory(String v){category=v;}
     public String getRegistrationNumber(){return registrationNumber;} public void setRegistrationNumber(String v){registrationNumber=v;}
