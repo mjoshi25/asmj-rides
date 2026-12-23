@@ -157,3 +157,9 @@ Verification in this source package: source assertions, HTML tokenization, CSS s
 - Added Bills & invoices navigation links to each authenticated role menu. Existing payment submission and verification workflows remain the source of truth; invoice issuance does not itself mark a payment as paid.
 
 Verification for this update: ZIP integrity, source assertions, template tokenization and stylesheet checks were run. Maven compilation, MongoDB integration, payment-provider verification, and live browser/Render tests were not run in this environment.
+
+## Location-aware dispatch groundwork
+
+This release adds persisted driver GPS coordinates, reported accuracy, and update timestamps to the existing user record. Drivers can share an initial location before switching Online; the Online toggle now requires a location update from the last two minutes with reported accuracy of 100 metres or better. While Online, the driver console refreshes location while the page is visible. Location updates are also copied to active ride records for customer trip tracking. Browser geolocation requires HTTPS and explicit driver permission.
+
+**Dispatch status:** This is the driver-location foundation only. Sequential provider invitation queues, server-side timeout scheduling, customer cancellation during dispatch, and customer confirmation of a provisional provider offer are not yet implemented or enabled. Existing booking notifications and booking acceptance remain unchanged in this release. Do not describe this release as the completed Option B dispatch engine.

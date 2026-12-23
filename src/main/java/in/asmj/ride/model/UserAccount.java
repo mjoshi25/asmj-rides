@@ -21,6 +21,8 @@ public class UserAccount {
     // Additional roles have independent approval states; legacy primary role keeps legacy status semantics.
     private Map<String, String> roleStatuses = new LinkedHashMap<>();
     private boolean mobileVerified, available, fleetOwnerDriverEnabled;
+    private double currentLatitude, currentLongitude, locationAccuracyMeters;
+    private Instant locationUpdatedAt;
     private String fleetOwnerId;
     private String pendingFleetOwnerId;
     private String fleetAssociationStatus;
@@ -115,6 +117,15 @@ public class UserAccount {
     }
     public String getStatus() { return status; }
     public void setStatus(String value) { status = value; }
+    public double getCurrentLatitude() { return currentLatitude; }
+    public void setCurrentLatitude(double value) { currentLatitude = value; }
+    public double getCurrentLongitude() { return currentLongitude; }
+    public void setCurrentLongitude(double value) { currentLongitude = value; }
+    public double getLocationAccuracyMeters() { return locationAccuracyMeters; }
+    public void setLocationAccuracyMeters(double value) { locationAccuracyMeters = value; }
+    public Instant getLocationUpdatedAt() { return locationUpdatedAt; }
+    public void setLocationUpdatedAt(Instant value) { locationUpdatedAt = value; }
+    public boolean hasFreshLocation(java.time.Duration maxAge, double maxAccuracyMeters) { return locationUpdatedAt != null && locationUpdatedAt.isAfter(Instant.now().minus(maxAge)) && locationAccuracyMeters > 0 && locationAccuracyMeters <= maxAccuracyMeters && Double.isFinite(currentLatitude) && Double.isFinite(currentLongitude) && currentLatitude >= -90 && currentLatitude <= 90 && currentLongitude >= -180 && currentLongitude <= 180; }
     public boolean isAvailable() { return available; }
     public void setAvailable(boolean value) { available = value; }
     public boolean isFleetOwnerDriverEnabled() { return fleetOwnerDriverEnabled; }
