@@ -52,8 +52,23 @@ public class AdminMobilityConfigController {
     public String saveSettings(@RequestParam(defaultValue="false") boolean passengerServiceEnabled,
             @RequestParam(defaultValue="false") boolean goodsServiceEnabled,
             @RequestParam(defaultValue="10") double defaultCommission,
+            @RequestParam(defaultValue="true") boolean sequentialProviderDispatchEnabled,
+            @RequestParam(defaultValue="30") int providerActionWindowMinutes,
+            @RequestParam(defaultValue="30") int customerSearchTimeoutMinutes,
+            @RequestParam(defaultValue="15") double pickupRadiusKm,
+            @RequestParam(defaultValue="120") int maxDriverLocationAgeSeconds,
+            @RequestParam(defaultValue="100") double maxDriverGpsAccuracyMeters,
+            @RequestParam(defaultValue="FIXED") String fareMode,
+            @RequestParam(defaultValue="false") boolean fareNegotiationEnabled,
             @RequestParam Map<String,String> fields) {
-        if(!Double.isFinite(defaultCommission)||defaultCommission<0||defaultCommission>50)return "redirect:/admin/mobility-config?settingsError";
+        if(!Double.isFinite(defaultCommission)||defaultCommission<0||defaultCommission>50
+                ||providerActionWindowMinutes<1||providerActionWindowMinutes>120
+                ||customerSearchTimeoutMinutes<1||customerSearchTimeoutMinutes>240
+                ||!Double.isFinite(pickupRadiusKm)||pickupRadiusKm<1||pickupRadiusKm>100
+                ||maxDriverLocationAgeSeconds<15||maxDriverLocationAgeSeconds>900
+                ||!Double.isFinite(maxDriverGpsAccuracyMeters)||maxDriverGpsAccuracyMeters<5||maxDriverGpsAccuracyMeters>500
+                ||!List.of("FIXED","NEGOTIABLE").contains(fareMode)
+                ||(fareNegotiationEnabled&&!"NEGOTIABLE".equals(fareMode)))return "redirect:/admin/mobility-config?settingsError";
         MobilityPlatformConfig c=configs.findById("default").orElseGet(MobilityPlatformConfig::new);
         Map<String,Double> rates=new LinkedHashMap<>();
         for(VehicleCategory category:categories.findAll()) {
@@ -64,7 +79,16 @@ public class AdminMobilityConfigController {
         }
         c.setServiceCoverageMode("CITY"); c.setTripAssignmentMode("BOTH"); c.setCommissionPolicy("CATEGORY");
         c.setPassengerServiceEnabled(passengerServiceEnabled); c.setGoodsServiceEnabled(goodsServiceEnabled);
-        c.setDefaultCategoryCommissionPercent(defaultCommission); c.setCategoryCommissionPercent(rates); c.touch(); configs.save(c);
+        c.setDefaultCategoryCommissionPercent(defaultCommission); c.setCategoryCommissionPercent(rates);
+        c.setSequentialProviderDispatchEnabled(sequentialProviderDispatchEnabled);
+        c.setProviderActionWindowMinutes(providerActionWindowMinutes);
+        c.setCustomerSearchTimeoutMinutes(customerSearchTimeoutMinutes);
+        c.setPickupRadiusKm(pickupRadiusKm);
+        c.setMaxDriverLocationAgeSeconds(maxDriverLocationAgeSeconds);
+        c.setMaxDriverGpsAccuracyMeters(maxDriverGpsAccuracyMeters);
+        c.setFareMode(fareMode);
+        c.setFareNegotiationEnabled(fareNegotiationEnabled);
+        c.touch(); configs.save(c);
         return "redirect:/admin/mobility-config?settingsSaved";
     }
 

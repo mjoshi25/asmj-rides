@@ -20,6 +20,20 @@ public class MobilityPlatformConfig {
     private Map<String, Double> categoryCommissionPercent = new LinkedHashMap<>();
     private boolean passengerServiceEnabled = true;
     private boolean goodsServiceEnabled = true;
+    /** Sequential dispatch: one provider invitation is active at a time. */
+    private boolean sequentialProviderDispatchEnabled = true;
+    /** Minutes available to the currently invited provider. */
+    private int providerActionWindowMinutes = 30;
+    /** Maximum lifetime of a customer search, independent of provider action window. */
+    private int customerSearchTimeoutMinutes = 30;
+    /** Maximum straight-line distance from pickup for an eligible provider. */
+    private double pickupRadiusKm = 15.0;
+    /** Location freshness and precision requirements for dispatch. */
+    private int maxDriverLocationAgeSeconds = 120;
+    private double maxDriverGpsAccuracyMeters = 100.0;
+    /** Fixed fare remains the launch default; negotiation requires explicit Admin enablement. */
+    private String fareMode = "FIXED";
+    private boolean fareNegotiationEnabled = false;
     private Instant updatedAt = Instant.now();
 
     public MobilityPlatformConfig() {
@@ -43,6 +57,14 @@ public class MobilityPlatformConfig {
     public Map<String,Double> getCategoryCommissionPercent(){return categoryCommissionPercent;} public void setCategoryCommissionPercent(Map<String,Double> v){categoryCommissionPercent=v==null?new LinkedHashMap<>():new LinkedHashMap<>(v);touch();}
     public boolean isPassengerServiceEnabled(){return passengerServiceEnabled;} public void setPassengerServiceEnabled(boolean v){passengerServiceEnabled=v;touch();}
     public boolean isGoodsServiceEnabled(){return goodsServiceEnabled;} public void setGoodsServiceEnabled(boolean v){goodsServiceEnabled=v;touch();}
+    public boolean isSequentialProviderDispatchEnabled(){return sequentialProviderDispatchEnabled;} public void setSequentialProviderDispatchEnabled(boolean v){sequentialProviderDispatchEnabled=v;touch();}
+    public int getProviderActionWindowMinutes(){return providerActionWindowMinutes;} public void setProviderActionWindowMinutes(int v){providerActionWindowMinutes=v;touch();}
+    public int getCustomerSearchTimeoutMinutes(){return customerSearchTimeoutMinutes;} public void setCustomerSearchTimeoutMinutes(int v){customerSearchTimeoutMinutes=v;touch();}
+    public double getPickupRadiusKm(){return pickupRadiusKm;} public void setPickupRadiusKm(double v){pickupRadiusKm=v;touch();}
+    public int getMaxDriverLocationAgeSeconds(){return maxDriverLocationAgeSeconds;} public void setMaxDriverLocationAgeSeconds(int v){maxDriverLocationAgeSeconds=v;touch();}
+    public double getMaxDriverGpsAccuracyMeters(){return maxDriverGpsAccuracyMeters;} public void setMaxDriverGpsAccuracyMeters(double v){maxDriverGpsAccuracyMeters=v;touch();}
+    public String getFareMode(){return fareMode;} public void setFareMode(String v){fareMode=(v==null||v.isBlank()?"FIXED":v.trim().toUpperCase());touch();}
+    public boolean isFareNegotiationEnabled(){return fareNegotiationEnabled;} public void setFareNegotiationEnabled(boolean v){fareNegotiationEnabled=v;touch();}
     public Instant getUpdatedAt(){return updatedAt;} public void touch(){updatedAt=Instant.now();}
 
     public double commissionFor(String category) {

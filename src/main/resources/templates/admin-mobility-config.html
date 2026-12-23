@@ -27,6 +27,18 @@
 <label class="mobility-check"><input type="checkbox" name="goodsServiceEnabled" value="true" th:checked="${config.goodsServiceEnabled}"> Enable goods bookings</label>
 <label class="mobility-field">Default category commission (%)<input type="number" name="defaultCommission" min="0" max="50" step="0.01" required th:value="${config.defaultCategoryCommissionPercent}"></label>
 </div>
+<h3>Provider dispatch and fare rules</h3>
+<p class="mobility-note">Provider action time and total customer search time are separate limits. Defaults are 30 minutes each. Dispatch must use a fresh, accurate driver location; offline or stale-location drivers are not eligible.</p>
+<div class="mobility-grid">
+<label class="mobility-field">Provider action window (minutes)<input type="number" name="providerActionWindowMinutes" min="1" max="120" required th:value="${config.providerActionWindowMinutes}"></label>
+<label class="mobility-field">Overall customer search timeout (minutes)<input type="number" name="customerSearchTimeoutMinutes" min="1" max="240" required th:value="${config.customerSearchTimeoutMinutes}"></label>
+<label class="mobility-field">Maximum pickup radius (km)<input type="number" name="pickupRadiusKm" min="1" max="100" step="0.5" required th:value="${config.pickupRadiusKm}"></label>
+<label class="mobility-field">Maximum driver location age (seconds)<input type="number" name="maxDriverLocationAgeSeconds" min="15" max="900" required th:value="${config.maxDriverLocationAgeSeconds}"></label>
+<label class="mobility-field">Maximum GPS accuracy error (metres)<input type="number" name="maxDriverGpsAccuracyMeters" min="5" max="500" step="1" required th:value="${config.maxDriverGpsAccuracyMeters}"></label>
+<label class="mobility-field">Fare mode<select name="fareMode"><option value="FIXED" th:selected="${config.fareMode == 'FIXED'}">Fixed fare</option><option value="NEGOTIABLE" th:selected="${config.fareMode == 'NEGOTIABLE'}">Negotiable fare</option></select></label>
+</div>
+<label class="mobility-check"><input type="checkbox" name="sequentialProviderDispatchEnabled" value="true" th:checked="${config.sequentialProviderDispatchEnabled}"> Invite providers sequentially (one active invitation at a time)</label>
+<label class="mobility-check"><input type="checkbox" name="fareNegotiationEnabled" value="true" th:checked="${config.fareNegotiationEnabled}" th:disabled="${config.fareMode != 'NEGOTIABLE'}"> Allow provider counteroffers (requires Negotiable fare mode)</label>
 <h3>Commission by category</h3>
 <div class="mobility-table-wrap"><table class="mobility-table"><thead><tr><th>Category</th><th>Service</th><th>Commission (%)</th></tr></thead><tbody>
 <tr th:each="cat:${categories}"><td th:text="${cat.name}+' ('+${cat.code}+')'"></td><td th:text="${cat.serviceType}"></td><td><input type="number" min="0" max="50" step="0.01" style="max-width:150px" th:name="${'commission_'+cat.code}" th:value="${config.commissionFor(cat.code)}"></td></tr>

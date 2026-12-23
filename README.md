@@ -163,3 +163,23 @@ Verification for this update: ZIP integrity, source assertions, template tokeniz
 This release adds persisted driver GPS coordinates, reported accuracy, and update timestamps to the existing user record. Drivers can share an initial location before switching Online; the Online toggle now requires a location update from the last two minutes with reported accuracy of 100 metres or better. While Online, the driver console refreshes location while the page is visible. Location updates are also copied to active ride records for customer trip tracking. Browser geolocation requires HTTPS and explicit driver permission.
 
 **Dispatch status:** This is the driver-location foundation only. Sequential provider invitation queues, server-side timeout scheduling, customer cancellation during dispatch, and customer confirmation of a provisional provider offer are not yet implemented or enabled. Existing booking notifications and booking acceptance remain unchanged in this release. Do not describe this release as the completed Option B dispatch engine.
+
+## Fare agreement and invoice audit fields
+
+Ride records now include separate fields for the initial system estimate (`estimatedFare`), latest provider offer (`offeredFare`), customer-approved amount (`agreedFare`), approved additional charges, approved discounts, fare mode, offer/agreement timestamps, and a fare-history audit list. The ride invoice PDF displays these values separately from the final payable amount and payment status. Existing records remain compatible because the new fields are optional/defaulted.
+
+Note: these fields and invoice presentation prepare the ride model for negotiated fares. The sequential location-aware dispatch workflow must populate and enforce provider offers and customer approval before negotiated fare mode is enabled in production.
+
+## Sequential dispatch configuration (implementation foundation)
+
+The Admin Mobility Configuration page now persists the agreed dispatch policy in the `mobility_platform_config` MongoDB document:
+
+- Provider action window: 30 minutes by default (Admin configurable).
+- Overall customer search timeout: 30 minutes by default (independent Admin setting).
+- Sequential provider invitation policy enabled by default.
+- Pickup radius: 15 km default.
+- Driver location freshness: 120 seconds default.
+- Maximum accepted GPS accuracy error: 100 metres default.
+- Fare mode: FIXED by default; provider negotiation remains disabled unless Admin selects NEGOTIABLE and enables counteroffers.
+
+Bounds are validated server-side before saving. Existing driver location capture and online-availability checks remain in place. These settings establish the persisted policy/configuration layer; they do not by themselves activate the complete sequential dispatch lifecycle, timeout scheduler, customer progress screen, or GPS pickup-coordinate matching. Those runtime workflows must be integrated and tested before production dispatch is switched over.
