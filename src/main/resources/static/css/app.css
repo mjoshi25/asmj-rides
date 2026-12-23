@@ -1782,3 +1782,12 @@ main.panel>.eyebrow,.panel .eyebrow{color:#078f86;letter-spacing:1.2px;font-weig
 .bill-status.is-paid{background:#e4f7ed;color:#17663d}.bill-status.is-review{background:#fff4d8;color:#805b0b}.bill-status.is-disputed{background:#fde8e8;color:#9d2525}.bill-status.is-pending{background:#edf1f6;color:#536174}
 .bill-card .actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:640px){.bills-page{margin:12px auto;padding:16px}.bill-card{display:block}.bill-card .actions{margin-top:14px}.bill-card .actions .btn{flex:1;text-align:center}}
+
+/* Shared trip addresses on vehicle results: enter once for all vehicle cards. */
+.shared-trip-addresses{margin:1rem 0 1.25rem;padding:1.1rem;border:1px solid rgba(13,148,136,.18);border-radius:18px;background:rgba(13,148,136,.045)}
+.shared-trip-address-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:.85rem}
+.shared-trip-addresses textarea{width:100%;box-sizing:border-box}
+@media(max-width:680px){.shared-trip-address-grid{grid-template-columns:1fr}}
+
+/* Shared trip addresses on vehicle results */
+.shared-trip-addresses{margin:1rem 0 1.25rem;padding:1.1rem;border:1px solid rgba(13,148,136,.18);border-radius:18px;background:rgba(13,148,136,.045)}.shared-trip-address-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:.85rem}.shared-trip-addresses textarea{width:100%;box-sizing:border-box}@media(max-width:680px){.shared-trip-address-grid{grid-template-columns:1fr}}

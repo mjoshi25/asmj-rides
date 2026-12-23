@@ -4,27 +4,33 @@ import in.asmj.ride.model.*;
 import in.asmj.ride.repo.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import java.util.*;
 
 /** Creates fictional, clearly watermarked demo accounts and assets only when explicitly enabled. */
 @Component
-@ConditionalOnProperty(name="demo.seed.enabled",havingValue="true")
 public class DemoDataSeeder implements CommandLineRunner {
     private final UserAccountRepository users; private final VehicleRepository vehicles;
     private final ServiceCityRepository cities; private final RouteDistanceRepository routes;
-    private final PasswordEncoder encoder; private final String password;
+    private final PasswordEncoder encoder; private final String password; private final boolean enabled;
 
     public DemoDataSeeder(UserAccountRepository users,VehicleRepository vehicles,ServiceCityRepository cities,
                           RouteDistanceRepository routes,PasswordEncoder encoder,
-                          @Value("${demo.seed.password:}") String password){
-        this.users=users;this.vehicles=vehicles;this.cities=cities;this.routes=routes;this.encoder=encoder;this.password=password;
+                          @Value("${demo.seed.password:}") String password,
+                          @Value("${demo.seed.enabled:false}") boolean enabled){
+        this.users=users;this.vehicles=vehicles;this.cities=cities;this.routes=routes;this.encoder=encoder;this.password=password;this.enabled=enabled;
     }
 
     @Override public void run(String... args){
-        if(password==null||password.length()<12){System.err.println("ASMJ Ride demo seed skipped: DEMO_SEED_PASSWORD must be at least 12 characters.");return;}
+        if (!enabled) { System.out.println("ASMJ Ride demo seeding is disabled (DEMO_SEED_ENABLED is not true)."); return; }
+        seedNow();
+    }
+
+    /** Safe to rerun from the Admin demo-data page; only reserved demo records are changed. */
+    public void seedNow(){
+        if (!enabled) throw new IllegalStateException("DEMO_SEED_ENABLED must be set to true for this Render service before seeding.");
+        if(password==null||password.length()<12){throw new IllegalStateException("Demo seeding requires DEMO_SEED_PASSWORD with at least 12 characters.");}
         ServiceCity bhawanipatna=city("Bhawanipatna","Kalahandi","Odisha",List.of("766001"));
         ServiceCity kesinga=city("Kesinga","Kalahandi","Odisha",List.of("766012"));
         ServiceCity junagarh=city("Junagarh","Kalahandi","Odisha",List.of("766014"));
@@ -73,8 +79,9 @@ public class DemoDataSeeder implements CommandLineRunner {
         UserAccount u=users.findByEmailIgnoreCase(email).orElse(null);boolean fresh=u==null;
         if(u!=null&&!role.equals(u.getRole()))throw new IllegalStateException("Demo email already belongs to a different role: "+email);
         if(fresh){u=new UserAccount();u.setName(name);u.setEmail(email);u.setMobile(mobile);u.setPasswordHash(encoder.encode(password));u.setRole(role);u.setStatus("APPROVED");u.setAvailable("DRIVER".equals(role));}
-        // Mark reserved demo records, but never reactivate an account that Admin deliberately suspended.
-        u.setSeededDemoData(true);u.setMobileVerified(true);if(u.getMobileVerifiedAt()==null)u.setMobileVerifiedAt(java.time.Instant.now());u.setMobileVerificationMethod("DEMO_SEED");
+        // Mark reserved demo records; repair approval on existing seeded records unless Admin suspended them.
+        u.setSeededDemoData(true);
+        if (!"SUSPENDED".equals(u.getStatus())) { u.setStatus("APPROVED"); if ("DRIVER".equals(role)) u.setAvailable(true); }u.setMobileVerified(true);if(u.getMobileVerifiedAt()==null)u.setMobileVerifiedAt(java.time.Instant.now());u.setMobileVerificationMethod("DEMO_SEED");
         if(fleetOwnerId!=null){u.setFleetOwnerId(fleetOwnerId);u.setFleetAssociationStatus("APPROVED");}
         if(u.getDocuments()==null)u.setDocuments(new ArrayList<>());
         for(String type:documentTypes){boolean exists=u.getDocuments().stream().anyMatch(d->type.equals(d.getCategory()));if(!exists){String file=email.substring(0,email.indexOf('@')).replaceFirst("^demo\\.","")+"-"+type.toLowerCase(Locale.ROOT).replace('_','-')+"-sample.pdf";u.getDocuments().add(asset(type,file,"application/pdf"));}}
@@ -84,6 +91,7 @@ public class DemoDataSeeder implements CommandLineRunner {
         Vehicle v=vehicles.findAll().stream().filter(x->reg.equalsIgnoreCase(x.getRegistrationNumber())).findFirst().orElse(null);boolean fresh=v==null;if(fresh)v=new Vehicle();
         if(v.getPhotos()==null)v.setPhotos(new ArrayList<>());if(v.getDocuments()==null)v.setDocuments(new ArrayList<>());v.setSeededDemoData(true);v.setOwnerId(owner.getId());v.setCategory(category);v.setRegistrationNumber(reg);v.setModel(model);
         if(fresh){v.setStatus("APPROVED");v.setOperationalStatus("ACTIVE");}
+        else if (!"SUSPENDED".equals(v.getStatus())) { v.setStatus("APPROVED"); if (!"BLOCKED".equals(v.getOperationalStatus())) v.setOperationalStatus("ACTIVE"); }
         if(driver!=null)v.setAssignedDriverId(driver.getId());else if(fresh)v.setAssignedDriverId(null);
         v.setPickupLocationKeys(pickups);v.setDropLocationKeys(drops);v.setAllowedRouteKeys(routeKeys);v.setSupportsOneWay(true);v.setSupportsRoundTrip(true);v.setSupportsWithDriver(true);
         ServiceCity base=cities.findAllByOrderByCityAsc().stream().filter(c->"Bhawanipatna".equals(c.getCity())).findFirst().orElse(null);if(base!=null){v.setBaseCityId(base.getId());v.setBaseCity(base.getCity());}
