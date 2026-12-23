@@ -20,23 +20,64 @@
   </div>
   <nav id="asmj-main-navigation" class="site-nav unified-site-nav" aria-label="Main navigation">
     <a href="/dashboard">Dashboard</a>
-    <a sec:authorize="hasAnyAuthority('CUSTOMER','ROLE_CUSTOMER')" href="/customer">Book a ride</a>
-    <a sec:authorize="hasAnyAuthority('CUSTOMER','ROLE_CUSTOMER')" href="/rentals/search">Find rental vehicles</a>
-    <a sec:authorize="hasAnyAuthority('CUSTOMER','ROLE_CUSTOMER')" href="/rentals/my-bookings">My rental bookings</a>
-    <a sec:authorize="hasAnyAuthority('DRIVER','ROLE_DRIVER')" href="/driver">Driver portal</a>
-    <a sec:authorize="hasAnyAuthority('DRIVER','ROLE_DRIVER')" href="/rentals/driver">Rental assignments</a>
-    <a sec:authorize="hasAnyAuthority('FLEET_OWNER','ROLE_FLEET_OWNER','VEHICLE_OWNER','ROLE_VEHICLE_OWNER')" href="/fleet">Vehicle owner portal</a>
-    <a sec:authorize="hasAnyAuthority('FLEET_OWNER','ROLE_FLEET_OWNER','VEHICLE_OWNER','ROLE_VEHICLE_OWNER')" href="/rentals/provider">Rental bookings</a>
-    <a sec:authorize="hasAnyAuthority('FLEET_OWNER','ROLE_FLEET_OWNER','TRAVEL_AGENT','ROLE_TRAVEL_AGENT','DRIVER','ROLE_DRIVER')" href="/rentals/vouchers">Festive offers</a>
-    <a sec:authorize="hasAnyAuthority('TRAVEL_AGENT','ROLE_TRAVEL_AGENT')" href="/partner">Travel agent portal</a>
-    <a sec:authorize="hasAnyAuthority('TRAVEL_AGENT','ROLE_TRAVEL_AGENT')" href="/rentals/provider">Rental bookings</a>
-    <a sec:authorize="hasAnyAuthority('TRAVEL_AGENT','ROLE_TRAVEL_AGENT')" href="/agent/authorizations">Partner vehicle access</a>
-    <a sec:authorize="hasAnyAuthority('FLEET_OWNER','ROLE_FLEET_OWNER')" href="/fleet/authorizations">Agent access requests</a>
-    <a sec:authorize="hasAnyAuthority('ADMIN','ROLE_ADMIN')" href="/admin">Admin panel</a>
-    <a sec:authorize="hasAnyAuthority('ADMIN','ROLE_ADMIN')" href="/admin/operations">Trip operations</a>
-    <a sec:authorize="hasAnyAuthority('ADMIN','ROLE_ADMIN')" href="/admin/rental-coupons">Festive coupons</a>
-    <a sec:authorize="hasAnyAuthority('ADMIN','ROLE_ADMIN')" href="/admin/vehicle-associations">Vehicle associations</a>
-    <a sec:authorize="hasAnyAuthority('ADMIN','ROLE_ADMIN')" href="/admin/contact-changes">Contact change requests</a>
+
+    <div class="nav-group" sec:authorize="hasAnyAuthority('ADMIN','ROLE_ADMIN')">
+      <span class="nav-group-title">Approvals</span>
+      <a href="/admin">Admin home</a>
+      <a href="/admin/users">Approve accounts</a>
+      <a href="/admin/uploads">Review documents &amp; photos</a>
+      <a href="/admin/mobile-verifications">Mobile verification</a>
+      <a href="/admin/role-requests">Role requests</a>
+    </div>
+    <div class="nav-group" sec:authorize="hasAnyAuthority('ADMIN','ROLE_ADMIN')">
+      <span class="nav-group-title">Vehicles &amp; bookings</span>
+      <a href="/admin/management">Manage vehicles &amp; assign drivers</a>
+      <a href="/admin/vehicle-associations">Vehicle associations</a>
+      <a href="/rentals/provider">Rental bookings</a>
+      <a href="/admin/operations">Trip operations</a>
+    </div>
+    <div class="nav-group" sec:authorize="hasAnyAuthority('ADMIN','ROLE_ADMIN')">
+      <span class="nav-group-title">Payments &amp; settings</span>
+      <a href="/admin/finance/rentals">Rental finance</a>
+      <a href="/payments">Payments &amp; settlements</a>
+      <a href="/admin/rental-coupons">Coupons &amp; offers</a>
+      <a href="/admin/document-requirements">Document requirements</a>
+      <a href="/admin/mobility-config">Vehicle &amp; fare settings</a>
+      <a href="/admin/locations">Service locations</a>
+    </div>
+
+    <div class="nav-group" sec:authorize="hasAnyAuthority('FLEET_OWNER','ROLE_FLEET_OWNER','VEHICLE_OWNER','ROLE_VEHICLE_OWNER')">
+      <span class="nav-group-title">Vehicle owner tasks</span>
+      <a href="/fleet">Fleet overview</a>
+      <a href="/partner#add-vehicle">Add a vehicle</a>
+      <a href="/partner#partner-documents">Upload documents</a>
+      <a href="/fleet">Manage drivers &amp; assign vehicles</a>
+      <a href="/rentals/provider">Accept / manage bookings</a>
+      <a href="/fleet/authorizations">Travel agent access</a>
+      <a href="/rentals/vouchers">Coupons &amp; offers</a>
+    </div>
+
+    <div class="nav-group" sec:authorize="hasAnyAuthority('DRIVER','ROLE_DRIVER')">
+      <span class="nav-group-title">Driver tasks</span>
+      <a href="/driver">Driver dashboard</a>
+      <a href="/rentals/driver">Rental assignments</a>
+      <a href="/rentals/vouchers">Coupons &amp; offers</a>
+    </div>
+    <div class="nav-group" sec:authorize="hasAnyAuthority('TRAVEL_AGENT','ROLE_TRAVEL_AGENT')">
+      <span class="nav-group-title">Travel agent tasks</span>
+      <a href="/partner">Agency profile &amp; documents</a>
+      <a href="/partner#add-vehicle">Add a vehicle</a>
+      <a href="/rentals/provider">Manage bookings</a>
+      <a href="/agent/authorizations">Partner vehicle access</a>
+      <a href="/rentals/vouchers">Coupons &amp; offers</a>
+    </div>
+    <div class="nav-group" sec:authorize="hasAnyAuthority('CUSTOMER','ROLE_CUSTOMER')">
+      <span class="nav-group-title">Book a ride</span>
+      <a href="/customer">Book a ride</a>
+      <a href="/rentals/search">Find rental vehicles</a>
+      <a href="/rentals/my-bookings">My rental bookings</a>
+    </div>
+
     <a href="/payments">Payments</a>
     <a sec:authorize="!hasAnyAuthority('ADMIN','ROLE_ADMIN')" href="/support">Chat with Admin</a>
     <a sec:authorize="hasAnyAuthority('ADMIN','ROLE_ADMIN')" href="/support">Support inbox</a>
