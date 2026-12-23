@@ -47,42 +47,33 @@
     </div>
 
     <div class="nav-group" sec:authorize="hasAnyAuthority('FLEET_OWNER','ROLE_FLEET_OWNER','VEHICLE_OWNER','ROLE_VEHICLE_OWNER')">
-      <span class="nav-group-title">Vehicle owner tasks</span>
-      <a href="/fleet">Fleet overview</a>
-      <a href="/partner#add-vehicle">Add a vehicle</a>
-      <a href="/partner#partner-documents">Upload documents</a>
-      <a href="/fleet">Manage drivers &amp; assign vehicles</a>
-      <a href="/rentals/provider">Accept / manage bookings</a>
-      <a href="/fleet/authorizations">Travel agent access</a>
-      <a href="/rentals/vouchers">Coupons &amp; offers</a>
+      <span class="nav-group-title">My fleet</span>
+      <a href="/fleet">Fleet dashboard</a>
+      <a href="/partner#add-vehicle">Add vehicle / documents</a>
+      <a href="/fleet">Drivers &amp; assignments</a>
+      <a href="/rentals/provider">Bookings</a>
+      <a href="/fleet/authorizations">Agent access</a>
     </div>
 
     <div class="nav-group" sec:authorize="hasAnyAuthority('DRIVER','ROLE_DRIVER')">
-      <span class="nav-group-title">Driver tasks</span>
-      <a href="/driver">Driver dashboard</a>
-      <a href="/rentals/driver">Rental assignments</a>
-      <a href="/rentals/vouchers">Coupons &amp; offers</a>
+      <span class="nav-group-title">My driving</span>
+      <a href="/rentals/driver">My trips &amp; assignments</a>
+      <a href="/driver">Availability &amp; profile</a>
     </div>
     <div class="nav-group" sec:authorize="hasAnyAuthority('TRAVEL_AGENT','ROLE_TRAVEL_AGENT')">
-      <span class="nav-group-title">Travel agent tasks</span>
+      <span class="nav-group-title">My agency</span>
       <a href="/partner">Agency profile &amp; documents</a>
-      <a href="/partner#add-vehicle">Add a vehicle</a>
-      <a href="/rentals/provider">Manage bookings</a>
-      <a href="/agent/authorizations">Partner vehicle access</a>
-      <a href="/rentals/vouchers">Coupons &amp; offers</a>
+      <a href="/rentals/provider">Bookings</a>
+      <a href="/agent/authorizations">Vehicle access</a>
     </div>
     <div class="nav-group" sec:authorize="hasAnyAuthority('CUSTOMER','ROLE_CUSTOMER')">
-      <span class="nav-group-title">Book a ride</span>
-      <a href="/customer">Book a ride</a>
-      <a href="/rentals/search">Find rental vehicles</a>
-      <a href="/rentals/my-bookings">My rental bookings</a>
+      <span class="nav-group-title">My rides</span>
+      <a href="/rentals/search">Find a vehicle</a>
+      <a href="/rentals/my-bookings">My bookings</a>
     </div>
 
-    <a href="/payments">Payments</a>
     <a sec:authorize="!hasAnyAuthority('ADMIN','ROLE_ADMIN')" href="/support">Chat with Admin</a>
     <a sec:authorize="hasAnyAuthority('ADMIN','ROLE_ADMIN')" href="/support">Support inbox</a>
-    <a href="/notifications">Notifications</a>
-    <a href="/profile">Profile &amp; settings</a>
   </nav>
 </header>
 <div class="global-vehicle-motion" aria-hidden="true">
