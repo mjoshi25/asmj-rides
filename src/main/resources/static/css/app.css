@@ -1745,3 +1745,10 @@ main.panel>.eyebrow,.panel .eyebrow{color:#078f86;letter-spacing:1.2px;font-weig
 @keyframes ref-leg-a{0%,39%{transform:rotate(0) translateY(-2px)}43%{transform:rotate(75deg)}47%,55%{transform:rotate(0)}58%,70%{transform:rotate(25deg)}61%,67%{transform:rotate(-25deg)}74%,100%{transform:rotate(0)}}
 @keyframes ref-leg-b{0%,39%{transform:rotate(0) translateY(-2px)}43%{transform:rotate(-65deg)}47%,55%{transform:rotate(0)}58%,70%{transform:rotate(-25deg)}61%,67%{transform:rotate(25deg)}74%,100%{transform:rotate(0)}}
 @keyframes ref-bag{0%,55%{opacity:1;transform:translate(0,0)}70%{opacity:1;transform:translate(var(--boarding-distance),0)}75%,100%{opacity:0;transform:translate(var(--boarding-distance),0)}}
+
+
+/* Reference-led cinematic journey animation: use the supplied customer-approved sequence as-is. */
+.page-home .journey-reference-video{position:relative;width:100%;aspect-ratio:16/9;max-height:560px;overflow:hidden;border-radius:22px;background:#dceefa;box-shadow:0 14px 38px rgba(31,58,91,.12)}
+.page-home .journey-reference-video-player{display:block;width:100%;height:100%;object-fit:cover;object-position:center;border:0}
+@media(max-width:760px){.page-home .journey-reference-video{aspect-ratio:16/9;max-height:none;border-radius:15px}.page-home .journey-reference-video-player{object-fit:contain;background:#dceefa}}
+@media(prefers-reduced-motion:reduce){.page-home .journey-reference-video-player{animation:none}}
