@@ -192,3 +192,14 @@ For a non-production test deployment, set `DEMO_SEED_ENABLED=true` and set `DEMO
 Demo sign-in emails are `demo.fleetowner1@example.invalid` through `demo.fleetowner4@example.invalid` and `demo.driver1@example.invalid` through `demo.driver4@example.invalid`; all use the configured `DEMO_SEED_PASSWORD`. These are fictional test accounts and must not be used as real customer identities.
 
 Admin can manage these records at `/admin/demo-data`: activate or deactivate individual seeded accounts and vehicles, or use the bulk controls to deactivate/reactivate all seeded records. Deactivation suspends accounts and blocks vehicles without deleting their records. Real accounts and vehicles are not affected. Drivers must still sign in and share a current device location to qualify for location-aware dispatch; the seeder does not fabricate GPS coordinates. Disable `DEMO_SEED_ENABLED` after initial test setup if you do not want the seeder to run on subsequent application starts.
+
+
+## Password recovery and driver payment evidence
+
+- Public `/forgot-password` creates an Admin-assisted request. Admin verifies identity outside the application and issues a single-use 6-digit code at `/admin/password-resets`.
+- Codes expire after 30 minutes and lock after five incorrect attempts. Requesting again invalidates an outstanding code. Passwords require 8–128 characters.
+- Existing authenticated sessions are invalidated on their next request after a password change. Users can also change their password in `/account`.
+- This is manual delivery: no email/SMS provider is configured. There is no rate limiter for public requests; configure gateway-level rate limiting before production.
+- Drivers can view rental payment method, reference, customer note, reported time, amount and authorized proof link from Driver Rentals. Payment verification remains with the provider.
+- Existing payment evidence is visible only if its Cloudinary asset is present and delivery is configured. Historical records are not backfilled.
+- Browser favicon uses the existing ASMJ Ride mark.

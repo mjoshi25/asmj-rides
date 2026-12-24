@@ -35,9 +35,9 @@ if ("SUSPENDED".equals(user.getStatus())) {
         provider.setUserDetailsService(details);provider.setPasswordEncoder(encoder);return provider;
     }
 
-    @Bean SecurityFilterChain chain(HttpSecurity http,DaoAuthenticationProvider provider)throws Exception{
-        http.authenticationProvider(provider).authorizeHttpRequests(auth->auth
-            .requestMatchers("/","/vehicles/search","/locations/resolve","/api/routes/**","/register","/verify-mobile","/login","/access-denied","/css/**","/js/**","/images/**","/favicon.ico","/manifest.webmanifest","/actuator/health","/actuator/health/**").permitAll()
+    @Bean SecurityFilterChain chain(HttpSecurity http,DaoAuthenticationProvider provider,UserAccountRepository users)throws Exception{
+        http.addFilterAfter(new PasswordSessionFilter(users),org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class).authenticationProvider(provider).authorizeHttpRequests(auth->auth
+            .requestMatchers("/","/vehicles/search","/locations/resolve","/api/routes/**","/register","/verify-mobile","/forgot-password","/reset-password","/login","/access-denied","/css/**","/js/**","/images/**","/favicon.ico","/manifest.webmanifest","/actuator/health","/actuator/health/**").permitAll()
             .requestMatchers("/admin","/admin/**").hasRole("ADMIN")
             .requestMatchers("/account","/account/**").authenticated()
             .requestMatchers("/files/**").hasAnyRole("CUSTOMER","DRIVER","FLEET_OWNER","TRAVEL_AGENT","ADMIN")

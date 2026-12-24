@@ -1,6 +1,6 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bills &amp; invoices · ASMJ Rides</title><link rel="stylesheet" href="/css/app.css?v=bills-payment-status-20261223"><meta name="theme-color" content="#10243d"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bills &amp; invoices · ASMJ Rides</title><link rel="stylesheet" href="/css/app.css?v=bills-payment-status-20261223"><meta name="theme-color" content="#10243d"><link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}" href="/images/favicon.svg"></head>
 <body class="page-bills"><header th:replace="~{fragments/navigation :: authenticatedHeader('BILLS & INVOICES')}"></header>
 <main class="panel bills-page"><div class="page-heading"><div><p class="eyebrow">PAYMENT RECORDS</p><h1>Bills &amp; invoices</h1><p>View invoice availability and the latest payment verification status for your rides and rentals.</p></div><a class="btn secondary" href="/payments" th:if="${isAdmin or role=='CUSTOMER' or role=='DRIVER' or role=='FLEET_OWNER'}">Payment activity</a></div>
 <section class="bill-section"><h2>Vehicle rentals</h2><div class="ride-list">

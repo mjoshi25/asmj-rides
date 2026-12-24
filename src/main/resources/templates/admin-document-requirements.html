@@ -1,6 +1,6 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Document Master · ASMJ Ride</title><link rel="stylesheet" href="/css/app.css?v=rental-task-menu-20261223-1"><meta name="theme-color" content="#10243d"><link rel="icon" type="image/svg+xml" href="/images/asmj-ride-mark.svg"><link rel="apple-touch-icon" href="/images/asmj-ride-mark.svg"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Document Master · ASMJ Ride</title><link rel="stylesheet" href="/css/app.css?v=rental-task-menu-20261223-1"><meta name="theme-color" content="#10243d"><link rel="apple-touch-icon" href="/images/asmj-ride-mark.svg"><link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}" href="/images/favicon.svg"></head>
 <body class="page-admin">
 <header th:replace="~{fragments/navigation :: authenticatedHeader('ADMIN')}"></header>
 <main class="panel">

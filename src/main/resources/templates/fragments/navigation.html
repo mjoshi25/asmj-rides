@@ -79,7 +79,7 @@
 
     <a sec:authorize="!hasAnyAuthority('ADMIN','ROLE_ADMIN')" href="/support">Chat with Admin</a>
     <a sec:authorize="hasAnyAuthority('ADMIN','ROLE_ADMIN')" href="/support">Support inbox</a>
-  </nav>
+  <a sec:authorize="hasAnyAuthority('ADMIN','ROLE_ADMIN')" th:href="@{/admin/password-resets}">Password reset requests</a></nav>
 <style>
 .unified-app-header .unified-site-nav[hidden]{display:none!important}
 .unified-app-header.nav-open .unified-site-nav:not([hidden]){display:flex!important}

@@ -59,6 +59,25 @@ public class AccountController {
         return "account";
     }
 
+    @PostMapping("/account/password/change")
+    public String changePassword(Authentication authentication, HttpSession session,
+            @RequestParam String currentPassword,@RequestParam String password,@RequestParam String confirm,
+            org.springframework.security.crypto.password.PasswordEncoder encoder,
+            org.springframework.data.mongodb.core.MongoTemplate mongo,
+            org.springframework.web.servlet.mvc.support.RedirectAttributes redirect) {
+        UserAccount user=current(authentication);
+        if(password.length()<8||password.length()>128||!password.equals(confirm)||!encoder.matches(currentPassword,user.getPasswordHash())){
+            redirect.addFlashAttribute("passwordError","Check your current password and enter matching new passwords of 8–128 characters.");
+            return "redirect:/account";
+        }
+        var q=org.springframework.data.mongodb.core.query.Query.query(org.springframework.data.mongodb.core.query.Criteria.where("_id").is(user.getId()).and("passwordHash").is(user.getPasswordHash()));
+        var result=mongo.updateFirst(q,new org.springframework.data.mongodb.core.query.Update().set("passwordHash",encoder.encode(password)),UserAccount.class);
+        if(result.getModifiedCount()!=1){redirect.addFlashAttribute("passwordError","Password changed in another session. Please sign in again.");return "redirect:/account";}
+        mongo.updateFirst(org.springframework.data.mongodb.core.query.Query.query(org.springframework.data.mongodb.core.query.Criteria.where("_id").is(user.getId()).and("status").in("REQUESTED","ISSUED")),new org.springframework.data.mongodb.core.query.Update().set("status","COMPLETED").set("completedAt",java.time.Instant.now()).unset("codeHash"),in.asmj.ride.model.PasswordResetRequest.class);
+        session.invalidate();
+        return "redirect:/login?passwordChanged";
+    }
+
     @PostMapping("/account/roles/request")
     public String requestRole(Authentication authentication, @RequestParam String role,
             @RequestParam(required=false) String note) {
