@@ -203,3 +203,7 @@ Admin can manage these records at `/admin/demo-data`: activate or deactivate ind
 - Drivers can view rental payment method, reference, customer note, reported time, amount and authorized proof link from Driver Rentals. Payment verification remains with the provider.
 - Existing payment evidence is visible only if its Cloudinary asset is present and delivery is configured. Historical records are not backfilled.
 - Browser favicon uses the existing ASMJ Ride mark.
+
+## Rental payment review on Payments
+
+The Payments page reads rental payment details directly from the existing RentalBooking records, not from ride PaymentRecord records. Issued rental invoices are visible to the customer, assigned driver, fleet owner, managing agent and Admin according to account access. Only Admin, the vehicle owner or an authorized managing agent can verify or dispute a reported rental payment. Assigned drivers can view evidence but cannot mark a fleet-owned rental as paid unless they also own the vehicle. An individual driver who owns the vehicle can verify their own rental. Existing rental records require no migration. Payment proof requires a valid stored Cloudinary asset; missing evidence cannot be reconstructed. Verification uses a conditional MongoDB update to avoid duplicate reviews. Live MongoDB, Cloudinary, browser and Maven testing have not been performed in this environment.

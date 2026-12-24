@@ -12,15 +12,25 @@ import java.util.*;
 
 @Controller
 public class PaymentController {
- private final UserAccountRepository users; private final RideBookingRepository rides; private final PaymentRecordRepository payments; private final FareRuleRepository fares; private final CloudinaryUploadService uploads; private final in.asmj.ride.service.RideNotificationService notifications;
- public PaymentController(UserAccountRepository u,RideBookingRepository r,PaymentRecordRepository p,FareRuleRepository f,CloudinaryUploadService c,in.asmj.ride.service.RideNotificationService n){users=u;rides=r;payments=p;fares=f;uploads=c;notifications=n;}
+ private final RentalBookingRepository rentals; private final VehicleRepository vehicles; private final in.asmj.ride.service.AgentVehicleAuthorizationService rentalAuthorization; private final UserAccountRepository users; private final RideBookingRepository rides; private final PaymentRecordRepository payments; private final FareRuleRepository fares; private final CloudinaryUploadService uploads; private final in.asmj.ride.service.RideNotificationService notifications;
+ public PaymentController(UserAccountRepository u,RideBookingRepository r,PaymentRecordRepository p,FareRuleRepository f,CloudinaryUploadService c,in.asmj.ride.service.RideNotificationService n,RentalBookingRepository rentals,VehicleRepository vehicles,in.asmj.ride.service.AgentVehicleAuthorizationService rentalAuthorization){this.rentals=rentals;this.vehicles=vehicles;this.rentalAuthorization=rentalAuthorization;users=u;rides=r;payments=p;fares=f;uploads=c;notifications=n;}
  private UserAccount me(Authentication a){return users.findByEmailIgnoreCase(a.getName()).orElseThrow();}
  @GetMapping("/payments") public String payments(Authentication a,Model m){UserAccount u=me(a);List<PaymentRecord> list=payments.findAllByOrderByCreatedAtDesc();
   if(!u.hasGrantedRole("ADMIN"))list=list.stream().filter(x ->
           (u.hasGrantedRole("DRIVER") && (u.getId().equals(x.getDriverId())||u.getId().equals(x.getReturnDriverId()))) ||
           (u.hasGrantedRole("FLEET_OWNER") && (u.getId().equals(x.getFleetOwnerId())||u.getId().equals(x.getReturnFleetOwnerId()))) ||
           (u.hasGrantedRole("CUSTOMER") && u.getId().equals(x.getCustomerId()))).toList();
-  m.addAttribute("payments",list);m.addAttribute("role",u.getRole());m.addAttribute("viewerId",u.getId());return "payments";}
+  m.addAttribute("payments",list);
+  Map<String,RentalBooking> rentalRows=new LinkedHashMap<>();
+  if(u.hasGrantedRole("ADMIN")) rentals.findAllByOrderByCreatedAtDesc().forEach(b->rentalRows.put(b.getId(),b));
+  if(u.hasGrantedRole("CUSTOMER")) rentals.findByCustomerIdOrderByCreatedAtDesc(u.getId()).forEach(b->rentalRows.put(b.getId(),b));
+  if(u.hasGrantedRole("DRIVER")) rentals.findByAssignedDriverIdOrderByCreatedAtDesc(u.getId()).forEach(b->rentalRows.put(b.getId(),b));
+  if(u.hasGrantedRole("FLEET_OWNER")) rentals.findByVehicleOwnerIdOrderByCreatedAtDesc(u.getId()).forEach(b->rentalRows.put(b.getId(),b));
+  if(u.hasGrantedRole("TRAVEL_AGENT")) rentals.findByManagingAgentIdOrderByCreatedAtDesc(u.getId()).forEach(b->rentalRows.put(b.getId(),b));
+  Map<String,Boolean> rentalCanReview=new HashMap<>();
+  List<RentalBooking> rentalPayments=rentalRows.values().stream().filter(b->"ISSUED".equals(b.getInvoiceStatus())).sorted(Comparator.comparing(RentalBooking::getPaymentReportedAt,Comparator.nullsLast(Comparator.reverseOrder()))).toList();
+  for(RentalBooking b:rentalPayments){boolean allowed=u.hasGrantedRole("ADMIN"); if(!allowed&&b.getVehicleId()!=null){Vehicle v=vehicles.findById(b.getVehicleId()).orElse(null);allowed=v!=null&&(u.getId().equals(v.getOwnerId())||(u.hasGrantedRole("TRAVEL_AGENT")&&rentalAuthorization.canManage(u.getId(),v.getId(),"MANAGE_BOOKINGS")));}rentalCanReview.put(b.getId(),allowed);}
+  m.addAttribute("rentalPayments",rentalPayments);m.addAttribute("rentalCanReview",rentalCanReview);m.addAttribute("role",u.getRole());m.addAttribute("viewerId",u.getId());return "payments";}
  @PostMapping("/payments/ride/{rideId}/submit") public String submit(Authentication a,@PathVariable String rideId,@RequestParam String method,@RequestParam(required=false) String upiReference,@RequestParam(required=false) MultipartFile proof){
   UserAccount u=me(a);RideBooking r=rides.findById(rideId).orElseThrow();
   boolean journeyComplete="COMPLETED".equals(r.getStatus()) && (!"ROUND_TRIP".equals(r.getJourneyType()) || "COMPLETED".equals(r.getReturnLegStatus()));
