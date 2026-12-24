@@ -11,14 +11,15 @@ import java.util.stream.Collectors;
 
 @Controller
 public class BillsController {
+    private final VehicleRepository vehicles;
     private final UserAccountRepository users;
     private final RentalBookingRepository rentals;
     private final RideBookingRepository rides;
     private final PaymentRecordRepository payments;
 
-    public BillsController(UserAccountRepository users, RentalBookingRepository rentals,
+    public BillsController(VehicleRepository vehicles, UserAccountRepository users, RentalBookingRepository rentals,
             RideBookingRepository rides, PaymentRecordRepository payments) {
-        this.users=users; this.rentals=rentals; this.rides=rides; this.payments=payments;
+        this.vehicles=vehicles; this.users=users; this.rentals=rentals; this.rides=rides; this.payments=payments;
     }
 
     @GetMapping("/bills")
@@ -45,6 +46,9 @@ public class BillsController {
             String status=payment==null ? ("COMPLETED".equals(ride.getStatus()) ? "PAYMENT_NOT_SUBMITTED" : "NOT_DUE") : payment.getStatus();
             rideBills.add(new RideBillRow(ride,payment,status));
         }
+        Map<String,Vehicle> rentalVehicles=new HashMap<>(); Map<String,UserAccount> rentalPeople=new HashMap<>();
+        for(RentalBooking b:rentalRows){if(b.getVehicleId()!=null)vehicles.findById(b.getVehicleId()).ifPresent(v->rentalVehicles.put(b.getId(),v)); for(String id:List.of(b.getCustomerId()==null?"":b.getCustomerId(),b.getVehicleOwnerId()==null?"":b.getVehicleOwnerId(),b.getAssignedDriverId()==null?"":b.getAssignedDriverId()))if(!id.isBlank()&&!rentalPeople.containsKey(id))users.findById(id).ifPresent(u->rentalPeople.put(id,u));}
+        model.addAttribute("rentalVehicles",rentalVehicles); model.addAttribute("rentalPeople",rentalPeople);
         model.addAttribute("rentalBills",rentalRows);
         model.addAttribute("rideBills",rideBills);
         model.addAttribute("role",user.getRole());

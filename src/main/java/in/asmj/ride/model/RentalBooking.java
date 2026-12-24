@@ -30,6 +30,7 @@ public class RentalBooking {
     private double estimatedAmount;
     private double quotedAmount;
     private double finalAmount;
+    private Double invoiceGrossFare, invoiceAppliedDiscount;
     private double securityDeposit;
     // Commission is snapshotted once by Admin after provider-confirmed payment.
     private double commissionRate, commissionFixedAmount, commissionAmount;
@@ -72,6 +73,8 @@ public class RentalBooking {
     public double getOriginalQuotedAmount(){return originalQuotedAmount;} public void setOriginalQuotedAmount(double v){originalQuotedAmount=v;}
     public double getEstimatedAmount(){return estimatedAmount;} public void setEstimatedAmount(double v){estimatedAmount=v;}
     public double getQuotedAmount(){return quotedAmount;} public void setQuotedAmount(double v){quotedAmount=v;}
+    public Double getInvoiceGrossFare(){return invoiceGrossFare;} public void setInvoiceGrossFare(Double v){invoiceGrossFare=v;}
+    public Double getInvoiceAppliedDiscount(){return invoiceAppliedDiscount;} public void setInvoiceAppliedDiscount(Double v){invoiceAppliedDiscount=v;}
     public double getFinalAmount(){return finalAmount;} public void setFinalAmount(double v){finalAmount=v;}
     public double getSecurityDeposit(){return securityDeposit;} public void setSecurityDeposit(double v){securityDeposit=v;}
     public double getCommissionRate(){return commissionRate;} public void setCommissionRate(double v){commissionRate=v;}

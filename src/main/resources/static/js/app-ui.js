@@ -33,7 +33,7 @@
     const toggle = target && target.closest('.unified-nav-toggle, .nav-toggle');
     if (toggle) {
       const header = toggle.closest('header');
-      if (!header) return;
+      if (!header || header.classList.contains('unified-app-header')) return;
       const willOpen = !header.classList.contains('nav-open');
       document.querySelectorAll('header.nav-open').forEach((openHeader) => {
         if (openHeader !== header) closeNavigation(openHeader);
@@ -47,11 +47,11 @@
     }
 
     document.querySelectorAll('header.nav-open').forEach((header) => {
-      if (!header.contains(target) || (target && target.closest('.unified-site-nav a, .site-nav a'))) closeNavigation(header);
+      if (!header.classList.contains('unified-app-header') && (!header.contains(target) || (target && target.closest('.site-nav a')))) closeNavigation(header);
     });
   }, true);
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') document.querySelectorAll('header.nav-open').forEach(closeNavigation);
+    if (event.key === 'Escape') document.querySelectorAll('header.nav-open:not(.unified-app-header)').forEach(closeNavigation);
   });
 })();

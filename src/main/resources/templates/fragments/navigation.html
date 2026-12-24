@@ -18,7 +18,7 @@
     <form sec:authorize="isAuthenticated()" method="post" action="/logout" class="header-logout-form"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button type="submit" class="header-logout-button">Sign out</button></form>
     <button class="nav-toggle unified-nav-toggle" type="button" aria-label="Open navigation menu" aria-controls="asmj-main-navigation" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
-  <nav id="asmj-main-navigation" class="site-nav unified-site-nav" aria-label="Main navigation">
+  <nav id="asmj-main-navigation" class="site-nav unified-site-nav" aria-label="Main navigation" hidden>
     <a href="/dashboard">Dashboard</a>
 
     <div class="nav-group" sec:authorize="hasAnyAuthority('ADMIN','ROLE_ADMIN')">
@@ -80,6 +80,40 @@
     <a sec:authorize="!hasAnyAuthority('ADMIN','ROLE_ADMIN')" href="/support">Chat with Admin</a>
     <a sec:authorize="hasAnyAuthority('ADMIN','ROLE_ADMIN')" href="/support">Support inbox</a>
   </nav>
+<style>
+.unified-app-header .unified-site-nav[hidden]{display:none!important}
+.unified-app-header.nav-open .unified-site-nav:not([hidden]){display:flex!important}
+</style>
+<script>
+(() => {
+  const header = document.currentScript.closest('.unified-app-header');
+  if (!header || !header.classList.contains('unified-app-header') || header.dataset.menuBound) return;
+  const button = header.querySelector('.unified-nav-toggle');
+  const menu = header.querySelector('.unified-site-nav');
+  if (!button || !menu) return;
+  header.dataset.menuBound = 'true';
+  const close = () => {
+    header.classList.remove('nav-open');
+    menu.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-label', 'Open navigation menu');
+  };
+  const open = () => {
+    menu.hidden = false;
+    header.classList.add('nav-open');
+    button.setAttribute('aria-expanded', 'true');
+    button.setAttribute('aria-label', 'Close navigation menu');
+  };
+  button.addEventListener('click', () => menu.hidden ? open() : close());
+  document.addEventListener('click', e => {
+    if (!menu.hidden && (!header.contains(e.target) || e.target.closest('.unified-site-nav a'))) close();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !menu.hidden) { close(); button.focus(); }
+  });
+  window.addEventListener('pageshow', close);
+})();
+</script>
 </header>
 <div class="global-vehicle-motion" aria-hidden="true">
   <span class="motion-road-line"></span>
