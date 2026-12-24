@@ -31,15 +31,26 @@ public class SimplePdfService {
     for(int i=0;i<wrapped.size();i++){String w=wrapped.get(i);if(amount&&i==0)right(p.s,540,p.y-16,total?13:9,true,"0.12 0.27 0.40",w);else text(p.s,245,p.y-16-i*13,total?13:9,total,"0.18 0.22 0.28",w);}
     p.y-=h;line(p.s,45,p.y,550,p.y,"0.88 0.90 0.93");
    }
-   for(int i=0;i<pages.size();i++)footer(pages.get(i),i+1,pages.size());
+   for(int i=0;i<pages.size();i++){watermark(pages.get(i));footer(pages.get(i),i+1,pages.size());}
    return pdf(pages);
   }catch(Exception e){throw new IllegalStateException("Could not generate invoice PDF",e);}
  }
  private static void header(Page p,String title,List<String> lines){
-  p.s.append("q 0.94 0.95 0.97 rg BT /F2 52 Tf 0.819 0.574 -0.574 0.819 100 320 Tm (ASMJ RIDES) Tj ET Q\n");
-  rect(p.s,0,766,595,76,"0.10 0.23 0.37");text(p.s,45,811,23,true,"1 1 1","ASMJ RIDES");text(p.s,45,789,10,false,"0.83 0.89 0.96","BOOKING & PAYMENT INVOICE");
+
+  rect(p.s,0,766,595,76,"0.10 0.23 0.37");logo(p.s,45,785);
   right(p.s,550,808,15,true,"1 1 1",title);String ref=lines.stream().filter(x->x.startsWith("INVOICE  |  ")||x.startsWith("Booking: ")).findFirst().orElse("");right(p.s,550,787,9,false,"0.83 0.89 0.96",ref);
   p.y=746;
+ }
+ // Vector recreation of the existing ASMJ Ride SVG icon, with the invoice brand name.
+ private static void logo(StringBuilder s,float x,float y){
+  s.append("q 1 0 0 1 ").append(x).append(' ').append(y).append(" cm\n");
+  rect(s,0,0,46,46,"0.06 0.14 0.24");
+  s.append("0.18 0.83 0.65 rg 23 42 m 40 12 l 6 12 l h f\n0.06 0.14 0.24 rg 23 31 m 15 17 l 31 17 l h f\n1 1 1 RG 2 w 10 10 m 36 10 l S Q\n");
+  text(s,x+56,y+27,15,true,"1 1 1","ASMJ");text(s,x+56,y+9,15,true,"0.18 0.83 0.65","RIDES");
+ }
+ private static void watermark(Page p){
+  // Draw over opaque table fills but beneath the footer; pale enough to preserve legibility.
+  p.s.append("q BT /F2 54 Tf 0.89 0.92 0.95 rg 0.819 0.574 -0.574 0.819 105 325 Tm (ASMJ RIDES) Tj ET Q\n");
  }
  private static void section(Page p,String heading){p.y-=12;rect(p.s,45,p.y-25,505,25,"0.89 0.93 0.97");text(p.s,55,p.y-16,10,true,"0.10 0.23 0.37",heading);p.y-=25;}
  private static void footer(Page p,int n,int count){line(p.s,45,65,550,65,"0.75 0.80 0.86");text(p.s,45,48,9,true,"0.15 0.27 0.40","This is a system-generated invoice and does not require a signature.");text(p.s,45,33,8,false,"0.35 0.40 0.47","Generated from booking records. Retain payment proof for your records.");right(p.s,550,33,8,false,"0.35 0.40 0.47","Page "+n+" / "+count);}
