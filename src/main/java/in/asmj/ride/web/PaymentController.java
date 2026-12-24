@@ -29,7 +29,7 @@ public class PaymentController {
   if(u.hasGrantedRole("TRAVEL_AGENT")) rentals.findByManagingAgentIdOrderByCreatedAtDesc(u.getId()).forEach(b->rentalRows.put(b.getId(),b));
   Map<String,Boolean> rentalCanReview=new HashMap<>();
   List<RentalBooking> rentalPayments=rentalRows.values().stream().filter(b->"ISSUED".equals(b.getInvoiceStatus())).sorted(Comparator.comparing(RentalBooking::getPaymentReportedAt,Comparator.nullsLast(Comparator.reverseOrder()))).toList();
-  for(RentalBooking b:rentalPayments){boolean allowed=u.hasGrantedRole("ADMIN"); if(!allowed&&b.getVehicleId()!=null){Vehicle v=vehicles.findById(b.getVehicleId()).orElse(null);allowed=v!=null&&(u.getId().equals(v.getOwnerId())||(u.hasGrantedRole("TRAVEL_AGENT")&&rentalAuthorization.canManage(u.getId(),v.getId(),"MANAGE_BOOKINGS")));}rentalCanReview.put(b.getId(),allowed);}
+  for(RentalBooking b:rentalPayments){boolean allowed=u.hasGrantedRole("DRIVER")&&u.getId().equals(b.getAssignedDriverId());rentalCanReview.put(b.getId(),allowed);}
   m.addAttribute("rentalPayments",rentalPayments);m.addAttribute("rentalCanReview",rentalCanReview);m.addAttribute("role",u.getRole());m.addAttribute("viewerId",u.getId());return "payments";}
  @PostMapping("/payments/ride/{rideId}/submit") public String submit(Authentication a,@PathVariable String rideId,@RequestParam String method,@RequestParam(required=false) String upiReference,@RequestParam(required=false) MultipartFile proof){
   UserAccount u=me(a);RideBooking r=rides.findById(rideId).orElseThrow();

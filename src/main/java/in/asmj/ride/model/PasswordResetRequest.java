@@ -7,7 +7,7 @@ import java.time.Instant;
 public class PasswordResetRequest {
  @Id public String id;
 
- public String email, status="REQUESTED", codeHash, issuedBy;
+ public String email, status="REQUESTED", codeHash, tokenHash, issuedBy;
  public Instant requestedAt=Instant.now(), issuedAt, expiresAt, completedAt;
  public int attempts;
 }
