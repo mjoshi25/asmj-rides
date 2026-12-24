@@ -1791,3 +1791,22 @@ main.panel>.eyebrow,.panel .eyebrow{color:#078f86;letter-spacing:1.2px;font-weig
 
 /* Shared trip addresses on vehicle results */
 .shared-trip-addresses{margin:1rem 0 1.25rem;padding:1.1rem;border:1px solid rgba(13,148,136,.18);border-radius:18px;background:rgba(13,148,136,.045)}.shared-trip-address-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:.85rem}.shared-trip-addresses textarea{width:100%;box-sizing:border-box}@media(max-width:680px){.shared-trip-address-grid{grid-template-columns:1fr}}
+
+/* My Rentals: indigo, teal and warm sunrise accents. */
+body.my-rentals-ambience{--ink:#202b4d;--muted:#566582;--navy:#202b4d;--blue:#4855b8;background:radial-gradient(ellipse at 5% 15%,rgba(111,92,205,.18),transparent 42%),radial-gradient(ellipse at 96% 35%,rgba(18,168,153,.17),transparent 39%),radial-gradient(ellipse at 90% 92%,rgba(247,169,125,.17),transparent 40%),linear-gradient(145deg,#f5f3ff,#f4fbfa 55%,#fff8f3)}
+.my-rentals-ambience main.panel{border:1px solid #e4e1f5;background:linear-gradient(155deg,rgba(255,255,255,.97),rgba(250,249,255,.96));box-shadow:0 22px 60px rgba(64,53,130,.12)}
+.my-rentals-ambience .panel h1{color:#292e65}
+.my-rentals-ambience .eyebrow{color:#087f79}
+.my-rentals-ambience .panel h1:after{background:linear-gradient(90deg,#7655d8,#0b9d94,#f3a474)}
+.my-rentals-ambience .ride{border-color:#dedbf1;background:linear-gradient(135deg,#fff 0%,#fbfaff 58%,#f2fbf9 100%);box-shadow:0 8px 24px rgba(64,53,130,.075)}
+.my-rentals-ambience .ride:hover{border-color:#a99be8;box-shadow:0 14px 32px rgba(64,53,130,.15)}
+.my-rentals-ambience .ride h2{color:#30356c}
+.my-rentals-ambience .ride p,.my-rentals-ambience .ride .muted{color:#52617c}
+.my-rentals-ambience .btn:not(.secondary){background:linear-gradient(110deg,#6650ce,#4268d4 48%,#078e89);color:#fff;box-shadow:0 7px 16px rgba(75,73,176,.25)}
+.my-rentals-ambience .btn:not(.secondary):hover{background:linear-gradient(110deg,#503bb8,#3153bb 48%,#067b76);color:#fff}
+.my-rentals-ambience .btn.secondary{border-color:#a99be8;color:#45349b;background:#f5f1ff}
+.my-rentals-ambience .btn.secondary:hover{background:#ebe3ff}
+.my-rentals-ambience .shared-rental-fare{border-color:#bce3dc;background:linear-gradient(145deg,#effbf7,#f1efff)}
+.my-rentals-ambience .booking-coupon-summary{border-color:#f0d6b5;background:#fff7eb}
+.my-rentals-ambience .pending-request-notice{border-color:#efd29b;background:#fff8e8;color:#73501c}
+.my-rentals-ambience :focus-visible{outline:3px solid #7457d6;outline-offset:3px}
