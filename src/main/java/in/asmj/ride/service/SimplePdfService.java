@@ -12,7 +12,7 @@ public class SimplePdfService {
  public byte[] renderRental(List<String> lines){return render("RENTAL INVOICE",lines);}
  public byte[] render(String title,List<String> lines){
   try{
-   List<Page> pages=new ArrayList<>(); Page p=new Page();pages.add(p); header(p,title,lines);
+   List<Page> pages=new ArrayList<>(); Page p=new Page();pages.add(p); header(p,title,lines);watermark(p);
    for(String line:lines){
     if(line==null)continue;
     boolean heading=HEADINGS.contains(line);
@@ -21,17 +21,17 @@ public class SimplePdfService {
     boolean total=line.startsWith("FINAL PAYABLE:")||line.startsWith("Final payable amount:");
     int sep=line.indexOf(": ");String label=sep<0?line:line.substring(0,sep),value=sep<0?"":line.substring(sep+2);
     if(line.startsWith("INVOICE  |  ")||line.startsWith("Booking reference:"))continue;
-    if(heading){if(p.y<115){p=new Page();pages.add(p);header(p,title,lines);} section(p,line);continue;}
+    if(heading){if(p.y<115){p=new Page();pages.add(p);header(p,title,lines);watermark(p);} section(p,line);continue;}
     List<String> wrapped=wrap(value.isEmpty()?label:value,60);float h=Math.max(24,wrapped.size()*13+10);
-    if(p.y-h<83){p=new Page();pages.add(p);header(p,title,lines);}
+    if(p.y-h<83){p=new Page();pages.add(p);header(p,title,lines);watermark(p);}
     if(total){rect(p.s,45,p.y-h,505,h,"0.91 0.95 0.98");}
-    else if(((int)p.y)%2==0)rect(p.s,45,p.y-h,505,h,"0.97 0.98 0.99");
+    // Leave ordinary rows transparent so the background watermark remains behind text.
     text(p.s,55,p.y-16,total?11:9,total,"0.15 0.22 0.32",label);
     boolean amount=value.matches("-?INR [0-9,]+(\\.[0-9]+)?");
     for(int i=0;i<wrapped.size();i++){String w=wrapped.get(i);if(amount&&i==0)right(p.s,540,p.y-16,total?13:9,true,"0.12 0.27 0.40",w);else text(p.s,245,p.y-16-i*13,total?13:9,total,"0.18 0.22 0.28",w);}
     p.y-=h;line(p.s,45,p.y,550,p.y,"0.88 0.90 0.93");
    }
-   for(int i=0;i<pages.size();i++){watermark(pages.get(i));footer(pages.get(i),i+1,pages.size());}
+   for(int i=0;i<pages.size();i++){footer(pages.get(i),i+1,pages.size());}
    return pdf(pages);
   }catch(Exception e){throw new IllegalStateException("Could not generate invoice PDF",e);}
  }
@@ -49,8 +49,8 @@ public class SimplePdfService {
   text(s,x+56,y+27,15,true,"1 1 1","ASMJ");text(s,x+56,y+9,15,true,"0.18 0.83 0.65","RIDES");
  }
  private static void watermark(Page p){
-  // Draw over opaque table fills but beneath the footer; pale enough to preserve legibility.
-  p.s.append("q BT /F2 54 Tf 0.89 0.92 0.95 rg 0.819 0.574 -0.574 0.819 105 325 Tm (ASMJ RIDES) Tj ET Q\n");
+  // Draw behind all body text and table content.
+  p.s.append("q BT /F2 54 Tf 0.94 0.96 0.98 rg 0.819 0.574 -0.574 0.819 105 325 Tm (ASMJ RIDES) Tj ET Q\n");
  }
  private static void section(Page p,String heading){p.y-=12;rect(p.s,45,p.y-25,505,25,"0.89 0.93 0.97");text(p.s,55,p.y-16,10,true,"0.10 0.23 0.37",heading);p.y-=25;}
  private static void footer(Page p,int n,int count){line(p.s,45,65,550,65,"0.75 0.80 0.86");text(p.s,45,48,9,true,"0.15 0.27 0.40","This is a system-generated invoice and does not require a signature.");text(p.s,45,33,8,false,"0.35 0.40 0.47","Generated from booking records. Retain payment proof for your records.");right(p.s,550,33,8,false,"0.35 0.40 0.47","Page "+n+" / "+count);}

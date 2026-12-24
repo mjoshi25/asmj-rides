@@ -26,20 +26,16 @@ public class PasswordResetController {
  private Query active(String id,String hash,Instant now){return Query.query(Criteria.where("_id").is(id).and("status").is("ISSUED").and("codeHash").is(hash).and("expiresAt").gt(now).and("attempts").lt(maxAttempts));}
  @GetMapping("/forgot-password") public String forgot(){return "forgot-password";}
  @PostMapping("/forgot-password") public String request(@RequestParam String email,RedirectAttributes r){
-  String e=email(email); users.findByEmailIgnoreCase(e).filter(u->!"SUSPENDED".equals(u.getStatus())&&!"REJECTED".equals(u.getStatus())).ifPresent(u->{
+  String e=email(email); Optional<UserAccount> account=users.findByEmailIgnoreCase(e); if(account.isEmpty())account=users.findByMobile(email.trim()); account.filter(u->!List.of("SUSPENDED","REJECTED").contains(u.getStatus())).ifPresent(u->{
    Instant now=Instant.now(); PasswordResetRequest old=requests.findById(u.getId()).orElse(null);
    if(old!=null&&old.requestedAt!=null&&old.requestedAt.isAfter(now.minusSeconds(60)))return;
-   String token=UUID.randomUUID().toString()+UUID.randomUUID().toString();
+   if(old!=null&&"REQUESTED".equals(old.status))return;
    Query q=Query.query(Criteria.where("_id").is(u.getId()));
-   Update update=new Update().set("email",e).set("requestedAt",now).set("status","ISSUED").set("tokenHash",digest(token)).set("expiresAt",now.plusSeconds(codeMinutes*60L)).set("attempts",0).unset("codeHash");
+   Update update=new Update().set("email",u.getEmail()).set("requestedAt",now).set("status","REQUESTED").set("attempts",0).unset("tokenHash").unset("codeHash").unset("expiresAt");
    mongo.upsert(q,update,PasswordResetRequest.class);
-   if(!publicUrl.isBlank()&&!sender.isBlank()){
-    try{var msg=new org.springframework.mail.SimpleMailMessage();msg.setFrom(sender);msg.setTo(e);msg.setSubject("ASMJ Rides password reset");msg.setText("Reset your password within "+codeMinutes+" minutes: "+publicUrl.replaceAll("/+$","")+"/reset-password/link?token="+token);mail.send(msg);return;}catch(org.springframework.mail.MailException ex){ }
-   }
-   mongo.updateFirst(q,new Update().set("status","REQUESTED").unset("tokenHash").unset("expiresAt"),PasswordResetRequest.class);
-   notifications.notifyAdmins("Password reset requested","Email delivery unavailable or failed; manual identity verification required.","/admin/password-resets",null,"PASSWORD_RESET_REQUESTED");
+   notifications.notifyAdmins("Password reset requested","A customer requested an admin-issued security code.","/admin/password-resets",null,"PASSWORD_RESET_REQUESTED");
   });
-  r.addFlashAttribute("message","If the account is eligible, check your email for a reset link. If it does not arrive, contact support.");return "redirect:/forgot-password";
+  r.addFlashAttribute("message","If the account is eligible, your request has been sent to Admin. Contact support to receive your security code.");return "redirect:/forgot-password";
  }
  @GetMapping("/reset-password/link") public String link(@RequestParam String token,Model model){if(token.length()>256)return "redirect:/forgot-password";model.addAttribute("token",token);return "reset-password-link";}
  @PostMapping("/reset-password/link") public String linkReset(@RequestParam String token,@RequestParam String password,@RequestParam String confirm,RedirectAttributes r){
@@ -58,7 +54,7 @@ public class PasswordResetController {
  @GetMapping("/reset-password") public String reset(Model model){model.addAttribute("codeMinutes",codeMinutes);return "reset-password";}
  @PostMapping("/reset-password") public String reset(@RequestParam String email,@RequestParam String code,@RequestParam String password,@RequestParam String confirm,RedirectAttributes r){
   String e=email(email); if(!password.equals(confirm)||password.length()<8||password.length()>128||code==null||!code.matches("[0-9]{6}")){r.addFlashAttribute("error","Enter a six-digit code and matching passwords of 8–128 characters.");return "redirect:/reset-password";}
-  UserAccount u=users.findByEmailIgnoreCase(e).orElse(null); if(u==null||"SUSPENDED".equals(u.getStatus())||"REJECTED".equals(u.getStatus())){r.addFlashAttribute("error","The code is invalid or expired.");return "redirect:/reset-password";}
+  UserAccount u=users.findByEmailIgnoreCase(e).orElse(null); if(u==null)u=users.findByMobile(email.trim()).orElse(null); if(u==null||"SUSPENDED".equals(u.getStatus())||"REJECTED".equals(u.getStatus())){r.addFlashAttribute("error","The code is invalid or expired.");return "redirect:/reset-password";}
   PasswordResetRequest pr=requests.findById(u.getId()).orElse(null); Instant now=Instant.now();
   if(pr==null||pr.codeHash==null||!"ISSUED".equals(pr.status)||pr.expiresAt==null||!pr.expiresAt.isAfter(now)||pr.attempts>=maxAttempts){r.addFlashAttribute("error","The code is invalid or expired. Request a new code from support.");return "redirect:/reset-password";}
   Query q=active(u.getId(),pr.codeHash,now);
