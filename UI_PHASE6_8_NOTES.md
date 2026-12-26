@@ -1,0 +1,2 @@
+# Phases 6–8
+Driver, rental driver, fleet and partner dashboards plus selected admin screens receive a scoped operational stylesheet. Driver heading gains context. Existing forms, controllers, endpoints and security rules are unchanged. Phase 8 includes responsive breakpoints, focus indicators and reduced-motion styling. Browser, Thymeleaf runtime and Maven build not verified. No new earnings calculations, notification functionality or backend behavior.

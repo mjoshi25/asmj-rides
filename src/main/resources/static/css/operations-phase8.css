@@ -1,0 +1,26 @@
+/* Operational dashboards: scoped to avoid customer booking regressions */
+.operations-ui{--ops-navy:#10243d;--ops-orange:#ea681b;--ops-border:#dce4ed;--ops-muted:#536477;background:#f3f6fa;color:#14263d}
+.operations-ui main{box-sizing:border-box;max-width:1280px;margin:24px auto;padding:24px;min-width:0}
+.operations-ui h1{font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:-.035em;color:var(--ops-navy)}
+.operations-ui h2{letter-spacing:-.02em}
+.operations-ui .ops-kicker{font-size:.75rem;letter-spacing:.14em;font-weight:750;color:#a6410d;margin-bottom:4px}
+.operations-ui .ops-intro{color:var(--ops-muted);margin-bottom:24px}
+.operations-ui .stats-grid,.operations-ui .admin-quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}
+.operations-ui .ride,.operations-ui .admin-quick-card,.operations-ui .admin-category,.operations-ui .admin-welcome{background:#fff;border:1px solid var(--ops-border);border-radius:16px;padding:20px;box-shadow:0 4px 14px rgba(16,36,61,.05);min-width:0;margin-bottom:14px}
+.operations-ui .stats-grid .ride{border-top:3px solid var(--ops-orange);margin:0}
+.operations-ui .stats-grid small{color:var(--ops-muted);font-weight:600}
+.operations-ui .stats-grid h2{margin:.45rem 0 0;overflow-wrap:anywhere}
+.operations-ui .admin-welcome{background:var(--ops-navy);color:#fff;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:28px}
+.operations-ui .admin-welcome h1,.operations-ui .admin-welcome p{color:#fff}
+.operations-ui .admin-quick-card{display:flex;align-items:center;gap:12px;color:var(--ops-navy);text-decoration:none;transition:transform .15s,box-shadow .15s}
+.operations-ui .admin-quick-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px #10243d20}
+.operations-ui .admin-quick-card small{display:block;color:var(--ops-muted);margin-top:4px}
+.operations-ui .admin-quick-card b{margin-left:auto}
+.operations-ui input:not([type=checkbox]):not([type=radio]),.operations-ui select,.operations-ui textarea{max-width:100%;box-sizing:border-box;border:1px solid #b9c7d6;border-radius:9px;padding:10px;min-height:42px}
+.operations-ui button,.operations-ui .btn{min-height:44px;border-radius:9px;cursor:pointer}
+.operations-ui :focus-visible{outline:3px solid #e87525;outline-offset:3px}
+.operations-ui table{border-collapse:collapse;width:100%}.operations-ui th,.operations-ui td{padding:12px;text-align:left;border-bottom:1px solid var(--ops-border)}
+.operations-ui .table-wrap{overflow-x:auto}
+@media(max-width:700px){.operations-ui main{margin:12px auto;padding:12px}.operations-ui .ride,.operations-ui .admin-category{padding:16px}.operations-ui .admin-welcome{padding:20px}.operations-ui form.inline{flex-wrap:wrap}.operations-ui table{display:block;overflow-x:auto}.operations-ui .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.operations-ui .stats-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.operations-ui *{transition:none!important;scroll-behavior:auto!important}}
