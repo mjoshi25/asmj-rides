@@ -4,10 +4,10 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Chat with ASMJ Ride Admin · Support</title>
   <link rel="stylesheet" href="/css/app.css?v=rental-task-menu-20261223-1">
-<meta name="theme-color" content="#10243d"><link rel="apple-touch-icon" href="/images/asmj-ride-mark.svg"><link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}" href="/images/favicon.svg"></head>
+<meta name="theme-color" content="#10243d"><link rel="apple-touch-icon" href="/images/asmj-ride-mark.svg"><link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}" href="/images/favicon.svg"><link rel="stylesheet" href="/css/account-phase5.css?v=1"></head>
 <body class="page-support">
 <header th:replace="~{fragments/navigation :: authenticatedHeader('SUPPORT')}"></header>
-<main class="support-layout">
+<main class="support-layout account-support">
   <section class="support-intro">
     <div><span class="support-eyebrow">ASMJ RIDE CUSTOMER CARE</span><h1 th:text="${admin?'Support conversations':'Chat with Admin'}">Chat with Admin</h1>
       <p th:text="${admin?'Review customer and partner queries, respond to conversations and track their status.':'Need help with a ride, payment or account? Start a private conversation with the ASMJ Ride admin team.'}">Start a private conversation with our admin team.</p>
