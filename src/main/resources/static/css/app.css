@@ -1810,3 +1810,24 @@ body.my-rentals-ambience{--ink:#202b4d;--muted:#566582;--navy:#202b4d;--blue:#48
 .my-rentals-ambience .booking-coupon-summary{border-color:#f0d6b5;background:#fff7eb}
 .my-rentals-ambience .pending-request-notice{border-color:#efd29b;background:#fff8e8;color:#73501c}
 .my-rentals-ambience :focus-visible{outline:3px solid #7457d6;outline-offset:3px}
+/* ASMJ Rides Phase 1 — additive, scoped design layer. */
+:root{--ride-navy:#13243a;--ride-orange:#e65d24;--ride-orange-dark:#b93d10;--ride-line:#dce4ed;--ride-shadow:0 18px 46px rgba(19,36,58,.10)}
+.phase1-skip{position:fixed;top:8px;left:8px;z-index:999;transform:translateY(-150%);background:#fff;color:#13243a;padding:10px 16px}.phase1-skip:focus{transform:none}
+header.home-nav-header,header.unified-app-header{background:#13243a;border-bottom:1px solid #304257;box-shadow:0 5px 18px #13243a20}
+header.home-nav-header .header-brand strong,header.unified-app-header .header-brand strong{color:#ff9a62}
+header.home-nav-header a:focus-visible,header.home-nav-header button:focus-visible,header.unified-app-header a:focus-visible,header.unified-app-header button:focus-visible,.home-modern :is(input,select,button,a):focus-visible{outline:3px solid #ff9a62;outline-offset:3px}
+.home-modern{background:#f5f7fa;color:var(--ride-navy)}
+.home-modern .rides-hero{background:linear-gradient(135deg,#fff 0%,#fff 55%,#fff2e9 100%);border:1px solid #e5e9ef;box-shadow:var(--ride-shadow)}
+.home-modern .rides-hero h1{color:#13243a;letter-spacing:-.045em}.home-modern .rides-hero h1 em{color:#b93d10}
+.home-modern .hero-kicker,.home-modern .eyebrow{color:#9b390f}.home-modern .hero-proof{color:#35455a}
+.home-modern .search-card-wrap{background:#fff;border:1px solid #dce4ed;box-shadow:0 14px 38px #13243a18}
+.home-modern .search-card-wrap h2,.home-modern .section-heading h2{color:#13243a}
+.home-modern .search-card-wrap input,.home-modern .search-card-wrap select{background:#fff;border-color:#aebdce;color:#13243a}
+.home-modern .search-card-wrap input:focus,.home-modern .search-card-wrap select:focus{border-color:#b93d10}
+.home-modern .search-submit,.home-modern .hero-create-account,.home-modern .coupon-signin-cta{background:#b93d10;color:#fff;border:1px solid #b93d10;box-shadow:none}
+.home-modern .search-submit:hover,.home-modern .hero-create-account:hover,.home-modern .coupon-signin-cta:hover{background:#96300b;color:#fff}
+.home-modern .home-benefits .benefit-grid article,.home-modern .home-coupon-section{background:#fff;border:1px solid #dce4ed;box-shadow:0 8px 24px #13243a0b}
+.home-modern .partner-banner{background:linear-gradient(120deg,#13243a,#243b55)}
+.home-modern .site-footer{background:#13243a;color:#fff}.home-modern .site-footer a{color:#fff}.home-modern .site-footer p,.home-modern .site-footer small{color:#d4dce7}
+@media(max-width:640px){.home-modern .rides-hero{box-shadow:0 8px 24px #13243a12}.home-modern .search-card-wrap{box-shadow:0 8px 22px #13243a12}.home-modern .search-submit{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.home-modern *, .home-modern *::before,.home-modern *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
