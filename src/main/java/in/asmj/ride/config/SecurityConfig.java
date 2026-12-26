@@ -37,7 +37,7 @@ if ("SUSPENDED".equals(user.getStatus())) {
 
     @Bean SecurityFilterChain chain(HttpSecurity http,DaoAuthenticationProvider provider,UserAccountRepository users)throws Exception{
         http.addFilterAfter(new PasswordSessionFilter(users),org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class).authenticationProvider(provider).authorizeHttpRequests(auth->auth
-            .requestMatchers("/","/vehicles/search","/locations/resolve","/api/routes/**","/register","/verify-mobile","/forgot-password","/reset-password","/login","/access-denied","/css/**","/js/**","/images/**","/favicon.ico","/manifest.webmanifest","/actuator/health","/actuator/health/**").permitAll()
+            .requestMatchers("/","/error","/vehicles/search","/locations/resolve","/api/routes/**","/register","/verify-mobile","/forgot-password","/reset-password","/login","/access-denied","/css/**","/js/**","/images/**","/favicon.ico","/manifest.webmanifest","/actuator/health","/actuator/health/**").permitAll()
             .requestMatchers("/admin","/admin/**").hasRole("ADMIN")
             .requestMatchers("/account","/account/**").authenticated()
             .requestMatchers("/files/**").hasAnyRole("CUSTOMER","DRIVER","FLEET_OWNER","TRAVEL_AGENT","ADMIN")
@@ -59,7 +59,7 @@ if ("SUSPENDED".equals(user.getStatus())) {
             .requestMatchers("/payments","/payments/**").hasAnyRole("CUSTOMER","DRIVER","FLEET_OWNER","TRAVEL_AGENT","ADMIN")
             .requestMatchers("/support","/support/**","/rides/*/review","/rides/*/sos","/rides/*/complaint").hasAnyRole("CUSTOMER","DRIVER","FLEET_OWNER","TRAVEL_AGENT","ADMIN")
             .anyRequest().authenticated())
-            .formLogin(form->form.loginPage("/login").defaultSuccessUrl("/dashboard",false).failureUrl("/login?error").permitAll())
+            .formLogin(form->form.loginPage("/login").defaultSuccessUrl("/dashboard",true).failureUrl("/login?error").permitAll())
             .exceptionHandling(ex->ex.accessDeniedPage("/access-denied"))
             .sessionManagement(session->session.sessionFixation(fixation->fixation.migrateSession()))
             .logout(logout->logout.logoutSuccessUrl("/").permitAll());
